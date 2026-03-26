@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://oraclesysdba.github.io/postgres-dba-guide/sitemap.xml
+Sitemap: https://postgres-base.com/sitemap.xml

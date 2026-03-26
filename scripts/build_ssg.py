@@ -6,7 +6,7 @@ import re
 ROOT_DIR = r"c:\Users\samson.j\Documents\postdoc\postgres-base"
 GUIDE_DIR = os.path.join(ROOT_DIR, "guide")
 
-BASE_URL = "https://oraclesysdba.github.io/postgres-dba-guide"
+BASE_URL = "https://postgres-base.com"
 
 CHAPTERS = [
     {"num": 1,  "file": "Chapter-01-Introduction-to-PostgreSQL.md"},
