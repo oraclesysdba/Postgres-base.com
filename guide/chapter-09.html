@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 09: Backup & Recovery Techniques | PostgreSQL DBA Guide</title>
+    <meta name="description" content="┌────────────────────────────────────────────────────────────────┐">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐘</text></svg>">
+    
+    <link rel="canonical" href="https://your-domain.com/guide/chapter-09.html">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Chapter 09: Backup & Recovery Techniques | PostgreSQL DBA Guide">
+    <meta property="og:description" content="┌────────────────────────────────────────────────────────────────┐">
+    <meta property="og:url" content="https://your-domain.com/guide/chapter-09.html">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Chapter 09: Backup & Recovery Techniques | PostgreSQL DBA Guide">
+    <meta name="twitter:description" content="┌────────────────────────────────────────────────────────────────┐">
+    <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Chapter 09: Backup & Recovery Techniques | PostgreSQL DBA Guide",
+  "description": "\u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510",
+  "url": "https://your-domain.com/guide/chapter-09.html",
+  "datePublished": "2024-01-01",
+  "author": {
+    "@type": "Person",
+    "name": "Samson J"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "PostgreSQL DBA Guide"
+  }
+}</script>
+</head>
+<body>
+    <!-- Top Header Bar -->
+    <header class="topbar" id="topbar">
+        <div class="topbar__left">
+            <button class="topbar__menu" id="sidebarToggle" aria-label="Toggle sidebar">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+            <a href="../index.html" class="topbar__brand" id="homeLink">
+                <span class="topbar__logo">🐘</span>
+                <span class="topbar__title">PostgreSQL DBA Guide</span>
+            </a>
+        </div>
+        <div class="topbar__search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="searchInput" placeholder="Search chapters..." autocomplete="off" aria-label="Search">
+            <kbd class="topbar__kbd">Ctrl+K</kbd>
+            <div class="search-results" id="searchResults"></div>
+        </div>
+        <div class="topbar__right">
+            <a href="https://github.com/oraclesysdba/PostgreSQL-DBA-Complete-Guide" class="topbar__link" target="_blank" rel="noopener" aria-label="GitHub">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+            </a>
+        </div>
+    </header>
+
+    <!-- Layout Container -->
+    <div class="layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <nav class="sidebar__nav" id="sidebarNav" aria-label="Chapter navigation">
+                <!-- Populated by JS -->
+            </nav>
+        </aside>
+
+        <!-- Sidebar Overlay (mobile) -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <!-- Main Content -->
+        <main class="content" id="content">
+            <!-- Welcome screen (shown initially) -->
+            <div class="welcome" id="welcomeScreen" style="display:none">
+                <div class="welcome__hero">
+                    <div class="welcome__icon">🐘</div>
+                    <h1 class="welcome__title">PostgreSQL DBA Complete Guide</h1>
+                    <p class="welcome__subtitle">A comprehensive 19-chapter reference for PostgreSQL database administrators. From fundamentals to production operations.</p>
+                    <p class="welcome__author">Author: <strong>Samson J</strong></p>
+                </div>
+                <div class="welcome__grid" id="welcomeGrid">
+                    <!-- Section cards populated by JS -->
+                </div>
+            </div>
+
+            <!-- Article view (shown when chapter selected) -->
+            <article class="article" id="articleView">
+                <div class="article__header">
+                    <div class="article__breadcrumb" id="breadcrumb"></div>
+                    <div class="article__nav-btns">
+                        <button class="article__nav-btn" id="prevChapter" aria-label="Previous chapter">← Previous</button>
+                        <button class="article__nav-btn" id="nextChapter" aria-label="Next chapter">Next →</button>
+                    </div>
+                </div>
+                <div class="article__body" id="articleBody">
+                    <div class="markdown-heading"><h1 class="heading-element">Chapter 9: Backup &amp; Recovery Techniques</h1><a id="user-content-chapter-9-backup--recovery-techniques" class="anchor" aria-label="Permalink: Chapter 9: Backup &amp; Recovery Techniques" href="#chapter-9-backup--recovery-techniques"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<hr>
+<p><strong>PostgreSQL DBA Complete Guide</strong>
+<em>Author: Samson J — <a href="https://www.linkedin.com/in/samson-j-997403234" rel="nofollow">LinkedIn Profile</a></em></p>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">9.1 Backup Strategy Overview</h2><a id="user-content-91-backup-strategy-overview" class="anchor" aria-label="Permalink: 9.1 Backup Strategy Overview" href="#91-backup-strategy-overview"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<pre><code>┌────────────────────────────────────────────────────────────────┐
+│              PostgreSQL Backup Methods                          │
+│                                                                 │
+│  ┌─────────────────────┐      ┌──────────────────────────┐     │
+│  │   LOGICAL BACKUP     │      │   PHYSICAL BACKUP         │     │
+│  │                      │      │                           │     │
+│  │  • pg_dump           │      │  • pg_basebackup          │     │
+│  │  • pg_dumpall        │      │  • File System Backup     │     │
+│  │  • pg_restore        │      │  • pgBackRest             │     │
+│  │                      │      │  • Barman                 │     │
+│  │  Dumps SQL or        │      │                           │     │
+│  │  custom format       │      │  Copies data directory    │     │
+│  │                      │      │  + WAL files              │     │
+│  │  ✅ Table-level      │      │                           │     │
+│  │  ✅ Cross-version    │      │  ✅ Full cluster           │     │
+│  │  ✅ Selective restore │      │  ✅ PITR capable          │     │
+│  │  ❌ Slower           │      │  ✅ Faster                │     │
+│  │  ❌ No PITR          │      │  ❌ Same pg version       │     │
+│  └─────────────────────┘      └──────────────────────────┘     │
+└────────────────────────────────────────────────────────────────┘
+</code></pre>
+<blockquote>
+<p><strong>💡 Oracle DBA Comparison:</strong></p>
+<table>
+<thead>
+<tr>
+<th>PostgreSQL</th>
+<th>Oracle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>pg_dump</td>
+<td>Data Pump (expdp)</td>
+</tr>
+<tr>
+<td>pg_dumpall</td>
+<td>Full Data Pump export</td>
+</tr>
+<tr>
+<td>pg_restore</td>
+<td>Data Pump import (impdp)</td>
+</tr>
+<tr>
+<td>pg_basebackup</td>
+<td>RMAN BACKUP</td>
+</tr>
+<tr>
+<td>pgBackRest</td>
+<td>RMAN (full equivalent)</td>
+</tr>
+<tr>
+<td>WAL Archiving</td>
+<td>Archive Log Mode</td>
+</tr>
+</tbody>
+</table>
+</blockquote>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">9.2 Logical Backup Tools</h2><a id="user-content-92-logical-backup-tools" class="anchor" aria-label="Permalink: 9.2 Logical Backup Tools" href="#92-logical-backup-tools"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 class="heading-element">9.2.1 pg_dump</h3><a id="user-content-921-pg_dump" class="anchor" aria-label="Permalink: 9.2.1 pg_dump" href="#921-pg_dump"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p><code>pg_dump</code> creates a logical backup of a single database.</p>
+<div class="markdown-heading"><h4 class="heading-element">Output Formats</h4><a id="user-content-output-formats" class="anchor" aria-label="Permalink: Output Formats" href="#output-formats"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>Format</th>
+<th>Flag</th>
+<th>Description</th>
+<th>Parallel?</th>
+<th>pg_restore?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Plain SQL</td>
+<td>
+<code>-Fp</code> (default)</td>
+<td>SQL script file</td>
+<td>No</td>
+<td>No (use psql)</td>
+</tr>
+<tr>
+<td>Custom</td>
+<td><code>-Fc</code></td>
+<td>Compressed, flexible</td>
+<td>Yes (restore)</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Directory</td>
+<td><code>-Fd</code></td>
+<td>One file per table</td>
+<td>Yes (dump &amp; restore)</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Tar</td>
+<td><code>-Ft</code></td>
+<td>Tar archive</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<div class="markdown-heading"><h4 class="heading-element">Basic pg_dump Examples</h4><a id="user-content-basic-pg_dump-examples" class="anchor" aria-label="Permalink: Basic pg_dump Examples" href="#basic-pg_dump-examples"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-shell"><pre><span class="pl-c"><span class="pl-c">#</span> Plain SQL backup</span>
+pg_dump -U postgres production_db <span class="pl-k">&gt;</span> backup.sql
+
+<span class="pl-c"><span class="pl-c">#</span> Custom format (RECOMMENDED for production)</span>
+pg_dump -U postgres -Fc production_db -f backup.dump
+
+<span class="pl-c"><span class="pl-c">#</span> Directory format with parallel jobs</span>
+pg_dump -U postgres -Fd production_db -j 4 -f /backup/production/
+
+<span class="pl-c"><span class="pl-c">#</span> Tar format</span>
+pg_dump -U postgres -Ft production_db -f backup.tar
+
+<span class="pl-c"><span class="pl-c">#</span> Backup specific tables</span>
+pg_dump -U postgres -Fc -t employees -t departments production_db -f tables.dump
+
+<span class="pl-c"><span class="pl-c">#</span> Backup specific schema</span>
+pg_dump -U postgres -Fc -n hr production_db -f hr_schema.dump
+
+<span class="pl-c"><span class="pl-c">#</span> Exclude specific tables</span>
+pg_dump -U postgres -Fc -T audit_log -T temp_data production_db -f backup.dump
+
+<span class="pl-c"><span class="pl-c">#</span> Schema only (no data)</span>
+pg_dump -U postgres -Fc --schema-only production_db -f schema_only.dump
+
+<span class="pl-c"><span class="pl-c">#</span> Data only (no DDL)</span>
+pg_dump -U postgres -Fc --data-only production_db -f data_only.dump
+
+<span class="pl-c"><span class="pl-c">#</span> With compression</span>
+pg_dump -U postgres -Fc -Z 9 production_db -f backup.dump.gz
+
+<span class="pl-c"><span class="pl-c">#</span> Verbose output with progress</span>
+pg_dump -U postgres -Fc -v production_db -f backup.dump
+
+<span class="pl-c"><span class="pl-c">#</span> Remote backup</span>
+pg_dump -h db-server -p 5432 -U backup_user -Fc production_db -f backup.dump</pre></div>
+<div class="markdown-heading"><h4 class="heading-element">Important pg_dump Options</h4><a id="user-content-important-pg_dump-options" class="anchor" aria-label="Permalink: Important pg_dump Options" href="#important-pg_dump-options"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-Fc</code></td>
+<td>Custom format (recommended)</td>
+</tr>
+<tr>
+<td><code>-Fd</code></td>
+<td>Directory format (for parallel dump)</td>
+</tr>
+<tr>
+<td><code>-j N</code></td>
+<td>Number of parallel jobs (directory format only)</td>
+</tr>
+<tr>
+<td><code>-t table</code></td>
+<td>Dump specific table(s)</td>
+</tr>
+<tr>
+<td><code>-n schema</code></td>
+<td>Dump specific schema(s)</td>
+</tr>
+<tr>
+<td><code>-T table</code></td>
+<td>Exclude table(s)</td>
+</tr>
+<tr>
+<td><code>-N schema</code></td>
+<td>Exclude schema(s)</td>
+</tr>
+<tr>
+<td><code>--schema-only</code></td>
+<td>DDL only, no data</td>
+</tr>
+<tr>
+<td><code>--data-only</code></td>
+<td>Data only, no DDL</td>
+</tr>
+<tr>
+<td><code>-Z level</code></td>
+<td>Compression level (0-9)</td>
+</tr>
+<tr>
+<td><code>--no-owner</code></td>
+<td>Don't set ownership</td>
+</tr>
+<tr>
+<td><code>--no-privileges</code></td>
+<td>Don't dump GRANT/REVOKE</td>
+</tr>
+<tr>
+<td><code>--if-exists</code></td>
+<td>Use IF EXISTS for DROP commands</td>
+</tr>
+<tr>
+<td><code>-v</code></td>
+<td>Verbose mode</td>
+</tr>
+<tr>
+<td><code>--section</code></td>
+<td>Dump specific section: pre-data, data, post-data</td>
+</tr>
+</tbody>
+</table>
+<div class="markdown-heading"><h3 class="heading-element">9.2.2 pg_dumpall</h3><a id="user-content-922-pg_dumpall" class="anchor" aria-label="Permalink: 9.2.2 pg_dumpall" href="#922-pg_dumpall"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p><code>pg_dumpall</code> dumps the <strong>entire cluster</strong> (all databases, roles, tablespaces):</p>
+<div class="highlight highlight-source-shell"><pre><span class="pl-c"><span class="pl-c">#</span> Full cluster backup (plain SQL only)</span>
+pg_dumpall -U postgres <span class="pl-k">&gt;</span> full_cluster_backup.sql
+
+<span class="pl-c"><span class="pl-c">#</span> Globals only (roles, tablespaces — no databases)</span>
+pg_dumpall -U postgres --globals-only <span class="pl-k">&gt;</span> globals.sql
+
+<span class="pl-c"><span class="pl-c">#</span> Roles only</span>
+pg_dumpall -U postgres --roles-only <span class="pl-k">&gt;</span> roles.sql
+
+<span class="pl-c"><span class="pl-c">#</span> Tablespaces only</span>
+pg_dumpall -U postgres --tablespaces-only <span class="pl-k">&gt;</span> tablespaces.sql</pre></div>
+<blockquote>
+<p><strong><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji> Note:</strong> <code>pg_dumpall</code> only outputs plain SQL format. For large clusters, dump globals with <code>pg_dumpall --globals-only</code> and dump each database individually with <code>pg_dump -Fc</code>.</p>
+</blockquote>
+<div class="markdown-heading"><h3 class="heading-element">9.2.3 pg_restore</h3><a id="user-content-923-pg_restore" class="anchor" aria-label="Permalink: 9.2.3 pg_restore" href="#923-pg_restore"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p><code>pg_restore</code> restores databases from custom, directory, or tar format dumps:</p>
+<div class="highlight highlight-source-shell"><pre><span class="pl-c"><span class="pl-c">#</span> Restore custom format dump into new database</span>
+createdb -U postgres new_production
+pg_restore -U postgres -d new_production backup.dump
+
+<span class="pl-c"><span class="pl-c">#</span> Restore with parallel jobs (much faster!)</span>
+pg_restore -U postgres -d new_production -j 4 backup.dump
+
+<span class="pl-c"><span class="pl-c">#</span> List contents of a backup</span>
+pg_restore -l backup.dump
+
+<span class="pl-c"><span class="pl-c">#</span> Restore specific tables only</span>
+pg_restore -U postgres -d new_production -t employees -t departments backup.dump
+
+<span class="pl-c"><span class="pl-c">#</span> Restore schema only</span>
+pg_restore -U postgres -d new_production --schema-only backup.dump
+
+<span class="pl-c"><span class="pl-c">#</span> Restore data only</span>
+pg_restore -U postgres -d new_production --data-only backup.dump
+
+<span class="pl-c"><span class="pl-c">#</span> Clean (drop) existing objects before restore</span>
+pg_restore -U postgres -d production --clean --if-exists backup.dump
+
+<span class="pl-c"><span class="pl-c">#</span> Restore specific schema</span>
+pg_restore -U postgres -d new_production -n hr backup.dump
+
+<span class="pl-c"><span class="pl-c">#</span> Restore to a specific section</span>
+pg_restore -U postgres -d new_production --section=data backup.dump
+
+<span class="pl-c"><span class="pl-c">#</span> Generate SQL script from custom dump</span>
+pg_restore -f restore.sql backup.dump
+
+<span class="pl-c"><span class="pl-c">#</span> Verbose restore</span>
+pg_restore -U postgres -d new_production -v backup.dump
+
+<span class="pl-c"><span class="pl-c">#</span> Restore and continue on errors</span>
+pg_restore -U postgres -d new_production --if-exists -c backup.dump <span class="pl-k">2&gt;&amp;1</span> <span class="pl-k">|</span> tee restore.log</pre></div>
+<div class="markdown-heading"><h4 class="heading-element">Restore from Plain SQL</h4><a id="user-content-restore-from-plain-sql" class="anchor" aria-label="Permalink: Restore from Plain SQL" href="#restore-from-plain-sql"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-shell"><pre><span class="pl-c"><span class="pl-c">#</span> Restore plain SQL dump</span>
+psql -U postgres -d new_production <span class="pl-k">&lt;</span> backup.sql
+
+<span class="pl-c"><span class="pl-c">#</span> Or with psql</span>
+psql -U postgres -d new_production -f backup.sql
+
+<span class="pl-c"><span class="pl-c">#</span> Restore globals</span>
+psql -U postgres -f globals.sql</pre></div>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">9.3 WAL Archiving</h2><a id="user-content-93-wal-archiving" class="anchor" aria-label="Permalink: 9.3 WAL Archiving" href="#93-wal-archiving"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>WAL archiving is essential for <strong>Point-In-Time Recovery (PITR)</strong> and <strong>continuous backup</strong>.</p>
+<div class="markdown-heading"><h3 class="heading-element">Enable WAL Archiving</h3><a id="user-content-enable-wal-archiving" class="anchor" aria-label="Permalink: Enable WAL Archiving" href="#enable-wal-archiving"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-ini"><pre><span class="pl-c"><span class="pl-c">#</span> postgresql.conf</span>
+<span class="pl-k">wal_level</span> = replica                    <span class="pl-c"><span class="pl-c">#</span> Minimum for archiving</span>
+<span class="pl-k">archive_mode</span> = on                       <span class="pl-c"><span class="pl-c">#</span> Enable archiving</span>
+<span class="pl-k">archive_command</span> = <span class="pl-s"><span class="pl-pds">'</span>cp %p /archive/wal/%f<span class="pl-pds">'</span></span>   <span class="pl-c"><span class="pl-c">#</span> Copy WAL to archive</span>
+<span class="pl-k">archive_timeout</span> = 300                   <span class="pl-c"><span class="pl-c">#</span> Force archive every 5 minutes (even if not full)</span></pre></div>
+<div class="highlight highlight-source-shell"><pre><span class="pl-c"><span class="pl-c">#</span> Create archive directory</span>
+mkdir -p /archive/wal
+chown postgres:postgres /archive/wal
+
+<span class="pl-c"><span class="pl-c">#</span> Restart PostgreSQL (archive_mode requires restart)</span>
+sudo systemctl restart postgresql-17
+
+<span class="pl-c"><span class="pl-c">#</span> Verify archiving</span>
+SELECT <span class="pl-k">*</span> FROM pg_stat_archiver<span class="pl-k">;</span></pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Archive Command Examples</h3><a id="user-content-archive-command-examples" class="anchor" aria-label="Permalink: Archive Command Examples" href="#archive-command-examples"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-ini"><pre><span class="pl-c"><span class="pl-c">#</span> Local copy</span>
+<span class="pl-k">archive_command</span> = <span class="pl-s"><span class="pl-pds">'</span>cp %p /archive/wal/%f<span class="pl-pds">'</span></span>
+
+<span class="pl-c"><span class="pl-c">#</span> Remote copy via rsync</span>
+<span class="pl-k">archive_command</span> = <span class="pl-s"><span class="pl-pds">'</span>rsync -a %p standby-server:/archive/wal/%f<span class="pl-pds">'</span></span>
+
+<span class="pl-c"><span class="pl-c">#</span> Remote copy via SCP</span>
+<span class="pl-k">archive_command</span> = <span class="pl-s"><span class="pl-pds">'</span>scp %p backupserver:/archive/wal/%f<span class="pl-pds">'</span></span>
+
+<span class="pl-c"><span class="pl-c">#</span> With test to prevent overwrite</span>
+<span class="pl-k">archive_command</span> = <span class="pl-s"><span class="pl-pds">'</span>test ! -f /archive/wal/%f &amp;&amp; cp %p /archive/wal/%f<span class="pl-pds">'</span></span>
+
+<span class="pl-c"><span class="pl-c">#</span> Compress during archive</span>
+<span class="pl-k">archive_command</span> = <span class="pl-s"><span class="pl-pds">'</span>gzip -c %p &gt; /archive/wal/%f.gz<span class="pl-pds">'</span></span></pre></div>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">9.4 Physical Backup Methods</h2><a id="user-content-94-physical-backup-methods" class="anchor" aria-label="Permalink: 9.4 Physical Backup Methods" href="#94-physical-backup-methods"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 class="heading-element">9.4.1 pg_basebackup</h3><a id="user-content-941-pg_basebackup" class="anchor" aria-label="Permalink: 9.4.1 pg_basebackup" href="#941-pg_basebackup"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p><code>pg_basebackup</code> creates a <strong>physical backup</strong> of the entire PostgreSQL cluster.</p>
+<div class="highlight highlight-source-shell"><pre><span class="pl-c"><span class="pl-c">#</span> Basic base backup</span>
+pg_basebackup -D /backup/base/ -U repl_user -h localhost -p 5432 -Fp -Xs -P
+
+<span class="pl-c"><span class="pl-c">#</span> With compression (tar + gzip)</span>
+pg_basebackup -D /backup/base/ -Ft -z -P -U repl_user
+
+<span class="pl-c"><span class="pl-c">#</span> With progress and verbose</span>
+pg_basebackup -D /backup/base/ -Fp -Xs -P -v -U repl_user
+
+<span class="pl-c"><span class="pl-c">#</span> Backup with WAL streaming (recommended)</span>
+pg_basebackup -D /backup/base/ -Fp -Xs -P -C -S backup_slot -U repl_user
+
+<span class="pl-c"><span class="pl-c">#</span> Incremental backup (PG 17+)</span>
+pg_basebackup -D /backup/incremental/ --incremental=/backup/base/backup_manifest</pre></div>
+<div class="markdown-heading"><h4 class="heading-element">pg_basebackup Key Options</h4><a id="user-content-pg_basebackup-key-options" class="anchor" aria-label="Permalink: pg_basebackup Key Options" href="#pg_basebackup-key-options"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-D directory</code></td>
+<td>Backup destination</td>
+</tr>
+<tr>
+<td><code>-Fp</code></td>
+<td>Plain format (directory copy)</td>
+</tr>
+<tr>
+<td><code>-Ft</code></td>
+<td>Tar format</td>
+</tr>
+<tr>
+<td><code>-Xs</code></td>
+<td>Stream WAL during backup (recommended)</td>
+</tr>
+<tr>
+<td><code>-Xf</code></td>
+<td>Fetch WAL after backup</td>
+</tr>
+<tr>
+<td><code>-z</code></td>
+<td>Compress tar output (gzip)</td>
+</tr>
+<tr>
+<td><code>-Z level</code></td>
+<td>Compression level (0-9)</td>
+</tr>
+<tr>
+<td><code>-P</code></td>
+<td>Show progress</td>
+</tr>
+<tr>
+<td><code>-v</code></td>
+<td>Verbose</td>
+</tr>
+<tr>
+<td><code>-c fast</code></td>
+<td>Fast checkpoint (start backup immediately)</td>
+</tr>
+<tr>
+<td><code>-C</code></td>
+<td>Create replication slot</td>
+</tr>
+<tr>
+<td><code>-S slot</code></td>
+<td>Use replication slot</td>
+</tr>
+<tr>
+<td><code>-R</code></td>
+<td>Create standby.signal and set connection info</td>
+</tr>
+<tr>
+<td><code>--incremental</code></td>
+<td>Incremental backup (PG 17+)</td>
+</tr>
+</tbody>
+</table>
+<div class="markdown-heading"><h3 class="heading-element">9.4.2 Low-Level Backup API</h3><a id="user-content-942-low-level-backup-api" class="anchor" aria-label="Permalink: 9.4.2 Low-Level Backup API" href="#942-low-level-backup-api"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>For scripts or tools that need low-level control:</p>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Start backup (non-exclusive — PG 15+, exclusive mode removed)</span>
+<span class="pl-k">SELECT</span> pg_backup_start(<span class="pl-s"><span class="pl-pds">'</span>my_backup_label<span class="pl-pds">'</span></span>, fast <span class="pl-k">=&gt;</span> true);
+
+<span class="pl-c"><span class="pl-c">--</span> Copy $PGDATA (using rsync, tar, etc.)</span>
+<span class="pl-c"><span class="pl-c">--</span> rsync -a --exclude pg_wal $PGDATA /backup/</span>
+
+<span class="pl-c"><span class="pl-c">--</span> Stop backup</span>
+<span class="pl-k">SELECT</span> <span class="pl-k">*</span> <span class="pl-k">FROM</span> pg_backup_stop(wait_for_archive <span class="pl-k">=&gt;</span> true);
+<span class="pl-c"><span class="pl-c">--</span> Returns: lsn, labelfile, spcmapfile</span></pre></div>
+<blockquote>
+<p><strong><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji> Note:</strong> In PostgreSQL 15+, <code>pg_start_backup()</code> and <code>pg_stop_backup()</code> were renamed to <code>pg_backup_start()</code> and <code>pg_backup_stop()</code>. Exclusive backup mode was completely removed.</p>
+</blockquote>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">9.5 Using pgBackRest</h2><a id="user-content-95-using-pgbackrest" class="anchor" aria-label="Permalink: 9.5 Using pgBackRest" href="#95-using-pgbackrest"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>pgBackRest is the <strong>gold standard</strong> for PostgreSQL backup management, providing features comparable to Oracle RMAN.</p>
+<div class="markdown-heading"><h3 class="heading-element">pgBackRest Features</h3><a id="user-content-pgbackrest-features" class="anchor" aria-label="Permalink: pgBackRest Features" href="#pgbackrest-features"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<pre><code>┌────────────────────────────────────────────────────────────┐
+│                      pgBackRest                             │
+│                                                             │
+│  ✅ Full, Differential, Incremental backups                │
+│  ✅ Parallel backup and restore                            │
+│  ✅ Backup encryption (AES-256)                            │
+│  ✅ Compression (gzip, lz4, zstd)                          │
+│  ✅ S3, Azure, GCS compatible storage                      │
+│  ✅ PITR (Point-In-Time Recovery)                          │
+│  ✅ Backup verification and validation                     │
+│  ✅ Repository retention management                        │
+│  ✅ Multiple repository support                            │
+│  ✅ Delta restore (only restore changed files)             │
+│  ✅ Backup catalog and manifest                            │
+└────────────────────────────────────────────────────────────┘
+</code></pre>
+<div class="markdown-heading"><h3 class="heading-element">Installation</h3><a id="user-content-installation" class="anchor" aria-label="Permalink: Installation" href="#installation"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-shell"><pre><span class="pl-c"><span class="pl-c">#</span> RHEL/Rocky Linux</span>
+sudo dnf install pgbackrest
+
+<span class="pl-c"><span class="pl-c">#</span> Debian/Ubuntu</span>
+sudo apt-get install pgbackrest</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Configuration (/etc/pgbackrest/pgbackrest.conf)</h3><a id="user-content-configuration-etcpgbackrestpgbackrestconf" class="anchor" aria-label="Permalink: Configuration (/etc/pgbackrest/pgbackrest.conf)" href="#configuration-etcpgbackrestpgbackrestconf"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-ini"><pre><span class="pl-en">[global]</span>
+<span class="pl-c"><span class="pl-c">#</span> Repository settings</span>
+<span class="pl-k">repo1-path</span>=/backup/pgbackrest
+<span class="pl-k">repo1-retention-full</span>=2
+<span class="pl-k">repo1-retention-diff</span>=7
+<span class="pl-k">repo1-cipher-type</span>=aes-256-cbc
+<span class="pl-k">repo1-cipher-pass</span>=EncryptionPassphrase123
+
+<span class="pl-c"><span class="pl-c">#</span> Compression</span>
+<span class="pl-k">compress-type</span>=lz4
+<span class="pl-k">compress-level</span>=6
+
+<span class="pl-c"><span class="pl-c">#</span> Parallel processing</span>
+<span class="pl-k">process-max</span>=4
+
+<span class="pl-c"><span class="pl-c">#</span> Logging</span>
+<span class="pl-k">log-level-console</span>=info
+<span class="pl-k">log-level-file</span>=detail
+<span class="pl-k">log-path</span>=/var/log/pgbackrest
+
+<span class="pl-c"><span class="pl-c">#</span> Archive push/get</span>
+<span class="pl-k">archive-async</span>=y
+<span class="pl-k">archive-push-queue-max</span>=4GiB
+
+<span class="pl-en">[production]</span>
+<span class="pl-k">pg1-path</span>=/var/lib/pgsql/17/data
+<span class="pl-k">pg1-port</span>=5432
+<span class="pl-k">pg1-user</span>=postgres</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">PostgreSQL Configuration for pgBackRest</h3><a id="user-content-postgresql-configuration-for-pgbackrest" class="anchor" aria-label="Permalink: PostgreSQL Configuration for pgBackRest" href="#postgresql-configuration-for-pgbackrest"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-ini"><pre><span class="pl-c"><span class="pl-c">#</span> postgresql.conf</span>
+<span class="pl-k">wal_level</span> = replica
+<span class="pl-k">archive_mode</span> = on
+<span class="pl-k">archive_command</span> = <span class="pl-s"><span class="pl-pds">'</span>pgbackrest --stanza=production archive-push %p<span class="pl-pds">'</span></span></pre></div>
+<div class="markdown-heading"><h3 class="heading-element">pgBackRest Operations</h3><a id="user-content-pgbackrest-operations" class="anchor" aria-label="Permalink: pgBackRest Operations" href="#pgbackrest-operations"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-shell"><pre><span class="pl-c"><span class="pl-c">#</span> Initialize stanza (first-time setup)</span>
+pgbackrest --stanza=production stanza-create
+
+<span class="pl-c"><span class="pl-c">#</span> Verify stanza</span>
+pgbackrest --stanza=production check
+
+<span class="pl-c"><span class="pl-c">#</span> Full backup</span>
+pgbackrest --stanza=production --type=full backup
+
+<span class="pl-c"><span class="pl-c">#</span> Differential backup (changes since last full)</span>
+pgbackrest --stanza=production --type=diff backup
+
+<span class="pl-c"><span class="pl-c">#</span> Incremental backup (changes since last any backup)</span>
+pgbackrest --stanza=production --type=incr backup
+
+<span class="pl-c"><span class="pl-c">#</span> List backups</span>
+pgbackrest --stanza=production info
+
+<span class="pl-c"><span class="pl-c">#</span> Verify backup integrity</span>
+pgbackrest --stanza=production verify
+
+<span class="pl-c"><span class="pl-c">#</span> Restore (full)</span>
+pgbackrest --stanza=production restore
+
+<span class="pl-c"><span class="pl-c">#</span> Restore to a point in time</span>
+pgbackrest --stanza=production --type=time \
+    --target=<span class="pl-s"><span class="pl-pds">"</span>2024-06-15 14:30:00<span class="pl-pds">"</span></span> restore
+
+<span class="pl-c"><span class="pl-c">#</span> Delta restore (only restore changed files)</span>
+pgbackrest --stanza=production --delta restore
+
+<span class="pl-c"><span class="pl-c">#</span> Restore specific database</span>
+pgbackrest --stanza=production --db-include=production restore</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">pgBackRest Backup Schedule (Crontab)</h3><a id="user-content-pgbackrest-backup-schedule-crontab" class="anchor" aria-label="Permalink: pgBackRest Backup Schedule (Crontab)" href="#pgbackrest-backup-schedule-crontab"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-shell"><pre><span class="pl-c"><span class="pl-c">#</span> /etc/cron.d/pgbackrest</span>
+<span class="pl-c"><span class="pl-c">#</span> Full backup every Sunday at 2:00 AM</span>
+0 2 <span class="pl-k">*</span> <span class="pl-k">*</span> 0 postgres pgbackrest --stanza=production --type=full backup
+
+<span class="pl-c"><span class="pl-c">#</span> Differential backup Mon-Sat at 2:00 AM</span>
+0 2 <span class="pl-k">*</span> <span class="pl-k">*</span> 1-6 postgres pgbackrest --stanza=production --type=diff backup
+
+<span class="pl-c"><span class="pl-c">#</span> Incremental backup every 6 hours</span>
+0 <span class="pl-k">*</span>/6 <span class="pl-k">*</span> <span class="pl-k">*</span> <span class="pl-k">*</span> postgres pgbackrest --stanza=production --type=incr backup</pre></div>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">9.6 Backup Best Practices</h2><a id="user-content-96-backup-best-practices" class="anchor" aria-label="Permalink: 9.6 Backup Best Practices" href="#96-backup-best-practices"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>Practice</th>
+<th>Recommendation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Backup Tool</td>
+<td>Use pgBackRest for production</td>
+</tr>
+<tr>
+<td>Full Backup</td>
+<td>Weekly (minimum)</td>
+</tr>
+<tr>
+<td>Incremental Backup</td>
+<td>Daily or more frequently</td>
+</tr>
+<tr>
+<td>WAL Archiving</td>
+<td>Always enable for PITR capability</td>
+</tr>
+<tr>
+<td>Backup Encryption</td>
+<td>Always encrypt backups at rest</td>
+</tr>
+<tr>
+<td>Backup Testing</td>
+<td>Test restore monthly</td>
+</tr>
+<tr>
+<td>Off-Site Storage</td>
+<td>Store backups on separate storage/cloud</td>
+</tr>
+<tr>
+<td>Retention Policy</td>
+<td>Keep at least 2 full backups + 7 days of WAL</td>
+</tr>
+<tr>
+<td>Monitoring</td>
+<td>Alert on backup failures</td>
+</tr>
+<tr>
+<td>Documentation</td>
+<td>Document recovery procedures (RTO/RPO)</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<p><em>Next Chapter: <a href="./Chapter-10-Disaster-Recovery.md">Chapter 10 — Disaster Recovery</a></em></p>
+
+                </div>
+                <div class="article__footer">
+                    <button class="article__nav-btn" id="prevChapter2" aria-label="Previous chapter">← Previous Chapter</button>
+                    <button class="article__nav-btn article__nav-btn--primary" id="nextChapter2" aria-label="Next chapter">Next Chapter →</button>
+                </div>
+            </article>
+        </main>
+
+        <!-- Right-side TOC -->
+        <aside class="toc" id="tocPanel">
+            <div class="toc__header">On This Page</div>
+            <ul class="toc__list" id="tocList"></ul>
+        </aside>
+    </div>
+
+    <!-- Back to top -->
+    <button class="back-to-top" id="backToTop" aria-label="Back to top">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>
+    </button>
+
+    <script src="../js/main.js"></script>
+</body>
+</html>

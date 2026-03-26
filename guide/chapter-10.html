@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 10: Disaster Recovery | PostgreSQL DBA Guide</title>
+    <meta name="description" content="┌────────────────────────────────────────────────────────────┐">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐘</text></svg>">
+    
+    <link rel="canonical" href="https://your-domain.com/guide/chapter-10.html">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Chapter 10: Disaster Recovery | PostgreSQL DBA Guide">
+    <meta property="og:description" content="┌────────────────────────────────────────────────────────────┐">
+    <meta property="og:url" content="https://your-domain.com/guide/chapter-10.html">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Chapter 10: Disaster Recovery | PostgreSQL DBA Guide">
+    <meta name="twitter:description" content="┌────────────────────────────────────────────────────────────┐">
+    <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Chapter 10: Disaster Recovery | PostgreSQL DBA Guide",
+  "description": "\u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510",
+  "url": "https://your-domain.com/guide/chapter-10.html",
+  "datePublished": "2024-01-01",
+  "author": {
+    "@type": "Person",
+    "name": "Samson J"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "PostgreSQL DBA Guide"
+  }
+}</script>
+</head>
+<body>
+    <!-- Top Header Bar -->
+    <header class="topbar" id="topbar">
+        <div class="topbar__left">
+            <button class="topbar__menu" id="sidebarToggle" aria-label="Toggle sidebar">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+            <a href="../index.html" class="topbar__brand" id="homeLink">
+                <span class="topbar__logo">🐘</span>
+                <span class="topbar__title">PostgreSQL DBA Guide</span>
+            </a>
+        </div>
+        <div class="topbar__search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="searchInput" placeholder="Search chapters..." autocomplete="off" aria-label="Search">
+            <kbd class="topbar__kbd">Ctrl+K</kbd>
+            <div class="search-results" id="searchResults"></div>
+        </div>
+        <div class="topbar__right">
+            <a href="https://github.com/oraclesysdba/PostgreSQL-DBA-Complete-Guide" class="topbar__link" target="_blank" rel="noopener" aria-label="GitHub">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+            </a>
+        </div>
+    </header>
+
+    <!-- Layout Container -->
+    <div class="layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <nav class="sidebar__nav" id="sidebarNav" aria-label="Chapter navigation">
+                <!-- Populated by JS -->
+            </nav>
+        </aside>
+
+        <!-- Sidebar Overlay (mobile) -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <!-- Main Content -->
+        <main class="content" id="content">
+            <!-- Welcome screen (shown initially) -->
+            <div class="welcome" id="welcomeScreen" style="display:none">
+                <div class="welcome__hero">
+                    <div class="welcome__icon">🐘</div>
+                    <h1 class="welcome__title">PostgreSQL DBA Complete Guide</h1>
+                    <p class="welcome__subtitle">A comprehensive 19-chapter reference for PostgreSQL database administrators. From fundamentals to production operations.</p>
+                    <p class="welcome__author">Author: <strong>Samson J</strong></p>
+                </div>
+                <div class="welcome__grid" id="welcomeGrid">
+                    <!-- Section cards populated by JS -->
+                </div>
+            </div>
+
+            <!-- Article view (shown when chapter selected) -->
+            <article class="article" id="articleView">
+                <div class="article__header">
+                    <div class="article__breadcrumb" id="breadcrumb"></div>
+                    <div class="article__nav-btns">
+                        <button class="article__nav-btn" id="prevChapter" aria-label="Previous chapter">← Previous</button>
+                        <button class="article__nav-btn" id="nextChapter" aria-label="Next chapter">Next →</button>
+                    </div>
+                </div>
+                <div class="article__body" id="articleBody">
+                    <div class="markdown-heading"><h1 class="heading-element">Chapter 10: Disaster Recovery</h1><a id="user-content-chapter-10-disaster-recovery" class="anchor" aria-label="Permalink: Chapter 10: Disaster Recovery" href="#chapter-10-disaster-recovery"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<hr>
+<p><strong>PostgreSQL DBA Complete Guide</strong>
+<em>Author: Samson J — <a href="https://www.linkedin.com/in/samson-j-997403234" rel="nofollow">LinkedIn Profile</a></em></p>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">10.1 Full Database Recovery</h2><a id="user-content-101-full-database-recovery" class="anchor" aria-label="Permalink: 10.1 Full Database Recovery" href="#101-full-database-recovery"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 class="heading-element">Recovery Scenarios</h3><a id="user-content-recovery-scenarios" class="anchor" aria-label="Permalink: Recovery Scenarios" href="#recovery-scenarios"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<pre><code>┌────────────────────────────────────────────────────────────┐
+│              Disaster Recovery Scenarios                     │
+│                                                             │
+│  Scenario 1: Corrupted data file                           │
+│  → Restore from physical backup + replay WAL               │
+│                                                             │
+│  Scenario 2: Accidental DROP TABLE / DELETE                │
+│  → PITR to just before the mistake                         │
+│                                                             │
+│  Scenario 3: Complete server failure                       │
+│  → Restore on new server from backup + WAL archive         │
+│                                                             │
+│  Scenario 4: Disk failure                                  │
+│  → Restore from off-site backup or failover to standby     │
+│                                                             │
+│  Scenario 5: Logical corruption (bad update)               │
+│  → PITR or restore specific table from pg_dump             │
+└────────────────────────────────────────────────────────────┘
+</code></pre>
+<div class="markdown-heading"><h3 class="heading-element">Full Restore from pg_basebackup</h3><a id="user-content-full-restore-from-pg_basebackup" class="anchor" aria-label="Permalink: Full Restore from pg_basebackup" href="#full-restore-from-pg_basebackup"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-shell"><pre><span class="pl-c"><span class="pl-c">#</span> 1. Stop PostgreSQL</span>
+sudo systemctl stop postgresql-17
+
+<span class="pl-c"><span class="pl-c">#</span> 2. Move/remove corrupt data directory</span>
+mv /var/lib/pgsql/17/data /var/lib/pgsql/17/data_corrupt
+
+<span class="pl-c"><span class="pl-c">#</span> 3. Restore from base backup</span>
+cp -r /backup/base/ /var/lib/pgsql/17/data
+
+<span class="pl-c"><span class="pl-c">#</span> 4. Fix permissions</span>
+chown -R postgres:postgres /var/lib/pgsql/17/data
+chmod 700 /var/lib/pgsql/17/data
+
+<span class="pl-c"><span class="pl-c">#</span> 5. Start PostgreSQL (will replay WAL from pg_wal/)</span>
+sudo systemctl start postgresql-17
+
+<span class="pl-c"><span class="pl-c">#</span> 6. Verify</span>
+psql -U postgres -c <span class="pl-s"><span class="pl-pds">"</span>SELECT pg_is_in_recovery();<span class="pl-pds">"</span></span>
+psql -U postgres -c <span class="pl-s"><span class="pl-pds">"</span>SELECT count(*) FROM employees;<span class="pl-pds">"</span></span></pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Full Restore from pgBackRest</h3><a id="user-content-full-restore-from-pgbackrest" class="anchor" aria-label="Permalink: Full Restore from pgBackRest" href="#full-restore-from-pgbackrest"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-shell"><pre><span class="pl-c"><span class="pl-c">#</span> 1. Stop PostgreSQL</span>
+sudo systemctl stop postgresql-17
+
+<span class="pl-c"><span class="pl-c">#</span> 2. Restore</span>
+pgbackrest --stanza=production restore
+
+<span class="pl-c"><span class="pl-c">#</span> 3. Start PostgreSQL</span>
+sudo systemctl start postgresql-17</pre></div>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">10.2 Point-In-Time Recovery (PITR)</h2><a id="user-content-102-point-in-time-recovery-pitr" class="anchor" aria-label="Permalink: 10.2 Point-In-Time Recovery (PITR)" href="#102-point-in-time-recovery-pitr"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>PITR allows you to recover the database to any specific point in time — the most powerful disaster recovery feature in PostgreSQL.</p>
+<div class="markdown-heading"><h3 class="heading-element">Prerequisites for PITR</h3><a id="user-content-prerequisites-for-pitr" class="anchor" aria-label="Permalink: Prerequisites for PITR" href="#prerequisites-for-pitr"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<pre><code>✅ wal_level = 'replica' (or 'logical')
+✅ archive_mode = on
+✅ archive_command configured and working
+✅ A base backup taken BEFORE the target recovery point
+✅ All WAL files from the base backup through the target time
+</code></pre>
+<div class="markdown-heading"><h3 class="heading-element">PITR Architecture</h3><a id="user-content-pitr-architecture" class="anchor" aria-label="Permalink: PITR Architecture" href="#pitr-architecture"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<pre><code>Time →
+
+Base Backup      WAL Archive Files              Target Recovery Point
+(Full Copy)      (Continuous)                         ↓
+    │                                                 │
+    ▼            ▼──────▼──────▼──────▼──────▼       │
+┌────────┐   ┌──────┬──────┬──────┬──────┬──────┐   │
+│ Backup │   │ WAL1 │ WAL2 │ WAL3 │ WAL4 │ WAL5 │   │
+│ 2AM    │   │      │      │      │      │      │   │
+└────────┘   └──────┴──────┴──────┴──────┴──────┘   │
+                                                      ▼
+                                            "Restore to 2:30 PM"
+                                            Only WAL1-WAL4 replayed
+</code></pre>
+<div class="markdown-heading"><h3 class="heading-element">PITR Process — Step by Step</h3><a id="user-content-pitr-process--step-by-step" class="anchor" aria-label="Permalink: PITR Process — Step by Step" href="#pitr-process--step-by-step"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-shell"><pre><span class="pl-c"><span class="pl-c">#</span> === Scenario: Accidental DELETE at 14:30:00 ===</span>
+<span class="pl-c"><span class="pl-c">#</span> Goal: Recover to 14:29:59</span>
+
+<span class="pl-c"><span class="pl-c">#</span> 1. Stop PostgreSQL</span>
+sudo systemctl stop postgresql-17
+
+<span class="pl-c"><span class="pl-c">#</span> 2. Move the current data directory</span>
+mv /var/lib/pgsql/17/data /var/lib/pgsql/17/data_damaged
+
+<span class="pl-c"><span class="pl-c">#</span> 3. Restore the base backup</span>
+cp -r /backup/base/ /var/lib/pgsql/17/data
+
+<span class="pl-c"><span class="pl-c">#</span> 4. Create recovery configuration</span>
+cat <span class="pl-k">&gt;</span> /var/lib/pgsql/17/data/postgresql.auto.conf <span class="pl-s"><span class="pl-k">&lt;&lt;</span> '<span class="pl-k">EOF</span>'</span>
+<span class="pl-s"># PITR Recovery Configuration</span>
+<span class="pl-s">restore_command = 'cp /archive/wal/%f %p'</span>
+<span class="pl-s">recovery_target_time = '2024-06-15 14:29:59'</span>
+<span class="pl-s">recovery_target_action = 'pause'</span>
+<span class="pl-s"><span class="pl-k">EOF</span></span>
+
+<span class="pl-c"><span class="pl-c">#</span> 5. Create recovery signal file</span>
+touch /var/lib/pgsql/17/data/recovery.signal
+
+<span class="pl-c"><span class="pl-c">#</span> 6. Fix permissions</span>
+chown -R postgres:postgres /var/lib/pgsql/17/data
+chmod 700 /var/lib/pgsql/17/data
+
+<span class="pl-c"><span class="pl-c">#</span> 7. Start PostgreSQL (recovery mode)</span>
+sudo systemctl start postgresql-17
+
+<span class="pl-c"><span class="pl-c">#</span> 8. Verify data (server is in recovery mode)</span>
+psql -U postgres -c <span class="pl-s"><span class="pl-pds">"</span>SELECT pg_is_in_recovery();<span class="pl-pds">"</span></span>
+<span class="pl-c"><span class="pl-c">#</span> Should return: t (true)</span>
+
+<span class="pl-c"><span class="pl-c">#</span> 9. Check data is correct</span>
+psql -U postgres -c <span class="pl-s"><span class="pl-pds">"</span>SELECT count(*) FROM employees;<span class="pl-pds">"</span></span>
+
+<span class="pl-c"><span class="pl-c">#</span> 10. If data is correct, promote to normal operation</span>
+psql -U postgres -c <span class="pl-s"><span class="pl-pds">"</span>SELECT pg_wal_replay_resume();<span class="pl-pds">"</span></span>
+<span class="pl-c"><span class="pl-c">#</span> OR</span>
+pg_ctl -D /var/lib/pgsql/17/data promote</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">PITR with pgBackRest</h3><a id="user-content-pitr-with-pgbackrest" class="anchor" aria-label="Permalink: PITR with pgBackRest" href="#pitr-with-pgbackrest"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-shell"><pre><span class="pl-c"><span class="pl-c">#</span> Much simpler with pgBackRest!</span>
+
+<span class="pl-c"><span class="pl-c">#</span> 1. Stop PostgreSQL</span>
+sudo systemctl stop postgresql-17
+
+<span class="pl-c"><span class="pl-c">#</span> 2. Restore to specific time</span>
+pgbackrest --stanza=production --type=time \
+    --target=<span class="pl-s"><span class="pl-pds">"</span>2024-06-15 14:29:59<span class="pl-pds">"</span></span> \
+    --target-action=promote \
+    --delta restore
+
+<span class="pl-c"><span class="pl-c">#</span> 3. Start PostgreSQL</span>
+sudo systemctl start postgresql-17</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Recovery Target Options</h3><a id="user-content-recovery-target-options" class="anchor" aria-label="Permalink: Recovery Target Options" href="#recovery-target-options"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Example</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>recovery_target_time</code></td>
+<td><code>'2024-06-15 14:29:59'</code></td>
+<td>Recover to specific timestamp</td>
+</tr>
+<tr>
+<td><code>recovery_target_xid</code></td>
+<td><code>'12345'</code></td>
+<td>Recover to specific transaction ID</td>
+</tr>
+<tr>
+<td><code>recovery_target_lsn</code></td>
+<td><code>'0/1A2B3C4D'</code></td>
+<td>Recover to specific WAL position</td>
+</tr>
+<tr>
+<td><code>recovery_target_name</code></td>
+<td><code>'before_migration'</code></td>
+<td>Recover to named restore point</td>
+</tr>
+<tr>
+<td><code>recovery_target</code></td>
+<td><code>'immediate'</code></td>
+<td>Recover to consistent state</td>
+</tr>
+<tr>
+<td><code>recovery_target_inclusive</code></td>
+<td>
+<code>true</code> / <code>false</code>
+</td>
+<td>Include/exclude the target</td>
+</tr>
+</tbody>
+</table>
+<div class="markdown-heading"><h3 class="heading-element">Creating Named Restore Points</h3><a id="user-content-creating-named-restore-points" class="anchor" aria-label="Permalink: Creating Named Restore Points" href="#creating-named-restore-points"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Create a named restore point BEFORE risky operations</span>
+<span class="pl-k">SELECT</span> pg_create_restore_point(<span class="pl-s"><span class="pl-pds">'</span>before_schema_migration<span class="pl-pds">'</span></span>);
+
+<span class="pl-c"><span class="pl-c">--</span> Run your DDL/DML changes...</span>
+<span class="pl-k">ALTER</span> <span class="pl-k">TABLE</span> employees ADD COLUMN phone <span class="pl-k">VARCHAR</span>(<span class="pl-c1">20</span>);
+<span class="pl-k">UPDATE</span> employees <span class="pl-k">SET</span> phone <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">'</span>TBD<span class="pl-pds">'</span></span>;
+
+<span class="pl-c"><span class="pl-c">--</span> If something goes wrong, PITR to 'before_schema_migration'</span></pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Recovery Target Actions</h3><a id="user-content-recovery-target-actions" class="anchor" aria-label="Permalink: Recovery Target Actions" href="#recovery-target-actions"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pause</code></td>
+<td>Pause recovery at target (allows verification before promoting)</td>
+</tr>
+<tr>
+<td><code>promote</code></td>
+<td>Automatically promote to read-write at target</td>
+</tr>
+<tr>
+<td><code>shutdown</code></td>
+<td>Shut down server at target</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">10.3 WAL Restore Process</h2><a id="user-content-103-wal-restore-process" class="anchor" aria-label="Permalink: 10.3 WAL Restore Process" href="#103-wal-restore-process"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 class="heading-element">Restore Command Configuration</h3><a id="user-content-restore-command-configuration" class="anchor" aria-label="Permalink: Restore Command Configuration" href="#restore-command-configuration"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-ini"><pre><span class="pl-c"><span class="pl-c">#</span> postgresql.conf (or postgresql.auto.conf for PITR)</span>
+
+<span class="pl-c"><span class="pl-c">#</span> Local archive</span>
+<span class="pl-k">restore_command</span> = <span class="pl-s"><span class="pl-pds">'</span>cp /archive/wal/%f %p<span class="pl-pds">'</span></span>
+
+<span class="pl-c"><span class="pl-c">#</span> Remote archive</span>
+<span class="pl-k">restore_command</span> = <span class="pl-s"><span class="pl-pds">'</span>scp backupserver:/archive/wal/%f %p<span class="pl-pds">'</span></span>
+
+<span class="pl-c"><span class="pl-c">#</span> pgBackRest archive</span>
+<span class="pl-k">restore_command</span> = <span class="pl-s"><span class="pl-pds">'</span>pgbackrest --stanza=production archive-get %f "%p"<span class="pl-pds">'</span></span>
+
+<span class="pl-c"><span class="pl-c">#</span> With error handling</span>
+<span class="pl-k">restore_command</span> = <span class="pl-s"><span class="pl-pds">'</span>test -f /archive/wal/%f &amp;&amp; cp /archive/wal/%f %p<span class="pl-pds">'</span></span></pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Understanding Recovery Process</h3><a id="user-content-understanding-recovery-process" class="anchor" aria-label="Permalink: Understanding Recovery Process" href="#understanding-recovery-process"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> During recovery, monitor progress:</span>
+
+<span class="pl-c"><span class="pl-c">--</span> Check if in recovery</span>
+<span class="pl-k">SELECT</span> pg_is_in_recovery();
+
+<span class="pl-c"><span class="pl-c">--</span> Last WAL received/replayed</span>
+<span class="pl-k">SELECT</span>
+    pg_last_wal_receive_lsn() <span class="pl-k">AS</span> received_lsn,
+    pg_last_wal_replay_lsn() <span class="pl-k">AS</span> replayed_lsn,
+    pg_last_xact_replay_timestamp() <span class="pl-k">AS</span> last_replay_time;
+
+<span class="pl-c"><span class="pl-c">--</span> Recovery progress</span>
+<span class="pl-k">SELECT</span> <span class="pl-k">*</span> <span class="pl-k">FROM</span> pg_stat_recovery_prefetch;</pre></div>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">10.4 Disaster Recovery Architecture</h2><a id="user-content-104-disaster-recovery-architecture" class="anchor" aria-label="Permalink: 10.4 Disaster Recovery Architecture" href="#104-disaster-recovery-architecture"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 class="heading-element">Production DR Architecture</h3><a id="user-content-production-dr-architecture" class="anchor" aria-label="Permalink: Production DR Architecture" href="#production-dr-architecture"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<pre><code>┌──────────────────────────────────────────────────────────────────┐
+│                    DISASTER RECOVERY ARCHITECTURE                 │
+│                                                                   │
+│  ┌─────────────────┐        Streaming        ┌────────────────┐  │
+│  │   PRIMARY        │     Replication (sync)   │   STANDBY 1    │  │
+│  │   (Production)   │ ──────────────────────► │   (Same DC)    │  │
+│  │                   │                         │   Hot Standby  │  │
+│  │   10.0.1.10      │                         │   10.0.1.11    │  │
+│  └────────┬──────────┘                         └────────────────┘  │
+│           │                                                        │
+│           │  Streaming Replication (async)                         │
+│           │                                                        │
+│           ▼                                                        │
+│  ┌─────────────────┐                                              │
+│  │   STANDBY 2      │                                              │
+│  │   (Remote DC)    │  ← For disaster recovery                    │
+│  │   Hot Standby    │                                              │
+│  │   172.16.1.10    │                                              │
+│  └─────────────────┘                                              │
+│                                                                    │
+│  ┌─────────────────────────────────────────────────────────────┐  │
+│  │                    BACKUP INFRASTRUCTURE                     │  │
+│  │                                                              │  │
+│  │  ┌─────────────┐    ┌──────────────┐    ┌───────────────┐  │  │
+│  │  │ pgBackRest  │    │ WAL Archive  │    │ S3/Cloud      │  │  │
+│  │  │ Repository  │    │ /archive/wal │    │ Backup Store  │  │  │
+│  │  │ Local NFS   │    │              │    │               │  │  │
+│  │  └─────────────┘    └──────────────┘    └───────────────┘  │  │
+│  │                                                              │  │
+│  │  Retention: 2 Full + 14 days WAL + Offsite to S3            │  │
+│  └─────────────────────────────────────────────────────────────┘  │
+└──────────────────────────────────────────────────────────────────┘
+</code></pre>
+<div class="markdown-heading"><h3 class="heading-element">Recovery Time Objective (RTO) and Recovery Point Objective (RPO)</h3><a id="user-content-recovery-time-objective-rto-and-recovery-point-objective-rpo" class="anchor" aria-label="Permalink: Recovery Time Objective (RTO) and Recovery Point Objective (RPO)" href="#recovery-time-objective-rto-and-recovery-point-objective-rpo"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>Strategy</th>
+<th>RPO</th>
+<th>RTO</th>
+<th>Cost</th>
+<th>Complexity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>pg_dump only</strong></td>
+<td>Hours-Days</td>
+<td>Hours</td>
+<td>Low</td>
+<td>Low</td>
+</tr>
+<tr>
+<td><strong>pgBackRest + WAL</strong></td>
+<td>Minutes (archive_timeout)</td>
+<td>30-60 min</td>
+<td>Medium</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td><strong>Streaming Replication (async)</strong></td>
+<td>Seconds</td>
+<td>Minutes</td>
+<td>Medium</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td><strong>Streaming Replication (sync)</strong></td>
+<td>Zero data loss</td>
+<td>Minutes</td>
+<td>High</td>
+<td>High</td>
+</tr>
+<tr>
+<td><strong>Patroni + Streaming</strong></td>
+<td>Zero data loss + auto-failover</td>
+<td>Seconds</td>
+<td>High</td>
+<td>High</td>
+</tr>
+</tbody>
+</table>
+<div class="markdown-heading"><h3 class="heading-element">DR Testing Checklist</h3><a id="user-content-dr-testing-checklist" class="anchor" aria-label="Permalink: DR Testing Checklist" href="#dr-testing-checklist"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Test</th>
+<th>Frequency</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Restore from full backup</td>
+<td>Monthly</td>
+</tr>
+<tr>
+<td>2</td>
+<td>PITR to a specific timestamp</td>
+<td>Monthly</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Failover to standby</td>
+<td>Quarterly</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Switchover (planned failover)</td>
+<td>Quarterly</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Restore single table from dump</td>
+<td>Monthly</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Verify backup integrity</td>
+<td>Weekly</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Full DR drill (new server)</td>
+<td>Semi-annually</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">10.5 Chapter Summary</h2><a id="user-content-105-chapter-summary" class="anchor" aria-label="Permalink: 10.5 Chapter Summary" href="#105-chapter-summary"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>Recovery Type</th>
+<th>Method</th>
+<th>RPO</th>
+<th>Tool</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Full Restore</td>
+<td>Physical backup + WAL</td>
+<td>Last backup</td>
+<td>pg_basebackup / pgBackRest</td>
+</tr>
+<tr>
+<td>PITR</td>
+<td>Base backup + WAL replay to timestamp</td>
+<td>Any point</td>
+<td>pgBackRest / manual</td>
+</tr>
+<tr>
+<td>Table Restore</td>
+<td>Logical backup</td>
+<td>Last pg_dump</td>
+<td>pg_restore</td>
+</tr>
+<tr>
+<td>Failover</td>
+<td>Promote standby</td>
+<td>Near-zero</td>
+<td>pg_ctl promote / Patroni</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<p><em>Next Chapter: <a href="./Chapter-11-Extensions-in-PostgreSQL.md">Chapter 11 — Extensions in PostgreSQL</a></em></p>
+
+                </div>
+                <div class="article__footer">
+                    <button class="article__nav-btn" id="prevChapter2" aria-label="Previous chapter">← Previous Chapter</button>
+                    <button class="article__nav-btn article__nav-btn--primary" id="nextChapter2" aria-label="Next chapter">Next Chapter →</button>
+                </div>
+            </article>
+        </main>
+
+        <!-- Right-side TOC -->
+        <aside class="toc" id="tocPanel">
+            <div class="toc__header">On This Page</div>
+            <ul class="toc__list" id="tocList"></ul>
+        </aside>
+    </div>
+
+    <!-- Back to top -->
+    <button class="back-to-top" id="backToTop" aria-label="Back to top">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>
+    </button>
+
+    <script src="../js/main.js"></script>
+</body>
+</html>

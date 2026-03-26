@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 19: PostgreSQL DBA Tools | PostgreSQL DBA Guide</title>
+    <meta name="description" content="PostgreSQL's open-source nature means there is no single "vendor-provided" monolithic tool suite (unlike Oracle's Enterprise Manager). Instead, there is a ...">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐘</text></svg>">
+    
+    <link rel="canonical" href="https://your-domain.com/guide/chapter-19.html">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Chapter 19: PostgreSQL DBA Tools | PostgreSQL DBA Guide">
+    <meta property="og:description" content="PostgreSQL's open-source nature means there is no single "vendor-provided" monolithic tool suite (unlike Oracle's Enterprise Manager). Instead, there is a ...">
+    <meta property="og:url" content="https://your-domain.com/guide/chapter-19.html">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Chapter 19: PostgreSQL DBA Tools | PostgreSQL DBA Guide">
+    <meta name="twitter:description" content="PostgreSQL's open-source nature means there is no single "vendor-provided" monolithic tool suite (unlike Oracle's Enterprise Manager). Instead, there is a ...">
+    <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Chapter 19: PostgreSQL DBA Tools | PostgreSQL DBA Guide",
+  "description": "PostgreSQL's open-source nature means there is no single \"vendor-provided\" monolithic tool suite (unlike Oracle's Enterprise Manager). Instead, there is a ...",
+  "url": "https://your-domain.com/guide/chapter-19.html",
+  "datePublished": "2024-01-01",
+  "author": {
+    "@type": "Person",
+    "name": "Samson J"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "PostgreSQL DBA Guide"
+  }
+}</script>
+</head>
+<body>
+    <!-- Top Header Bar -->
+    <header class="topbar" id="topbar">
+        <div class="topbar__left">
+            <button class="topbar__menu" id="sidebarToggle" aria-label="Toggle sidebar">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+            <a href="../index.html" class="topbar__brand" id="homeLink">
+                <span class="topbar__logo">🐘</span>
+                <span class="topbar__title">PostgreSQL DBA Guide</span>
+            </a>
+        </div>
+        <div class="topbar__search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="searchInput" placeholder="Search chapters..." autocomplete="off" aria-label="Search">
+            <kbd class="topbar__kbd">Ctrl+K</kbd>
+            <div class="search-results" id="searchResults"></div>
+        </div>
+        <div class="topbar__right">
+            <a href="https://github.com/oraclesysdba/PostgreSQL-DBA-Complete-Guide" class="topbar__link" target="_blank" rel="noopener" aria-label="GitHub">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+            </a>
+        </div>
+    </header>
+
+    <!-- Layout Container -->
+    <div class="layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <nav class="sidebar__nav" id="sidebarNav" aria-label="Chapter navigation">
+                <!-- Populated by JS -->
+            </nav>
+        </aside>
+
+        <!-- Sidebar Overlay (mobile) -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <!-- Main Content -->
+        <main class="content" id="content">
+            <!-- Welcome screen (shown initially) -->
+            <div class="welcome" id="welcomeScreen" style="display:none">
+                <div class="welcome__hero">
+                    <div class="welcome__icon">🐘</div>
+                    <h1 class="welcome__title">PostgreSQL DBA Complete Guide</h1>
+                    <p class="welcome__subtitle">A comprehensive 19-chapter reference for PostgreSQL database administrators. From fundamentals to production operations.</p>
+                    <p class="welcome__author">Author: <strong>Samson J</strong></p>
+                </div>
+                <div class="welcome__grid" id="welcomeGrid">
+                    <!-- Section cards populated by JS -->
+                </div>
+            </div>
+
+            <!-- Article view (shown when chapter selected) -->
+            <article class="article" id="articleView">
+                <div class="article__header">
+                    <div class="article__breadcrumb" id="breadcrumb"></div>
+                    <div class="article__nav-btns">
+                        <button class="article__nav-btn" id="prevChapter" aria-label="Previous chapter">← Previous</button>
+                        <button class="article__nav-btn" id="nextChapter" aria-label="Next chapter">Next →</button>
+                    </div>
+                </div>
+                <div class="article__body" id="articleBody">
+                    <div class="markdown-heading"><h1 class="heading-element">Chapter 19: PostgreSQL DBA Tools</h1><a id="user-content-chapter-19-postgresql-dba-tools" class="anchor" aria-label="Permalink: Chapter 19: PostgreSQL DBA Tools" href="#chapter-19-postgresql-dba-tools"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<hr>
+<p><strong>PostgreSQL DBA Complete Guide</strong>
+<em>Author: Samson J — <a href="https://www.linkedin.com/in/samson-j-997403234" rel="nofollow">LinkedIn Profile</a></em></p>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">19.1 Introduction</h2><a id="user-content-191-introduction" class="anchor" aria-label="Permalink: 19.1 Introduction" href="#191-introduction"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>PostgreSQL's open-source nature means there is no single "vendor-provided" monolithic tool suite (unlike Oracle's Enterprise Manager). Instead, there is a rich ecosystem of specialized tools developed by the community and enterprise support companies (like EnterpriseDB, Percona, and Crunchy Data). A modern PostgreSQL DBA must be proficient in a combination of these tools to manage monitoring, backups, high availability, and performance tuning.</p>
+<p>This chapter covers the essential toolkit every enterprise PostgreSQL DBA should know.</p>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">19.2 Command-Line Interfaces (CLI)</h2><a id="user-content-192-command-line-interfaces-cli" class="anchor" aria-label="Permalink: 19.2 Command-Line Interfaces (CLI)" href="#192-command-line-interfaces-cli"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 class="heading-element">19.2.1 psql (The Native Client)</h3><a id="user-content-1921-psql-the-native-client" class="anchor" aria-label="Permalink: 19.2.1 psql (The Native Client)" href="#1921-psql-the-native-client"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p><code>psql</code> is the interactive terminal for working with PostgreSQL. It is universally available and incredibly powerful due to its meta-commands.</p>
+<p><strong>Key Meta-Commands:</strong></p>
+<ul>
+<li>
+<code>\d table_name</code>: Describe a table (columns, types, modifiers, indexes, constraints, triggers).</li>
+<li>
+<code>\d+ table_name</code>: Describe with extra details (size, description, physical storage parameters).</li>
+<li>
+<code>\x</code>: Toggle expanded display (vital for reading wide rows or EXPLAIN plans).</li>
+<li>
+<code>\l</code>: List all databases.</li>
+<li>
+<code>\du</code>: List all roles and their privileges.</li>
+<li>
+<code>\dp</code>: List access privileges for tables and views.</li>
+<li>
+<code>\timing</code>: Toggle query execution timing on/off.</li>
+<li>
+<code>\copy</code>: Fast data import/export (runs on the client side, unlike the SQL <code>COPY</code> command which runs on the server).</li>
+<li>
+<code>\watch 5</code>: Re-run the previous query every 5 seconds (great for monitoring <code>pg_stat_activity</code>!).</li>
+</ul>
+<div class="markdown-heading"><h3 class="heading-element">19.2.2 pgCenter</h3><a id="user-content-1922-pgcenter" class="anchor" aria-label="Permalink: 19.2.2 pgCenter" href="#1922-pgcenter"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p><a href="https://github.com/lesovsky/pgcenter"><code>pgCenter</code></a> is a top-like administrative console for PostgreSQL. It provides a real-time, interactive CLI dashboard for monitoring database performance.</p>
+<p><strong>Features:</strong></p>
+<ul>
+<li>Live view of <code>pg_stat_activity</code> allowing you to sort, filter, and instantly cancel/terminate blocking queries with a keystroke.</li>
+<li>Real-time system stats (CPU, memory, IO, network).</li>
+<li>Real-time statistics on tables, indexes, and databases (wrapper around system views).</li>
+<li>Built-in log tailing.</li>
+</ul>
+<div class="markdown-heading"><h3 class="heading-element">19.2.3 pg_top</h3><a id="user-content-1923-pg_top" class="anchor" aria-label="Permalink: 19.2.3 pg_top" href="#1923-pg_top"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Similar to the standard Linux <code>top</code> command, but designed specifically for PostgreSQL. It shows PostgreSQL processes, CPU/Memory usage per backend, and the current query being executed by that backend.</p>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">19.3 Graphical User Interfaces (GUI)</h2><a id="user-content-193-graphical-user-interfaces-gui" class="anchor" aria-label="Permalink: 19.3 Graphical User Interfaces (GUI)" href="#193-graphical-user-interfaces-gui"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 class="heading-element">19.3.1 pgAdmin 4</h3><a id="user-content-1931-pgadmin-4" class="anchor" aria-label="Permalink: 19.3.1 pgAdmin 4" href="#1931-pgadmin-4"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>The most popular and comprehensive open-source administration and development platform for PostgreSQL. It can run as a desktop application or as a web application deployed on a server for team access.</p>
+<p><strong>Best For:</strong></p>
+<ul>
+<li>Visual query building and EXPLAIN plan visualization (which draws a very clean graphical node tree of the query plan).</li>
+<li>Managing roles, tablespaces, schemas, and object creation.</li>
+<li>Basic dashboarding (Sessions, TPS, Wait Events).</li>
+</ul>
+<p><strong>Limitations:</strong></p>
+<ul>
+<li>Can be slow when connecting to databases with thousands of objects over slow networks.</li>
+</ul>
+<div class="markdown-heading"><h3 class="heading-element">19.3.2 DBeaver</h3><a id="user-content-1932-dbeaver" class="anchor" aria-label="Permalink: 19.3.2 DBeaver" href="#1932-dbeaver"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>A universal database tool for developers and DBAs. While not PostgreSQL-exclusive, its PostgreSQL support is outstanding.</p>
+<p><strong>Best For:</strong></p>
+<ul>
+<li>Data export/import across different database engines (e.g., pulling data directly from Oracle into PostgreSQL).</li>
+<li>ER Diagram generation.</li>
+<li>Writing complex SQL with excellent auto-completion.</li>
+</ul>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">19.4 Performance Monitoring and Log Analysis</h2><a id="user-content-194-performance-monitoring-and-log-analysis" class="anchor" aria-label="Permalink: 19.4 Performance Monitoring and Log Analysis" href="#194-performance-monitoring-and-log-analysis"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Monitoring is arguably the most critical aspect of database administration.</p>
+<div class="markdown-heading"><h3 class="heading-element">19.4.1 pgBadger</h3><a id="user-content-1941-pgbadger" class="anchor" aria-label="Permalink: 19.4.1 pgBadger" href="#1941-pgbadger"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p><a href="https://pgbadger.darold.net/" rel="nofollow"><code>pgBadger</code></a> is the industry-standard log analyzer for PostgreSQL. It reads postgresql logs and generates extremely detailed, interactive HTML reports.</p>
+<p><strong>Why it's essential:</strong>
+While <code>pg_stat_statements</code> shows <em>aggregate</em> performance, <code>pgBadger</code> shows <em>point-in-time</em> performance. It builds graphs of:</p>
+<ul>
+<li>Queries generating the most locks.</li>
+<li>The slowest queries across time.</li>
+<li>Queries taking up the most temporary file space.</li>
+<li>Connection spikes.</li>
+</ul>
+<p><strong>Usage:</strong></p>
+<div class="highlight highlight-source-shell"><pre><span class="pl-c"><span class="pl-c">#</span> Generate a report from today's log file using 4 parallel jobs</span>
+pgbadger -j 4 /var/log/postgresql/postgresql-Mon.log -o report.html</pre></div>
+<p><em>(Note: Requires <code>log_min_duration_statement</code> and other logging parameters to be configured in <code>postgresql.conf</code> to capture useful data).</em></p>
+<div class="markdown-heading"><h3 class="heading-element">19.4.2 pg_stat_statements (Extension)</h3><a id="user-content-1942-pg_stat_statements-extension" class="anchor" aria-label="Permalink: 19.4.2 pg_stat_statements (Extension)" href="#1942-pg_stat_statements-extension"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Covered in Chapter 11, but worth reiterating as the ultimate internal tool for query tuning. It is the closest equivalent to Oracle's V$SQL.</p>
+<div class="markdown-heading"><h3 class="heading-element">19.4.3 Prometheus + PostgreSQL Exporter + Grafana</h3><a id="user-content-1943-prometheus--postgresql-exporter--grafana" class="anchor" aria-label="Permalink: 19.4.3 Prometheus + PostgreSQL Exporter + Grafana" href="#1943-prometheus--postgresql-exporter--grafana"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>The modern standard for enterprise monitoring.</p>
+<ol>
+<li>
+<strong>PostgreSQL Exporter:</strong> A small agent that queries PostgreSQL and exposes the metrics (transactions, locks, connections, bloat) on an HTTP endpoint.</li>
+<li>
+<strong>Prometheus:</strong> Scrapes the exporter and stores the metrics as time-series data.</li>
+<li>
+<strong>Grafana:</strong> Visualizes the metrics in beautiful, customizable dashboards.</li>
+</ol>
+<p>This stack replaces older, heavyweight monitoring tools and provides alerting (via Alertmanager) when thresholds are breached.</p>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">19.5 High Availability and Clustering</h2><a id="user-content-195-high-availability-and-clustering" class="anchor" aria-label="Permalink: 19.5 High Availability and Clustering" href="#195-high-availability-and-clustering"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 class="heading-element">19.5.1 Patroni</h3><a id="user-content-1951-patroni" class="anchor" aria-label="Permalink: 19.5.1 Patroni" href="#1951-patroni"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p><a href="https://github.com/zalando/patroni"><code>Patroni</code></a> (developed by Zalando) is the current industry leader for PostgreSQL High Availability. It replaces the complex manual scripting formerly required for streaming replication failovers.</p>
+<p><strong>How it works:</strong></p>
+<ul>
+<li>It uses a Distributed Configuration Store (DCS) like etcd, Consul, or ZooKeeper to maintain consensus about which node is the Primary.</li>
+<li>If the Primary fails, Patroni detects the failure via the DCS, automatically promotes the best Standby, and reconfigures all other Standbys to point to the new Primary.</li>
+<li>Restarts the old Primary as a Standby when it recovers (using <code>pg_rewind</code>).</li>
+</ul>
+<div class="markdown-heading"><h3 class="heading-element">19.5.2 Repmgr (Replication Manager)</h3><a id="user-content-1952-repmgr-replication-manager" class="anchor" aria-label="Permalink: 19.5.2 Repmgr (Replication Manager)" href="#1952-repmgr-replication-manager"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Created by EnterpriseDB (2ndQuadrant), Repmgr is a popular alternative to Patroni. It is simpler to set up (doesn't explicitly require etcd/Consul) and provides a powerful command-line interface <code>repmgr</code> for managing replication clusters, cloning standbys, and performing switchovers.</p>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">19.6 Backup and Disaster Recovery</h2><a id="user-content-196-backup-and-disaster-recovery" class="anchor" aria-label="Permalink: 19.6 Backup and Disaster Recovery" href="#196-backup-and-disaster-recovery"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 class="heading-element">19.6.1 pgBackRest</h3><a id="user-content-1961-pgbackrest" class="anchor" aria-label="Permalink: 19.6.1 pgBackRest" href="#1961-pgbackrest"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p><a href="https://pgbackrest.org/" rel="nofollow"><code>pgBackRest</code></a> (covered extensively in Chapter 9) is the enterprise gold standard for physical backups.</p>
+<p><strong>Key capabilities:</strong> Parallel backup/restore, incremental backups, backup encryption, and native S3/Azure/GCS integration. This is the direct equivalent of Oracle RMAN.</p>
+<div class="markdown-heading"><h3 class="heading-element">19.6.2 Barman (Backup and Recovery Manager)</h3><a id="user-content-1962-barman-backup-and-recovery-manager" class="anchor" aria-label="Permalink: 19.6.2 Barman (Backup and Recovery Manager)" href="#1962-barman-backup-and-recovery-manager"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Developed by EnterpriseDB, Barman is an administration tool for disaster recovery.</p>
+<p><strong>How it differs from pgBackRest:</strong>
+Barman acts as a central backup server. Instead of the database server pushing backups to storage (like pgBackRest typically does), the Barman server connects to the database servers and pulls the data via <code>pg_basebackup</code> and streaming WAL. It provides a very clean <code>barman recover</code> command.</p>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">19.7 Connection Pooling</h2><a id="user-content-197-connection-pooling" class="anchor" aria-label="Permalink: 19.7 Connection Pooling" href="#197-connection-pooling"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 class="heading-element">19.7.1 PgBouncer</h3><a id="user-content-1971-pgbouncer" class="anchor" aria-label="Permalink: 19.7.1 PgBouncer" href="#1971-pgbouncer"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>The lightweight, ubiquitous connection pooler (covered in Chapter 15). Essential for any high-traffic PostgreSQL deployment to prevent connection exhaustion.</p>
+<div class="markdown-heading"><h3 class="heading-element">19.7.2 Pgpool-II</h3><a id="user-content-1972-pgpool-ii" class="anchor" aria-label="Permalink: 19.7.2 Pgpool-II" href="#1972-pgpool-ii"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Pgpool-II sits between PostgreSQL and the application, like PgBouncer, but is much more complex and feature-rich.</p>
+<p><strong>Features:</strong></p>
+<ul>
+<li>
+<strong>Connection Pooling:</strong> Yes.</li>
+<li>
+<strong>Load Balancing:</strong> It can parse SQL, send <code>SELECT</code> queries to read replicas, and <code>INSERT/UPDATE/DELETE</code> queries to the primary.</li>
+<li>
+<strong>Query Caching:</strong> Can cache the results of SELECT queries in memory.</li>
+<li>
+<strong>Automated Failover:</strong> Has built-in watchdog capabilities.</li>
+</ul>
+<p><em>Trade-off:</em> Pgpool-II is heavy. It spawns processes rather than threads, making it generally slower and more complex to configure than PgBouncer. Use PgBouncer for pure pooling; use Pgpool-II only if you absolutely need automatic read-write splitting.</p>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">19.8 Maintenance and Optimization</h2><a id="user-content-198-maintenance-and-optimization" class="anchor" aria-label="Permalink: 19.8 Maintenance and Optimization" href="#198-maintenance-and-optimization"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 class="heading-element">19.8.1 pg_repack &amp; pg_squeeze</h3><a id="user-content-1981-pg_repack--pg_squeeze" class="anchor" aria-label="Permalink: 19.8.1 pg_repack &amp; pg_squeeze" href="#1981-pg_repack--pg_squeeze"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Tools to remove table and index bloat <strong>without</strong> requiring an exclusive lock (unlike <code>VACUUM FULL</code>). They build a new, clean version of the table in the background and then swap it instantly. (See Chapter 7).</p>
+<div class="markdown-heading"><h3 class="heading-element">19.8.2 pg_partman</h3><a id="user-content-1982-pg_partman" class="anchor" aria-label="Permalink: 19.8.2 pg_partman" href="#1982-pg_partman"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>An extension that simplifies table partitioning. Instead of manually writing scripts to create next month's partitions, <code>pg_partman</code> handles partition creation, maintenance, and data retention automatically via background workers. (See Chapter 14).</p>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">19.9 Chapter Summary: The DBA Toolbox</h2><a id="user-content-199-chapter-summary-the-dba-toolbox" class="anchor" aria-label="Permalink: 19.9 Chapter Summary: The DBA Toolbox" href="#199-chapter-summary-the-dba-toolbox"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th align="left">Category</th>
+<th align="left">Recommended Tool</th>
+<th align="left">Oracle Equivalent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left"><strong>CLI Client</strong></td>
+<td align="left"><code>psql</code></td>
+<td align="left">SQL*Plus</td>
+</tr>
+<tr>
+<td align="left"><strong>GUI Administration</strong></td>
+<td align="left">pgAdmin 4, DBeaver</td>
+<td align="left">SQL Developer / OEM</td>
+</tr>
+<tr>
+<td align="left"><strong>Log Analysis</strong></td>
+<td align="left">pgBadger</td>
+<td align="left">AWR Reports</td>
+</tr>
+<tr>
+<td align="left"><strong>Live Monitoring</strong></td>
+<td align="left">pgCenter, pg_top</td>
+<td align="left">Enterprise Manager / top</td>
+</tr>
+<tr>
+<td align="left"><strong>Metrics &amp; Alerting</strong></td>
+<td align="left">Prometheus + Grafana</td>
+<td align="left">Enterprise Manager</td>
+</tr>
+<tr>
+<td align="left"><strong>High Availability</strong></td>
+<td align="left">Patroni</td>
+<td align="left">Oracle RAC (Failover part)</td>
+</tr>
+<tr>
+<td align="left"><strong>Replication Mgmt</strong></td>
+<td align="left">Repmgr</td>
+<td align="left">Data Guard Broker</td>
+</tr>
+<tr>
+<td align="left"><strong>Physical Backup</strong></td>
+<td align="left">pgBackRest</td>
+<td align="left">RMAN</td>
+</tr>
+<tr>
+<td align="left"><strong>Connection Pooling</strong></td>
+<td align="left">PgBouncer</td>
+<td align="left">Dedicated/Shared Server</td>
+</tr>
+<tr>
+<td align="left"><strong>Read/Write Splitting</strong></td>
+<td align="left">Pgpool-II</td>
+<td align="left">Application-level routing</td>
+</tr>
+<tr>
+<td align="left"><strong>Online Reorg</strong></td>
+<td align="left"><code>pg_repack</code></td>
+<td align="left"><code>ALTER TABLE... SHRINK SPACE</code></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<p><em>This concludes the final chapter of the PostgreSQL DBA Complete Guide.</em></p>
+
+                </div>
+                <div class="article__footer">
+                    <button class="article__nav-btn" id="prevChapter2" aria-label="Previous chapter">← Previous Chapter</button>
+                    <button class="article__nav-btn article__nav-btn--primary" id="nextChapter2" aria-label="Next chapter">Next Chapter →</button>
+                </div>
+            </article>
+        </main>
+
+        <!-- Right-side TOC -->
+        <aside class="toc" id="tocPanel">
+            <div class="toc__header">On This Page</div>
+            <ul class="toc__list" id="tocList"></ul>
+        </aside>
+    </div>
+
+    <!-- Back to top -->
+    <button class="back-to-top" id="backToTop" aria-label="Back to top">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>
+    </button>
+
+    <script src="../js/main.js"></script>
+</body>
+</html>

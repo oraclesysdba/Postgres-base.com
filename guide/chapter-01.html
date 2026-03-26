@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 01: Introduction to PostgreSQL | PostgreSQL DBA Guide</title>
+    <meta name="description" content="PostgreSQL is the world's most advanced open-source relational database management system (RDBMS). It is renowned for its robustness, extensibility, standa...">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐘</text></svg>">
+    
+    <link rel="canonical" href="https://your-domain.com/guide/chapter-01.html">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Chapter 01: Introduction to PostgreSQL | PostgreSQL DBA Guide">
+    <meta property="og:description" content="PostgreSQL is the world's most advanced open-source relational database management system (RDBMS). It is renowned for its robustness, extensibility, standa...">
+    <meta property="og:url" content="https://your-domain.com/guide/chapter-01.html">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Chapter 01: Introduction to PostgreSQL | PostgreSQL DBA Guide">
+    <meta name="twitter:description" content="PostgreSQL is the world's most advanced open-source relational database management system (RDBMS). It is renowned for its robustness, extensibility, standa...">
+    <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Chapter 01: Introduction to PostgreSQL | PostgreSQL DBA Guide",
+  "description": "PostgreSQL is the world's most advanced open-source relational database management system (RDBMS). It is renowned for its robustness, extensibility, standa...",
+  "url": "https://your-domain.com/guide/chapter-01.html",
+  "datePublished": "2024-01-01",
+  "author": {
+    "@type": "Person",
+    "name": "Samson J"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "PostgreSQL DBA Guide"
+  }
+}</script>
+</head>
+<body>
+    <!-- Top Header Bar -->
+    <header class="topbar" id="topbar">
+        <div class="topbar__left">
+            <button class="topbar__menu" id="sidebarToggle" aria-label="Toggle sidebar">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+            <a href="../index.html" class="topbar__brand" id="homeLink">
+                <span class="topbar__logo">🐘</span>
+                <span class="topbar__title">PostgreSQL DBA Guide</span>
+            </a>
+        </div>
+        <div class="topbar__search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="searchInput" placeholder="Search chapters..." autocomplete="off" aria-label="Search">
+            <kbd class="topbar__kbd">Ctrl+K</kbd>
+            <div class="search-results" id="searchResults"></div>
+        </div>
+        <div class="topbar__right">
+            <a href="https://github.com/oraclesysdba/PostgreSQL-DBA-Complete-Guide" class="topbar__link" target="_blank" rel="noopener" aria-label="GitHub">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+            </a>
+        </div>
+    </header>
+
+    <!-- Layout Container -->
+    <div class="layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <nav class="sidebar__nav" id="sidebarNav" aria-label="Chapter navigation">
+                <!-- Populated by JS -->
+            </nav>
+        </aside>
+
+        <!-- Sidebar Overlay (mobile) -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <!-- Main Content -->
+        <main class="content" id="content">
+            <!-- Welcome screen (shown initially) -->
+            <div class="welcome" id="welcomeScreen" style="display:none">
+                <div class="welcome__hero">
+                    <div class="welcome__icon">🐘</div>
+                    <h1 class="welcome__title">PostgreSQL DBA Complete Guide</h1>
+                    <p class="welcome__subtitle">A comprehensive 19-chapter reference for PostgreSQL database administrators. From fundamentals to production operations.</p>
+                    <p class="welcome__author">Author: <strong>Samson J</strong></p>
+                </div>
+                <div class="welcome__grid" id="welcomeGrid">
+                    <!-- Section cards populated by JS -->
+                </div>
+            </div>
+
+            <!-- Article view (shown when chapter selected) -->
+            <article class="article" id="articleView">
+                <div class="article__header">
+                    <div class="article__breadcrumb" id="breadcrumb"></div>
+                    <div class="article__nav-btns">
+                        <button class="article__nav-btn" id="prevChapter" aria-label="Previous chapter">← Previous</button>
+                        <button class="article__nav-btn" id="nextChapter" aria-label="Next chapter">Next →</button>
+                    </div>
+                </div>
+                <div class="article__body" id="articleBody">
+                    <div class="markdown-heading"><h1 class="heading-element">Chapter 1: Introduction to PostgreSQL</h1><a id="user-content-chapter-1-introduction-to-postgresql" class="anchor" aria-label="Permalink: Chapter 1: Introduction to PostgreSQL" href="#chapter-1-introduction-to-postgresql"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<hr>
+<p><strong>PostgreSQL DBA Complete Guide</strong>
+<em>Author: Samson J — <a href="https://www.linkedin.com/in/samson-j-997403234" rel="nofollow">LinkedIn Profile</a></em></p>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">1.1 Overview and History of PostgreSQL</h2><a id="user-content-11-overview-and-history-of-postgresql" class="anchor" aria-label="Permalink: 1.1 Overview and History of PostgreSQL" href="#11-overview-and-history-of-postgresql"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>PostgreSQL is the world's most advanced <strong>open-source relational database management system (RDBMS)</strong>. It is renowned for its robustness, extensibility, standards compliance, and enterprise-grade capabilities. PostgreSQL handles everything from small single-machine applications to large internet-facing applications with many concurrent users.</p>
+<div class="markdown-heading"><h3 class="heading-element">Timeline of PostgreSQL Evolution</h3><a id="user-content-timeline-of-postgresql-evolution" class="anchor" aria-label="Permalink: Timeline of PostgreSQL Evolution" href="#timeline-of-postgresql-evolution"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<pre><code>1986    POSTGRES project started at UC Berkeley by Professor Michael Stonebraker
+1994    Postgres95 — SQL language support added
+1996    Renamed to PostgreSQL (to reflect SQL capability)
+2005    PostgreSQL 8.0 — Native Windows support, PITR
+2010    PostgreSQL 9.0 — Streaming Replication, Hot Standby
+2016    PostgreSQL 10  — Logical Replication, Declarative Partitioning
+2019    PostgreSQL 12  — Improved Partitioning, JIT compilation
+2021    PostgreSQL 14  — Connection multiplexing, pipeline mode
+2022    PostgreSQL 15  — MERGE command, improved logical replication
+2023    PostgreSQL 16  — Parallel query improvements, pg_stat_io
+2024    PostgreSQL 17  — Incremental backup, improved vacuum
+</code></pre>
+<div class="markdown-heading"><h3 class="heading-element">Key Milestones</h3><a id="user-content-key-milestones" class="anchor" aria-label="Permalink: Key Milestones" href="#key-milestones"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>Year</th>
+<th>Version</th>
+<th>Major Feature</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1996</td>
+<td>6.0</td>
+<td>First PostgreSQL release</td>
+</tr>
+<tr>
+<td>2001</td>
+<td>7.1</td>
+<td>WAL (Write-Ahead Logging)</td>
+</tr>
+<tr>
+<td>2005</td>
+<td>8.0</td>
+<td>Windows native port, PITR, Tablespaces</td>
+</tr>
+<tr>
+<td>2008</td>
+<td>8.3</td>
+<td>Full text search, HOT updates</td>
+</tr>
+<tr>
+<td>2010</td>
+<td>9.0</td>
+<td>Hot Standby, Streaming Replication</td>
+</tr>
+<tr>
+<td>2012</td>
+<td>9.2</td>
+<td>Index-only scans, JSON data type</td>
+</tr>
+<tr>
+<td>2016</td>
+<td>9.6</td>
+<td>Parallel query execution</td>
+</tr>
+<tr>
+<td>2017</td>
+<td>10</td>
+<td>Logical replication, Declarative Partitioning</td>
+</tr>
+<tr>
+<td>2019</td>
+<td>12</td>
+<td>CTE inlining, Pluggable storage</td>
+</tr>
+<tr>
+<td>2022</td>
+<td>15</td>
+<td>MERGE, PUBLIC schema privilege change</td>
+</tr>
+<tr>
+<td>2024</td>
+<td>17</td>
+<td>Incremental backup support</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">1.2 Key Features and Advantages</h2><a id="user-content-12-key-features-and-advantages" class="anchor" aria-label="Permalink: 1.2 Key Features and Advantages" href="#12-key-features-and-advantages"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 class="heading-element">Core Features</h3><a id="user-content-core-features" class="anchor" aria-label="Permalink: Core Features" href="#core-features"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>PostgreSQL provides a rich set of features that make it suitable for enterprise deployments:</p>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ACID Compliance</strong></td>
+<td>Full transaction support with Atomicity, Consistency, Isolation, Durability</td>
+</tr>
+<tr>
+<td><strong>MVCC</strong></td>
+<td>Multi-Version Concurrency Control — readers never block writers</td>
+</tr>
+<tr>
+<td><strong>Extensibility</strong></td>
+<td>Custom data types, functions, operators, index types, and procedural languages</td>
+</tr>
+<tr>
+<td><strong>SQL Standards</strong></td>
+<td>Most SQL:2016 standard compliant database</td>
+</tr>
+<tr>
+<td><strong>JSON/JSONB</strong></td>
+<td>Native support for both JSON and binary JSON (JSONB)</td>
+</tr>
+<tr>
+<td><strong>Full Text Search</strong></td>
+<td>Built-in full text search engine with ranking and stemming</td>
+</tr>
+<tr>
+<td><strong>Partitioning</strong></td>
+<td>Declarative table partitioning (Range, List, Hash)</td>
+</tr>
+<tr>
+<td><strong>Replication</strong></td>
+<td>Streaming replication, logical replication, synchronous replication</td>
+</tr>
+<tr>
+<td><strong>Window Functions</strong></td>
+<td>Advanced analytics with OVER(), PARTITION BY, ROW_NUMBER(), etc.</td>
+</tr>
+<tr>
+<td><strong>CTEs</strong></td>
+<td>Common Table Expressions including recursive CTEs</td>
+</tr>
+<tr>
+<td><strong>Parallel Query</strong></td>
+<td>Multi-core parallel query execution</td>
+</tr>
+<tr>
+<td><strong>Tablespaces</strong></td>
+<td>Distribute data across multiple storage devices</td>
+</tr>
+<tr>
+<td><strong>Foreign Data Wrappers</strong></td>
+<td>Access external data sources as local tables</td>
+</tr>
+<tr>
+<td><strong>Extensions</strong></td>
+<td>Rich ecosystem (PostGIS, pg_stat_statements, TimescaleDB, etc.)</td>
+</tr>
+</tbody>
+</table>
+<div class="markdown-heading"><h3 class="heading-element">Enterprise-Grade Advantages</h3><a id="user-content-enterprise-grade-advantages" class="anchor" aria-label="Permalink: Enterprise-Grade Advantages" href="#enterprise-grade-advantages"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ol>
+<li>
+<strong>No Licensing Costs</strong> — 100% open-source under the PostgreSQL License (similar to MIT/BSD)</li>
+<li>
+<strong>Community-Driven</strong> — Massive global development community with regular releases</li>
+<li>
+<strong>Battle-Tested</strong> — Used by Apple, Instagram, Spotify, Netflix, and major banks</li>
+<li>
+<strong>Security</strong> — Row-level security, SSL/TLS, LDAP/GSSAPI/Certificate authentication</li>
+<li>
+<strong>Scalability</strong> — Handles terabytes of data and thousands of concurrent connections</li>
+<li>
+<strong>Cross-Platform</strong> — Runs on Linux, Windows, macOS, FreeBSD, and more</li>
+</ol>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">1.3 Comparison with Other Databases</h2><a id="user-content-13-comparison-with-other-databases" class="anchor" aria-label="Permalink: 1.3 Comparison with Other Databases" href="#13-comparison-with-other-databases"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 class="heading-element">PostgreSQL vs Oracle Database</h3><a id="user-content-postgresql-vs-oracle-database" class="anchor" aria-label="Permalink: PostgreSQL vs Oracle Database" href="#postgresql-vs-oracle-database"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>This comparison is essential for Oracle DBAs transitioning to PostgreSQL:</p>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Oracle</th>
+<th>PostgreSQL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Licensing</strong></td>
+<td>Commercial (very expensive)</td>
+<td>Free, open-source</td>
+</tr>
+<tr>
+<td><strong>MVCC</strong></td>
+<td>Undo segments</td>
+<td>Tuple versioning in heap</td>
+</tr>
+<tr>
+<td><strong>Instance Architecture</strong></td>
+<td>Single instance = 1 DB (multiple schemas)</td>
+<td>Single instance = multiple databases (cluster)</td>
+</tr>
+<tr>
+<td><strong>Data Dictionary</strong></td>
+<td>DBA_<em>, ALL_</em>, USER_* views</td>
+<td>Information_schema, pg_catalog</td>
+</tr>
+<tr>
+<td><strong>Tablespace</strong></td>
+<td>Supports tablespaces</td>
+<td>Supports tablespaces</td>
+</tr>
+<tr>
+<td><strong>Partitioning</strong></td>
+<td>Range, List, Hash, Composite</td>
+<td>Range, List, Hash (Declarative)</td>
+</tr>
+<tr>
+<td><strong>Replication</strong></td>
+<td>Data Guard, GoldenGate</td>
+<td>Streaming, Logical replication</td>
+</tr>
+<tr>
+<td><strong>Backup</strong></td>
+<td>RMAN</td>
+<td>pg_dump, pg_basebackup, pgBackRest</td>
+</tr>
+<tr>
+<td><strong>Stored Procedures</strong></td>
+<td>PL/SQL</td>
+<td>PL/pgSQL (very similar to PL/SQL)</td>
+</tr>
+<tr>
+<td><strong>Sequences</strong></td>
+<td>CREATE SEQUENCE</td>
+<td>CREATE SEQUENCE (identical syntax)</td>
+</tr>
+<tr>
+<td><strong>Materialized Views</strong></td>
+<td>Yes (with refresh)</td>
+<td>Yes (REFRESH MATERIALIZED VIEW)</td>
+</tr>
+<tr>
+<td><strong>Synonyms</strong></td>
+<td>Yes</td>
+<td>Not natively (use search_path or views)</td>
+</tr>
+<tr>
+<td><strong>Database Links</strong></td>
+<td>Yes (DB Links)</td>
+<td>Foreign Data Wrappers (FDW)</td>
+</tr>
+<tr>
+<td><strong>RAC (Clustering)</strong></td>
+<td>Oracle RAC</td>
+<td>Citus, Patroni (third-party)</td>
+</tr>
+<tr>
+<td><strong>AWR/ASH</strong></td>
+<td>AWR, ASH, ADDM</td>
+<td>pg_stat_statements, pg_stat_activity</td>
+</tr>
+<tr>
+<td><strong>Flashback</strong></td>
+<td>Flashback Query/Table/Database</td>
+<td>Not natively (use PITR)</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>💡 Oracle DBA Tip:</strong> PostgreSQL's <code>pg_catalog</code> schema is equivalent to Oracle's data dictionary. The <code>information_schema</code> provides standard SQL metadata access.</p>
+</blockquote>
+<div class="markdown-heading"><h3 class="heading-element">PostgreSQL vs MySQL</h3><a id="user-content-postgresql-vs-mysql" class="anchor" aria-label="Permalink: PostgreSQL vs MySQL" href="#postgresql-vs-mysql"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>PostgreSQL</th>
+<th>MySQL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>SQL Compliance</strong></td>
+<td>Highly compliant</td>
+<td>Partially compliant</td>
+</tr>
+<tr>
+<td><strong>MVCC</strong></td>
+<td>Full MVCC</td>
+<td>InnoDB only</td>
+</tr>
+<tr>
+<td><strong>JSON Support</strong></td>
+<td>JSONB (binary, indexed)</td>
+<td>JSON (text-based)</td>
+</tr>
+<tr>
+<td><strong>Partitioning</strong></td>
+<td>Declarative</td>
+<td>Range, List, Hash</td>
+</tr>
+<tr>
+<td><strong>Full Text Search</strong></td>
+<td>Built-in</td>
+<td>Built-in (simpler)</td>
+</tr>
+<tr>
+<td><strong>Window Functions</strong></td>
+<td>Full support</td>
+<td>Added in MySQL 8.0</td>
+</tr>
+<tr>
+<td><strong>CTE</strong></td>
+<td>Full support (recursive)</td>
+<td>Added in MySQL 8.0</td>
+</tr>
+<tr>
+<td><strong>Extensibility</strong></td>
+<td>Very high</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td><strong>Replication</strong></td>
+<td>Streaming + Logical</td>
+<td>Statement/Row-based</td>
+</tr>
+</tbody>
+</table>
+<div class="markdown-heading"><h3 class="heading-element">PostgreSQL vs SQL Server</h3><a id="user-content-postgresql-vs-sql-server" class="anchor" aria-label="Permalink: PostgreSQL vs SQL Server" href="#postgresql-vs-sql-server"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>PostgreSQL</th>
+<th>SQL Server</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>License</strong></td>
+<td>Free, open-source</td>
+<td>Commercial</td>
+</tr>
+<tr>
+<td><strong>Platform</strong></td>
+<td>Cross-platform</td>
+<td>Windows-centric (Linux in newer)</td>
+</tr>
+<tr>
+<td><strong>Extensibility</strong></td>
+<td>Very extensible</td>
+<td>CLR integration</td>
+</tr>
+<tr>
+<td><strong>JSON</strong></td>
+<td>JSONB with indexing</td>
+<td>JSON functions</td>
+</tr>
+<tr>
+<td><strong>Partitioning</strong></td>
+<td>Declarative</td>
+<td>Table partitioning</td>
+</tr>
+<tr>
+<td><strong>HA</strong></td>
+<td>Streaming replication</td>
+<td>Always On AG</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">1.4 Installing and Configuring PostgreSQL</h2><a id="user-content-14-installing-and-configuring-postgresql" class="anchor" aria-label="Permalink: 1.4 Installing and Configuring PostgreSQL" href="#14-installing-and-configuring-postgresql"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 class="heading-element">1.4.1 Installation on Linux (RHEL/CentOS/Rocky Linux)</h3><a id="user-content-141-installation-on-linux-rhelcentosrocky-linux" class="anchor" aria-label="Permalink: 1.4.1 Installation on Linux (RHEL/CentOS/Rocky Linux)" href="#141-installation-on-linux-rhelcentosrocky-linux"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h4 class="heading-element">Step 1: Add the PostgreSQL Repository</h4><a id="user-content-step-1-add-the-postgresql-repository" class="anchor" aria-label="Permalink: Step 1: Add the PostgreSQL Repository" href="#step-1-add-the-postgresql-repository"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-shell"><pre><span class="pl-c"><span class="pl-c">#</span> Install the PostgreSQL repo RPM</span>
+sudo dnf install -y https://download.postgresql.org/pub/repos/yum/reporpms/EL-9-x86_64/pgdg-redhat-repo-latest.noarch.rpm
+
+<span class="pl-c"><span class="pl-c">#</span> Disable the built-in PostgreSQL module</span>
+sudo dnf -qy module disable postgresql</pre></div>
+<div class="markdown-heading"><h4 class="heading-element">Step 2: Install PostgreSQL</h4><a id="user-content-step-2-install-postgresql" class="anchor" aria-label="Permalink: Step 2: Install PostgreSQL" href="#step-2-install-postgresql"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-shell"><pre><span class="pl-c"><span class="pl-c">#</span> Install PostgreSQL 17 server and client</span>
+sudo dnf install -y postgresql17-server postgresql17-contrib</pre></div>
+<div class="markdown-heading"><h4 class="heading-element">Step 3: Initialize the Database Cluster</h4><a id="user-content-step-3-initialize-the-database-cluster" class="anchor" aria-label="Permalink: Step 3: Initialize the Database Cluster" href="#step-3-initialize-the-database-cluster"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-shell"><pre><span class="pl-c"><span class="pl-c">#</span> Initialize the database cluster</span>
+sudo /usr/pgsql-17/bin/postgresql-17-setup initdb
+
+<span class="pl-c"><span class="pl-c">#</span> Enable PostgreSQL to start on boot</span>
+sudo systemctl <span class="pl-c1">enable</span> postgresql-17
+
+<span class="pl-c"><span class="pl-c">#</span> Start PostgreSQL</span>
+sudo systemctl start postgresql-17
+
+<span class="pl-c"><span class="pl-c">#</span> Check status</span>
+sudo systemctl status postgresql-17</pre></div>
+<div class="markdown-heading"><h4 class="heading-element">Step 4: Verify Installation</h4><a id="user-content-step-4-verify-installation" class="anchor" aria-label="Permalink: Step 4: Verify Installation" href="#step-4-verify-installation"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-shell"><pre><span class="pl-c"><span class="pl-c">#</span> Switch to postgres user</span>
+sudo su - postgres
+
+<span class="pl-c"><span class="pl-c">#</span> Connect to PostgreSQL</span>
+psql
+
+<span class="pl-c"><span class="pl-c">#</span> Check version</span>
+SELECT <span class="pl-en">version</span>();
+
+<span class="pl-c"><span class="pl-c">#</span> List databases</span>
+<span class="pl-cce">\l</span>
+
+<span class="pl-c"><span class="pl-c">#</span> Exit</span>
+<span class="pl-cce">\q</span></pre></div>
+<div class="markdown-heading"><h3 class="heading-element">1.4.2 Installation on Ubuntu/Debian</h3><a id="user-content-142-installation-on-ubuntudebian" class="anchor" aria-label="Permalink: 1.4.2 Installation on Ubuntu/Debian" href="#142-installation-on-ubuntudebian"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-shell"><pre><span class="pl-c"><span class="pl-c">#</span> Add the PostgreSQL APT repository</span>
+sudo sh -c <span class="pl-s"><span class="pl-pds">'</span>echo "deb http://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" &gt; /etc/apt/sources.list.d/pgdg.list<span class="pl-pds">'</span></span>
+
+<span class="pl-c"><span class="pl-c">#</span> Import the repository signing key</span>
+wget --quiet -O - https://www.postgresql.org/media/keys/ACCC4CF8.asc <span class="pl-k">|</span> sudo apt-key add -
+
+<span class="pl-c"><span class="pl-c">#</span> Update package lists</span>
+sudo apt-get update
+
+<span class="pl-c"><span class="pl-c">#</span> Install PostgreSQL 17</span>
+sudo apt-get install -y postgresql-17 postgresql-contrib-17
+
+<span class="pl-c"><span class="pl-c">#</span> PostgreSQL starts automatically on Debian/Ubuntu</span>
+sudo systemctl status postgresql</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">1.4.3 Installation on Windows</h3><a id="user-content-143-installation-on-windows" class="anchor" aria-label="Permalink: 1.4.3 Installation on Windows" href="#143-installation-on-windows"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ol>
+<li>
+<strong>Download</strong> the installer from <a href="https://www.postgresql.org/download/windows/" rel="nofollow">https://www.postgresql.org/download/windows/</a>
+</li>
+<li>
+<strong>Run</strong> the EDB installer (graphical wizard)</li>
+<li>
+<strong>Select components</strong>: PostgreSQL Server, pgAdmin 4, Command Line Tools, Stack Builder</li>
+<li>
+<strong>Set data directory</strong>: <code>C:\Program Files\PostgreSQL\17\data</code>
+</li>
+<li>
+<strong>Set password</strong> for the <code>postgres</code> superuser</li>
+<li>
+<strong>Set port</strong>: Default is <code>5432</code>
+</li>
+<li>
+<strong>Complete</strong> the installation</li>
+</ol>
+<div class="markdown-heading"><h4 class="heading-element">Post-Installation (Windows)</h4><a id="user-content-post-installation-windows" class="anchor" aria-label="Permalink: Post-Installation (Windows)" href="#post-installation-windows"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-batchfile"><pre><span class="pl-c"><span class="pl-c">::</span> Add PostgreSQL to PATH</span>
+<span class="pl-k">set</span> <span class="pl-smi">PATH</span><span class="pl-k">=</span><span class="pl-smi">%PATH%</span>;C:\Program Files\PostgreSQL\17\bin
+
+<span class="pl-c"><span class="pl-c">::</span> Connect via psql</span>
+psql -U postgres
+
+<span class="pl-c"><span class="pl-c">::</span> or use pgAdmin 4 (graphical tool)</span></pre></div>
+<div class="markdown-heading"><h3 class="heading-element">1.4.4 Installation on macOS</h3><a id="user-content-144-installation-on-macos" class="anchor" aria-label="Permalink: 1.4.4 Installation on macOS" href="#144-installation-on-macos"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Using <strong>Homebrew</strong> (recommended):</p>
+<div class="highlight highlight-source-shell"><pre><span class="pl-c"><span class="pl-c">#</span> Install Homebrew (if not installed)</span>
+/bin/bash -c <span class="pl-s"><span class="pl-pds">"</span><span class="pl-s"><span class="pl-pds">$(</span>curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh<span class="pl-pds">)</span></span><span class="pl-pds">"</span></span>
+
+<span class="pl-c"><span class="pl-c">#</span> Install PostgreSQL</span>
+brew install postgresql@17
+
+<span class="pl-c"><span class="pl-c">#</span> Start PostgreSQL service</span>
+brew services start postgresql@17
+
+<span class="pl-c"><span class="pl-c">#</span> Connect</span>
+psql postgres</pre></div>
+<p>Using <strong>Postgres.app</strong> (alternative):</p>
+<ol>
+<li>Download from <a href="https://postgresapp.com/" rel="nofollow">https://postgresapp.com/</a>
+</li>
+<li>Drag to Applications folder</li>
+<li>Open and click "Initialize"</li>
+<li>Add to PATH: <code>export PATH="/Applications/Postgres.app/Contents/Versions/latest/bin:$PATH"</code>
+</li>
+</ol>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">1.5 Basic Configuration Settings and Initialization</h2><a id="user-content-15-basic-configuration-settings-and-initialization" class="anchor" aria-label="Permalink: 1.5 Basic Configuration Settings and Initialization" href="#15-basic-configuration-settings-and-initialization"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 class="heading-element">Default Directory Layouts</h3><a id="user-content-default-directory-layouts" class="anchor" aria-label="Permalink: Default Directory Layouts" href="#default-directory-layouts"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>OS</th>
+<th>Configuration Directory</th>
+<th>Data Directory</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RHEL/CentOS</td>
+<td><code>/var/lib/pgsql/17/data/</code></td>
+<td><code>/var/lib/pgsql/17/data/</code></td>
+</tr>
+<tr>
+<td>Ubuntu/Debian</td>
+<td><code>/etc/postgresql/17/main/</code></td>
+<td><code>/var/lib/postgresql/17/main/</code></td>
+</tr>
+<tr>
+<td>Windows</td>
+<td><code>C:\Program Files\PostgreSQL\17\data\</code></td>
+<td><code>C:\Program Files\PostgreSQL\17\data\</code></td>
+</tr>
+<tr>
+<td>macOS (Homebrew)</td>
+<td><code>/usr/local/var/postgresql@17/</code></td>
+<td><code>/usr/local/var/postgresql@17/</code></td>
+</tr>
+</tbody>
+</table>
+<div class="markdown-heading"><h3 class="heading-element">Key Configuration Files</h3><a id="user-content-key-configuration-files" class="anchor" aria-label="Permalink: Key Configuration Files" href="#key-configuration-files"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<pre><code>$PGDATA/
+├── postgresql.conf       # Main server configuration
+├── pg_hba.conf           # Host-based authentication
+├── pg_ident.conf         # User name mapping
+├── PG_VERSION            # PostgreSQL version
+├── base/                 # Database files
+├── global/               # Cluster-wide tables
+├── pg_wal/               # Write-Ahead Log files
+├── pg_xact/              # Transaction commit log
+├── pg_stat/              # Statistics data
+├── pg_stat_tmp/          # Temporary statistics data
+└── pg_tblspc/            # Tablespace symlinks
+</code></pre>
+<div class="markdown-heading"><h3 class="heading-element">Essential Initial Configuration (postgresql.conf)</h3><a id="user-content-essential-initial-configuration-postgresqlconf" class="anchor" aria-label="Permalink: Essential Initial Configuration (postgresql.conf)" href="#essential-initial-configuration-postgresqlconf"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-ini"><pre><span class="pl-c"><span class="pl-c">#</span>------------------------------------------------------</span>
+<span class="pl-c"><span class="pl-c">#</span> CONNECTION AND AUTHENTICATION</span>
+<span class="pl-c"><span class="pl-c">#</span>------------------------------------------------------</span>
+<span class="pl-k">listen_addresses</span> = <span class="pl-s"><span class="pl-pds">'</span>*<span class="pl-pds">'</span></span>          <span class="pl-c"><span class="pl-c">#</span> Listen on all interfaces (default: localhost)</span>
+<span class="pl-k">port</span> = 5432                     <span class="pl-c"><span class="pl-c">#</span> Default PostgreSQL port</span>
+<span class="pl-k">max_connections</span> = 200           <span class="pl-c"><span class="pl-c">#</span> Maximum concurrent connections</span>
+
+<span class="pl-c"><span class="pl-c">#</span>------------------------------------------------------</span>
+<span class="pl-c"><span class="pl-c">#</span> MEMORY SETTINGS</span>
+<span class="pl-c"><span class="pl-c">#</span>------------------------------------------------------</span>
+<span class="pl-k">shared_buffers</span> = <span class="pl-s"><span class="pl-pds">'</span>2GB<span class="pl-pds">'</span></span>          <span class="pl-c"><span class="pl-c">#</span> 25% of total RAM (recommended)</span>
+<span class="pl-k">effective_cache_size</span> = <span class="pl-s"><span class="pl-pds">'</span>6GB<span class="pl-pds">'</span></span>    <span class="pl-c"><span class="pl-c">#</span> 75% of total RAM</span>
+<span class="pl-k">work_mem</span> = <span class="pl-s"><span class="pl-pds">'</span>64MB<span class="pl-pds">'</span></span>               <span class="pl-c"><span class="pl-c">#</span> Per-operation sort memory</span>
+<span class="pl-k">maintenance_work_mem</span> = <span class="pl-s"><span class="pl-pds">'</span>512MB<span class="pl-pds">'</span></span>  <span class="pl-c"><span class="pl-c">#</span> For VACUUM, CREATE INDEX, etc.</span>
+
+<span class="pl-c"><span class="pl-c">#</span>------------------------------------------------------</span>
+<span class="pl-c"><span class="pl-c">#</span> WAL SETTINGS</span>
+<span class="pl-c"><span class="pl-c">#</span>------------------------------------------------------</span>
+<span class="pl-k">wal_level</span> = replica             <span class="pl-c"><span class="pl-c">#</span> Required for replication/PITR</span>
+<span class="pl-k">max_wal_size</span> = <span class="pl-s"><span class="pl-pds">'</span>2GB<span class="pl-pds">'</span></span>            <span class="pl-c"><span class="pl-c">#</span> Maximum WAL size before checkpoint</span>
+<span class="pl-k">min_wal_size</span> = <span class="pl-s"><span class="pl-pds">'</span>512MB<span class="pl-pds">'</span></span>          <span class="pl-c"><span class="pl-c">#</span> Minimum WAL size</span>
+<span class="pl-k">checkpoint_completion_target</span> = 0.9
+
+<span class="pl-c"><span class="pl-c">#</span>------------------------------------------------------</span>
+<span class="pl-c"><span class="pl-c">#</span> LOGGING</span>
+<span class="pl-c"><span class="pl-c">#</span>------------------------------------------------------</span>
+<span class="pl-k">logging_collector</span> = on
+<span class="pl-k">log_directory</span> = <span class="pl-s"><span class="pl-pds">'</span>log<span class="pl-pds">'</span></span>
+<span class="pl-k">log_filename</span> = <span class="pl-s"><span class="pl-pds">'</span>postgresql-%Y-%m-%d_%H%M%S.log<span class="pl-pds">'</span></span>
+<span class="pl-k">log_min_duration_statement</span> = 1000  <span class="pl-c"><span class="pl-c">#</span> Log queries taking &gt; 1 second</span>
+<span class="pl-k">log_line_prefix</span> = <span class="pl-s"><span class="pl-pds">'</span>%t [%p]: [%l-1] user=%u,db=%d,app=%a,client=%h <span class="pl-pds">'</span></span>
+
+<span class="pl-c"><span class="pl-c">#</span>------------------------------------------------------</span>
+<span class="pl-c"><span class="pl-c">#</span> AUTOVACUUM</span>
+<span class="pl-c"><span class="pl-c">#</span>------------------------------------------------------</span>
+<span class="pl-k">autovacuum</span> = on
+<span class="pl-k">autovacuum_max_workers</span> = 3
+<span class="pl-k">autovacuum_naptime</span> = <span class="pl-s"><span class="pl-pds">'</span>1min<span class="pl-pds">'</span></span></pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Basic Authentication Configuration (pg_hba.conf)</h3><a id="user-content-basic-authentication-configuration-pg_hbaconf" class="anchor" aria-label="Permalink: Basic Authentication Configuration (pg_hba.conf)" href="#basic-authentication-configuration-pg_hbaconf"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<pre><code># TYPE  DATABASE        USER            ADDRESS                 METHOD
+
+# Local connections
+local   all             postgres                                peer
+local   all             all                                     peer
+
+# IPv4 local connections
+host    all             all             127.0.0.1/32            scram-sha-256
+
+# IPv4 remote connections
+host    all             all             192.168.1.0/24          scram-sha-256
+
+# IPv6 local connections
+host    all             all             ::1/128                 scram-sha-256
+</code></pre>
+<blockquote>
+<p><strong>💡 Oracle DBA Tip:</strong> In Oracle, authentication is managed through <code>sqlnet.ora</code> and the Listener. In PostgreSQL, the <code>pg_hba.conf</code> file controls both local and network authentication — similar to a firewall + authentication config combined.</p>
+</blockquote>
+<div class="markdown-heading"><h3 class="heading-element">Verifying the Installation</h3><a id="user-content-verifying-the-installation" class="anchor" aria-label="Permalink: Verifying the Installation" href="#verifying-the-installation"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Connect as postgres superuser</span>
+psql <span class="pl-k">-</span>U postgres
+
+<span class="pl-c"><span class="pl-c">--</span> Check PostgreSQL version</span>
+<span class="pl-k">SELECT</span> version();
+
+<span class="pl-c"><span class="pl-c">--</span> Show current configuration file location</span>
+SHOW config_file;
+
+<span class="pl-c"><span class="pl-c">--</span> Show data directory</span>
+SHOW data_directory;
+
+<span class="pl-c"><span class="pl-c">--</span> Show HBA file location</span>
+SHOW hba_file;
+
+<span class="pl-c"><span class="pl-c">--</span> List all databases</span>
+\l
+
+<span class="pl-c"><span class="pl-c">--</span> List all users/roles</span>
+\du
+
+<span class="pl-c"><span class="pl-c">--</span> Show current settings</span>
+SHOW ALL;
+
+<span class="pl-c"><span class="pl-c">--</span> Show specific setting</span>
+SHOW shared_buffers;
+SHOW max_connections;
+SHOW listen_addresses;</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">PostgreSQL Service Management Commands</h3><a id="user-content-postgresql-service-management-commands" class="anchor" aria-label="Permalink: PostgreSQL Service Management Commands" href="#postgresql-service-management-commands"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>RHEL/CentOS (systemctl)</th>
+<th>Debian/Ubuntu (systemctl)</th>
+<th>pg_ctl</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Start</td>
+<td><code>systemctl start postgresql-17</code></td>
+<td><code>systemctl start postgresql</code></td>
+<td><code>pg_ctl -D $PGDATA start</code></td>
+</tr>
+<tr>
+<td>Stop</td>
+<td><code>systemctl stop postgresql-17</code></td>
+<td><code>systemctl stop postgresql</code></td>
+<td><code>pg_ctl -D $PGDATA stop</code></td>
+</tr>
+<tr>
+<td>Restart</td>
+<td><code>systemctl restart postgresql-17</code></td>
+<td><code>systemctl restart postgresql</code></td>
+<td><code>pg_ctl -D $PGDATA restart</code></td>
+</tr>
+<tr>
+<td>Reload</td>
+<td><code>systemctl reload postgresql-17</code></td>
+<td><code>systemctl reload postgresql</code></td>
+<td><code>pg_ctl -D $PGDATA reload</code></td>
+</tr>
+<tr>
+<td>Status</td>
+<td><code>systemctl status postgresql-17</code></td>
+<td><code>systemctl status postgresql</code></td>
+<td><code>pg_ctl -D $PGDATA status</code></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">1.6 Chapter Summary</h2><a id="user-content-16-chapter-summary" class="anchor" aria-label="Permalink: 1.6 Chapter Summary" href="#16-chapter-summary"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Key Takeaway</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>History</td>
+<td>PostgreSQL originated from UC Berkeley's POSTGRES project (1986)</td>
+</tr>
+<tr>
+<td>License</td>
+<td>100% free, open-source (PostgreSQL License)</td>
+</tr>
+<tr>
+<td>MVCC</td>
+<td>Uses tuple versioning (unlike Oracle's undo segments)</td>
+</tr>
+<tr>
+<td>Architecture</td>
+<td>One instance manages multiple databases (unlike Oracle's 1 instance = 1 DB)</td>
+</tr>
+<tr>
+<td>Configuration</td>
+<td>Three main files: <code>postgresql.conf</code>, <code>pg_hba.conf</code>, <code>pg_ident.conf</code>
+</td>
+</tr>
+<tr>
+<td>Installation</td>
+<td>Available on Linux, Windows, macOS via packages or source</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<p><em>Next Chapter: <a href="./Chapter-02-Database-Basics.md">Chapter 2 — Database Basics</a></em></p>
+
+                </div>
+                <div class="article__footer">
+                    <button class="article__nav-btn" id="prevChapter2" aria-label="Previous chapter">← Previous Chapter</button>
+                    <button class="article__nav-btn article__nav-btn--primary" id="nextChapter2" aria-label="Next chapter">Next Chapter →</button>
+                </div>
+            </article>
+        </main>
+
+        <!-- Right-side TOC -->
+        <aside class="toc" id="tocPanel">
+            <div class="toc__header">On This Page</div>
+            <ul class="toc__list" id="tocList"></ul>
+        </aside>
+    </div>
+
+    <!-- Back to top -->
+    <button class="back-to-top" id="backToTop" aria-label="Back to top">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>
+    </button>
+
+    <script src="../js/main.js"></script>
+</body>
+</html>

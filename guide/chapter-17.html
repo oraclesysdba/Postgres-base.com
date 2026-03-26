@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 17: Oracle to PostgreSQL Migration with Ora2Pg | PostgreSQL DBA Guide</title>
+    <meta name="description" content="Ora2Pg is a Perl application, meaning it requires Perl, the Oracle client libraries, and the PostgreSQL client libraries.">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐘</text></svg>">
+    
+    <link rel="canonical" href="https://your-domain.com/guide/chapter-17.html">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Chapter 17: Oracle to PostgreSQL Migration with Ora2Pg | PostgreSQL DBA Guide">
+    <meta property="og:description" content="Ora2Pg is a Perl application, meaning it requires Perl, the Oracle client libraries, and the PostgreSQL client libraries.">
+    <meta property="og:url" content="https://your-domain.com/guide/chapter-17.html">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Chapter 17: Oracle to PostgreSQL Migration with Ora2Pg | PostgreSQL DBA Guide">
+    <meta name="twitter:description" content="Ora2Pg is a Perl application, meaning it requires Perl, the Oracle client libraries, and the PostgreSQL client libraries.">
+    <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Chapter 17: Oracle to PostgreSQL Migration with Ora2Pg | PostgreSQL DBA Guide",
+  "description": "Ora2Pg is a Perl application, meaning it requires Perl, the Oracle client libraries, and the PostgreSQL client libraries.",
+  "url": "https://your-domain.com/guide/chapter-17.html",
+  "datePublished": "2024-01-01",
+  "author": {
+    "@type": "Person",
+    "name": "Samson J"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "PostgreSQL DBA Guide"
+  }
+}</script>
+</head>
+<body>
+    <!-- Top Header Bar -->
+    <header class="topbar" id="topbar">
+        <div class="topbar__left">
+            <button class="topbar__menu" id="sidebarToggle" aria-label="Toggle sidebar">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+            <a href="../index.html" class="topbar__brand" id="homeLink">
+                <span class="topbar__logo">🐘</span>
+                <span class="topbar__title">PostgreSQL DBA Guide</span>
+            </a>
+        </div>
+        <div class="topbar__search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="searchInput" placeholder="Search chapters..." autocomplete="off" aria-label="Search">
+            <kbd class="topbar__kbd">Ctrl+K</kbd>
+            <div class="search-results" id="searchResults"></div>
+        </div>
+        <div class="topbar__right">
+            <a href="https://github.com/oraclesysdba/PostgreSQL-DBA-Complete-Guide" class="topbar__link" target="_blank" rel="noopener" aria-label="GitHub">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+            </a>
+        </div>
+    </header>
+
+    <!-- Layout Container -->
+    <div class="layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <nav class="sidebar__nav" id="sidebarNav" aria-label="Chapter navigation">
+                <!-- Populated by JS -->
+            </nav>
+        </aside>
+
+        <!-- Sidebar Overlay (mobile) -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <!-- Main Content -->
+        <main class="content" id="content">
+            <!-- Welcome screen (shown initially) -->
+            <div class="welcome" id="welcomeScreen" style="display:none">
+                <div class="welcome__hero">
+                    <div class="welcome__icon">🐘</div>
+                    <h1 class="welcome__title">PostgreSQL DBA Complete Guide</h1>
+                    <p class="welcome__subtitle">A comprehensive 19-chapter reference for PostgreSQL database administrators. From fundamentals to production operations.</p>
+                    <p class="welcome__author">Author: <strong>Samson J</strong></p>
+                </div>
+                <div class="welcome__grid" id="welcomeGrid">
+                    <!-- Section cards populated by JS -->
+                </div>
+            </div>
+
+            <!-- Article view (shown when chapter selected) -->
+            <article class="article" id="articleView">
+                <div class="article__header">
+                    <div class="article__breadcrumb" id="breadcrumb"></div>
+                    <div class="article__nav-btns">
+                        <button class="article__nav-btn" id="prevChapter" aria-label="Previous chapter">← Previous</button>
+                        <button class="article__nav-btn" id="nextChapter" aria-label="Next chapter">Next →</button>
+                    </div>
+                </div>
+                <div class="article__body" id="articleBody">
+                    <div class="markdown-heading"><h1 class="heading-element">Chapter 17: Oracle to PostgreSQL Migration with Ora2Pg</h1><a id="user-content-chapter-17-oracle-to-postgresql-migration-with-ora2pg" class="anchor" aria-label="Permalink: Chapter 17: Oracle to PostgreSQL Migration with Ora2Pg" href="#chapter-17-oracle-to-postgresql-migration-with-ora2pg"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<hr>
+<p><strong>PostgreSQL DBA Complete Guide</strong>
+<em>Author: Samson J — <a href="https://www.linkedin.com/in/samson-j-997403234" rel="nofollow">LinkedIn Profile</a></em></p>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">17.1 What is Ora2Pg?</h2><a id="user-content-171-what-is-ora2pg" class="anchor" aria-label="Permalink: 17.1 What is Ora2Pg?" href="#171-what-is-ora2pg"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p><strong>Ora2Pg</strong> is a free and open-source Perl script used to migrate an Oracle database to a PostgreSQL database. It connects to the Oracle database, extracts its structure (tables, views, sequences, indexes, constraints, triggers, grants) and data, and generates SQL scripts that can be loaded into PostgreSQL.</p>
+<div class="markdown-heading"><h3 class="heading-element">Key Capabilities</h3><a id="user-content-key-capabilities" class="anchor" aria-label="Permalink: Key Capabilities" href="#key-capabilities"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ul>
+<li>Extracts schemas, tables, and views.</li>
+<li>Extracts data and formats it for PostgreSQL <code>COPY</code> command.</li>
+<li>Converts Oracle PL/SQL code (procedures, functions, triggers, packages) to PostgreSQL PL/pgSQL.</li>
+<li>Estimates the cost of migration (Assessment Report).</li>
+<li>Can migrate MySQL databases as well.</li>
+</ul>
+<blockquote>
+<p><strong>💡 Oracle DBA Tip:</strong> Ora2Pg handles the hardest part of the migration: re-writing PL/SQL to PL/pgSQL. While it isn't 100% perfect for extremely complex packages, it typically achieves a 90%+ automated conversion rate, saving months of manual effort.</p>
+</blockquote>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">17.2 Installing Ora2Pg</h2><a id="user-content-172-installing-ora2pg" class="anchor" aria-label="Permalink: 17.2 Installing Ora2Pg" href="#172-installing-ora2pg"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Ora2Pg is a Perl application, meaning it requires Perl, the Oracle client libraries, and the PostgreSQL client libraries.</p>
+<div class="markdown-heading"><h3 class="heading-element">Prerequisites (Linux/Ubuntu)</h3><a id="user-content-prerequisites-linuxubuntu" class="anchor" aria-label="Permalink: Prerequisites (Linux/Ubuntu)" href="#prerequisites-linuxubuntu"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-shell"><pre><span class="pl-c"><span class="pl-c">#</span> 1. Install prerequisites</span>
+sudo apt-get install -y perl libdbi-perl build-essential alien libaio1
+
+<span class="pl-c"><span class="pl-c">#</span> 2. Install Oracle Instant Client (Download from Oracle website)</span>
+<span class="pl-c"><span class="pl-c">#</span> oracle-instantclient-basic-linux.x64.rpm</span>
+<span class="pl-c"><span class="pl-c">#</span> oracle-instantclient-sqlplus-linux.x64.rpm</span>
+<span class="pl-c"><span class="pl-c">#</span> oracle-instantclient-devel-linux.x64.rpm</span>
+sudo alien -i oracle-instantclient<span class="pl-k">*</span>.rpm
+
+<span class="pl-c"><span class="pl-c">#</span> Set environment variables in ~/.bashrc</span>
+<span class="pl-k">export</span> ORACLE_HOME=/usr/lib/oracle/21/client64
+<span class="pl-k">export</span> LD_LIBRARY_PATH=<span class="pl-smi">$ORACLE_HOME</span>/lib
+<span class="pl-k">export</span> PATH=<span class="pl-smi">$PATH</span>:<span class="pl-smi">$ORACLE_HOME</span>/bin
+
+<span class="pl-c"><span class="pl-c">#</span> 3. Install DBD::Oracle (Perl Driver for Oracle)</span>
+<span class="pl-c"><span class="pl-c">#</span> This is often the trickiest part of the installation</span>
+cpan -i DBD::Oracle
+
+<span class="pl-c"><span class="pl-c">#</span> 4. Install PostgreSQL Client</span>
+sudo apt-get install postgresql-client
+
+<span class="pl-c"><span class="pl-c">#</span> 5. Download and Install Ora2Pg</span>
+wget https://github.com/darold/ora2pg/archive/v24.0.tar.gz
+tar xzf v24.0.tar.gz
+<span class="pl-c1">cd</span> ora2pg-24.0/
+perl Makefile.PL
+make <span class="pl-k">&amp;&amp;</span> sudo make install</pre></div>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">17.3 The Ora2Pg Configuration File</h2><a id="user-content-173-the-ora2pg-configuration-file" class="anchor" aria-label="Permalink: 17.3 The Ora2Pg Configuration File" href="#173-the-ora2pg-configuration-file"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>The heart of Ora2Pg is its configuration file (typically <code>ora2pg.conf</code>).</p>
+<div class="markdown-heading"><h3 class="heading-element">Generating a Template</h3><a id="user-content-generating-a-template" class="anchor" aria-label="Permalink: Generating a Template" href="#generating-a-template"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-shell"><pre><span class="pl-c"><span class="pl-c">#</span> Generate a clean configuration file template</span>
+ora2pg --project_base /home/postgres/migration_project --init_project ORCL_DB
+
+<span class="pl-c"><span class="pl-c">#</span> This creates a directory structure:</span>
+<span class="pl-c"><span class="pl-c">#</span> migration_project/</span>
+<span class="pl-c"><span class="pl-c">#</span> ├── config/</span>
+<span class="pl-c"><span class="pl-c">#</span> │   └── ora2pg.conf</span>
+<span class="pl-c"><span class="pl-c">#</span> ├── data/</span>
+<span class="pl-c"><span class="pl-c">#</span> ├── reports/</span>
+<span class="pl-c"><span class="pl-c">#</span> ├── schema/</span>
+<span class="pl-c"><span class="pl-c">#</span> │   ├── dblinks/</span>
+<span class="pl-c"><span class="pl-c">#</span> │   ├── functions/</span>
+<span class="pl-c"><span class="pl-c">#</span> │   ├── packages/</span>
+<span class="pl-c"><span class="pl-c">#</span> │   ├── partititions/</span>
+<span class="pl-c"><span class="pl-c">#</span> │   ├── procedures/</span>
+<span class="pl-c"><span class="pl-c">#</span> │   ├── sequences/</span>
+<span class="pl-c"><span class="pl-c">#</span> │   ├── synonyms/</span>
+<span class="pl-c"><span class="pl-c">#</span> │   ├── tables/</span>
+<span class="pl-c"><span class="pl-c">#</span> │   ├── triggers/</span>
+<span class="pl-c"><span class="pl-c">#</span> │   ├── types/</span>
+<span class="pl-c"><span class="pl-c">#</span> │   └── views/</span>
+<span class="pl-c"><span class="pl-c">#</span> └── sources/</span></pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Key Settings in <code>ora2pg.conf</code>
+</h3><a id="user-content-key-settings-in-ora2pgconf" class="anchor" aria-label="Permalink: Key Settings in ora2pg.conf" href="#key-settings-in-ora2pgconf"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-ini"><pre><span class="pl-c"><span class="pl-c">#</span> Connect to Oracle</span>
+ORACLE_HOME        /usr/lib/oracle/21/client64
+ORACLE_DSN         dbi:Oracle:<span class="pl-k">host</span>=192.168.1.100<span class="pl-c"><span class="pl-c">;</span>sid=ORCL;port=1521</span>
+ORACLE_USER        system
+ORACLE_PWD         manager123
+
+<span class="pl-c"><span class="pl-c">#</span> The schema to migrate</span>
+SCHEMA             HR
+
+<span class="pl-c"><span class="pl-c">#</span> Export Type (What to extract: TABLE, VIEW, GRANT, SEQUENCE, PACKAGE, PROCEDURE, DATA, etc.)</span>
+TYPE               TABLE
+
+<span class="pl-c"><span class="pl-c">#</span> Export File Location</span>
+OUTPUT             output.sql
+BASE_DIR           /home/postgres/migration_project/schema/tables
+
+<span class="pl-c"><span class="pl-c">#</span> PostgreSQL Schema Control</span>
+PG_SCHEMA          public
+
+<span class="pl-c"><span class="pl-c">#</span> Performance Tuning</span>
+DATA_LIMIT         10000     <span class="pl-c"><span class="pl-c">#</span> Batch size for EXPORT</span>
+JOBS               4         <span class="pl-c"><span class="pl-c">#</span> Number of parallel processes to use during export</span></pre></div>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">17.4 Running a Migration Assessment</h2><a id="user-content-174-running-a-migration-assessment" class="anchor" aria-label="Permalink: 17.4 Running a Migration Assessment" href="#174-running-a-migration-assessment"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Before doing any actual migration, you should run an <strong>Assessment Report</strong>. This generates an HTML file estimating how many "man-days" the migration will take, scoring the difficulty of converting specific PL/SQL objects.</p>
+<div class="highlight highlight-source-shell"><pre><span class="pl-c"><span class="pl-c">#</span> Set TYPE to SHOW_REPORT</span>
+<span class="pl-c1">cd</span> /home/postgres/migration_project
+ora2pg -t SHOW_REPORT --estimate_cost -c config/ora2pg.conf <span class="pl-k">&gt;</span> reports/migration_report.html</pre></div>
+<p>Open <code>migration_report.html</code> in a browser. It will highlight:</p>
+<ul>
+<li>"A" (Easy) - Automatically converted by Ora2Pg.</li>
+<li>"B" (Medium) - Mostly converted, might need minor manual tweaks.</li>
+<li>"C" (Hard) - Complex logic (e.g., Autonomous Transactions, advanced Oracle-specific hints) requiring manual rewrite.</li>
+</ul>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">17.5 Step-by-Step Migration Process</h2><a id="user-content-175-step-by-step-migration-process" class="anchor" aria-label="Permalink: 17.5 Step-by-Step Migration Process" href="#175-step-by-step-migration-process"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Once the assessment looks good, execute the export in phases.</p>
+<div class="markdown-heading"><h3 class="heading-element">Step 1: Export Table DDL</h3><a id="user-content-step-1-export-table-ddl" class="anchor" aria-label="Permalink: Step 1: Export Table DDL" href="#step-1-export-table-ddl"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-shell"><pre><span class="pl-c"><span class="pl-c">#</span> Edit config/ora2pg.conf and set TYPE to TABLE</span>
+ora2pg -t TABLE -c config/ora2pg.conf
+
+<span class="pl-c"><span class="pl-c">#</span> This creates tables/table.sql</span>
+<span class="pl-c"><span class="pl-c">#</span> Review the file to ensure data types mapped correctly (e.g., NUMBER to NUMERIC).</span>
+
+<span class="pl-c"><span class="pl-c">#</span> Apply to PostgreSQL</span>
+psql -h localhost -U postgres -d hr_db -f schema/tables/table.sql</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Step 2: Export Packages, Procedures, and Functions</h3><a id="user-content-step-2-export-packages-procedures-and-functions" class="anchor" aria-label="Permalink: Step 2: Export Packages, Procedures, and Functions" href="#step-2-export-packages-procedures-and-functions"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>This is where Ora2Pg shines. It translates PL/SQL syntax (cursors, exceptions, arrays) into PL/pgSQL.</p>
+<div class="highlight highlight-source-shell"><pre>ora2pg -t PACKAGE -c config/ora2pg.conf
+ora2pg -t PROCEDURE -c config/ora2pg.conf
+ora2pg -t FUNCTION -c config/ora2pg.conf
+
+<span class="pl-c"><span class="pl-c">#</span> Review the output files. Ora2Pg adds comments where it isn't 100% sure about a conversion.</span>
+<span class="pl-c"><span class="pl-c">#</span> Apply to PostgreSQL</span>
+psql -h localhost -U postgres -d hr_db -f schema/packages/package.sql</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Step 3: Export and Import Data</h3><a id="user-content-step-3-export-and-import-data" class="anchor" aria-label="Permalink: Step 3: Export and Import Data" href="#step-3-export-and-import-data"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Data migration can be done in two ways:</p>
+<div class="markdown-heading"><h4 class="heading-element">A) Export to File, then Import</h4><a id="user-content-a-export-to-file-then-import" class="anchor" aria-label="Permalink: A) Export to File, then Import" href="#a-export-to-file-then-import"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-shell"><pre><span class="pl-c"><span class="pl-c">#</span> Export to CSV/COPY format</span>
+ora2pg -t COPY -c config/ora2pg.conf -o data.sql -b data/
+
+<span class="pl-c"><span class="pl-c">#</span> Import into PostgreSQL</span>
+psql -h localhost -U postgres -d hr_db -f data/data.sql</pre></div>
+<div class="markdown-heading"><h4 class="heading-element">B) Direct Stream (Faster, bypasses disk)</h4><a id="user-content-b-direct-stream-faster-bypasses-disk" class="anchor" aria-label="Permalink: B) Direct Stream (Faster, bypasses disk)" href="#b-direct-stream-faster-bypasses-disk"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>You can tell Ora2Pg to connect directly to PostgreSQL and stream the data without saving it to disk.</p>
+<div class="highlight highlight-source-shell"><pre><span class="pl-c"><span class="pl-c">#</span> In ora2pg.conf, configure PG_DSN</span>
+PG_DSN        dbi:Pg:dbname=hr_db<span class="pl-k">;</span>host=localhost<span class="pl-k">;</span>port=5432
+PG_USER       postgres
+PG_PWD        pg_pass123
+
+<span class="pl-c"><span class="pl-c">#</span> Run the data export directly into PG</span>
+ora2pg -t COPY --pg_dsn <span class="pl-s"><span class="pl-pds">"</span>dbi:Pg:dbname=hr_db;host=localhost;port=5432<span class="pl-pds">"</span></span> --pg_user postgres --pg_pwd pg_pass123 -c config/ora2pg.conf</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Step 4: Export Constraints and Indexes</h3><a id="user-content-step-4-export-constraints-and-indexes" class="anchor" aria-label="Permalink: Step 4: Export Constraints and Indexes" href="#step-4-export-constraints-and-indexes"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>It is crucial to load data <em>before</em> creating indexes and constraints to maximize speed.</p>
+<div class="highlight highlight-source-shell"><pre>ora2pg -t INDEX -c config/ora2pg.conf
+ora2pg -t CONSTRAINT -c config/ora2pg.conf
+
+<span class="pl-c"><span class="pl-c">#</span> Apply to PostgreSQL (Consider running index creation in parallel)</span>
+psql -h localhost -U postgres -d hr_db -f schema/tables/INDEXES_table.sql
+psql -h localhost -U postgres -d hr_db -f schema/tables/CONSTRAINTS_table.sql</pre></div>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">17.6 Handling Oracle-Specific Features</h2><a id="user-content-176-handling-oracle-specific-features" class="anchor" aria-label="Permalink: 17.6 Handling Oracle-Specific Features" href="#176-handling-oracle-specific-features"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Ora2Pg helps translate these, but DBAs must understand the differences.</p>
+<div class="markdown-heading"><h3 class="heading-element">1. Autonomous Transactions</h3><a id="user-content-1-autonomous-transactions" class="anchor" aria-label="Permalink: 1. Autonomous Transactions" href="#1-autonomous-transactions"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Oracle <code>PRAGMA AUTONOMOUS_TRANSACTION</code> does not exist natively in PL/pgSQL.
+<em>Solution:</em> Ora2Pg often converts these by using the <code>dblink</code> or <code>postgres_fdw</code> extensions to open a new connection back to the database and execute the transaction independently.</p>
+<div class="markdown-heading"><h3 class="heading-element">2. SYSDATE</h3><a id="user-content-2-sysdate" class="anchor" aria-label="Permalink: 2. SYSDATE" href="#2-sysdate"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Oracle uses <code>SYSDATE</code>.
+<em>Solution:</em> Ora2Pg translates this to <code>LOCALTIMESTAMP</code> or <code>CURRENT_TIMESTAMP</code>.</p>
+<div class="markdown-heading"><h3 class="heading-element">3. DUAL Table</h3><a id="user-content-3-dual-table" class="anchor" aria-label="Permalink: 3. DUAL Table" href="#3-dual-table"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Oracle requires <code>FROM DUAL</code> for expressions (<code>SELECT 1 FROM DUAL</code>).
+<em>Solution:</em> Ora2Pg simply removes <code>FROM DUAL</code> because PostgreSQL allows <code>SELECT 1;</code>.</p>
+<div class="markdown-heading"><h3 class="heading-element">4. ROWNUM</h3><a id="user-content-4-rownum" class="anchor" aria-label="Permalink: 4. ROWNUM" href="#4-rownum"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Oracle uses <code>WHERE ROWNUM &lt;= 10</code> for pagination.
+<em>Solution:</em> Ora2Pg translates this to PostgreSQL's standard <code>LIMIT 10</code>.</p>
+<div class="markdown-heading"><h3 class="heading-element">5. Sequences</h3><a id="user-content-5-sequences" class="anchor" aria-label="Permalink: 5. Sequences" href="#5-sequences"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Oracle sequences are fetched using <code>seq.NEXTVAL</code>.
+<em>Solution:</em> Ora2Pg uses <code>nextval('seq')</code>.</p>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">17.7 Automating the Project</h2><a id="user-content-177-automating-the-project" class="anchor" aria-label="Permalink: 17.7 Automating the Project" href="#177-automating-the-project"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Ora2Pg provides a script <code>export_schema.sh</code> when you initialize a project using <code>--init_project</code>. Running this script automates exporting everything in the correct order.</p>
+<div class="highlight highlight-source-shell"><pre><span class="pl-c1">cd</span> /home/postgres/migration_project
+./export_schema.sh
+
+<span class="pl-c"><span class="pl-c">#</span> It generates an import script. Run it carefully after reviewing.</span>
+./import_all.sh -d hr_db -o postgres -h localhost</pre></div>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">17.8 Chapter Summary</h2><a id="user-content-178-chapter-summary" class="anchor" aria-label="Permalink: 17.8 Chapter Summary" href="#178-chapter-summary"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>Oracle Feature</th>
+<th>PostgreSQL Translation (via Ora2Pg)</th>
+<th>Manual Intervention Needed?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Packages</td>
+<td>Individual Functions inside a Schema</td>
+<td>Minor (review package state variables)</td>
+</tr>
+<tr>
+<td><code>NUMBER</code></td>
+<td><code>NUMERIC</code></td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>VARCHAR2</code></td>
+<td><code>VARCHAR</code></td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>SYSDATE</code></td>
+<td><code>CURRENT_TIMESTAMP</code></td>
+<td>No</td>
+</tr>
+<tr>
+<td>Autonomous Txns</td>
+<td>Uses <code>dblink</code> connection</td>
+<td>Yes (Architecture review recommended)</td>
+</tr>
+<tr>
+<td>Optimizer Hints</td>
+<td>Ignored (PostgreSQL doesn't support them)</td>
+<td>Yes (Rewrite slow queries)</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<p><em>Next Chapter: <a href="./Chapter-18-AWS-RDS-for-PostgreSQL.md">Chapter 18 — AWS RDS for PostgreSQL</a></em></p>
+
+                </div>
+                <div class="article__footer">
+                    <button class="article__nav-btn" id="prevChapter2" aria-label="Previous chapter">← Previous Chapter</button>
+                    <button class="article__nav-btn article__nav-btn--primary" id="nextChapter2" aria-label="Next chapter">Next Chapter →</button>
+                </div>
+            </article>
+        </main>
+
+        <!-- Right-side TOC -->
+        <aside class="toc" id="tocPanel">
+            <div class="toc__header">On This Page</div>
+            <ul class="toc__list" id="tocList"></ul>
+        </aside>
+    </div>
+
+    <!-- Back to top -->
+    <button class="back-to-top" id="backToTop" aria-label="Back to top">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>
+    </button>
+
+    <script src="../js/main.js"></script>
+</body>
+</html>

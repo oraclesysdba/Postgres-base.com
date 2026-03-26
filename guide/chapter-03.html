@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 03: SQL Fundamentals | PostgreSQL DBA Guide</title>
+    <meta name="description" content="PostgreSQL is one of the most SQL-standard-compliant databases available. This chapter covers essential SQL operations every DBA must master.">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐘</text></svg>">
+    
+    <link rel="canonical" href="https://your-domain.com/guide/chapter-03.html">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Chapter 03: SQL Fundamentals | PostgreSQL DBA Guide">
+    <meta property="og:description" content="PostgreSQL is one of the most SQL-standard-compliant databases available. This chapter covers essential SQL operations every DBA must master.">
+    <meta property="og:url" content="https://your-domain.com/guide/chapter-03.html">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Chapter 03: SQL Fundamentals | PostgreSQL DBA Guide">
+    <meta name="twitter:description" content="PostgreSQL is one of the most SQL-standard-compliant databases available. This chapter covers essential SQL operations every DBA must master.">
+    <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Chapter 03: SQL Fundamentals | PostgreSQL DBA Guide",
+  "description": "PostgreSQL is one of the most SQL-standard-compliant databases available. This chapter covers essential SQL operations every DBA must master.",
+  "url": "https://your-domain.com/guide/chapter-03.html",
+  "datePublished": "2024-01-01",
+  "author": {
+    "@type": "Person",
+    "name": "Samson J"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "PostgreSQL DBA Guide"
+  }
+}</script>
+</head>
+<body>
+    <!-- Top Header Bar -->
+    <header class="topbar" id="topbar">
+        <div class="topbar__left">
+            <button class="topbar__menu" id="sidebarToggle" aria-label="Toggle sidebar">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+            <a href="../index.html" class="topbar__brand" id="homeLink">
+                <span class="topbar__logo">🐘</span>
+                <span class="topbar__title">PostgreSQL DBA Guide</span>
+            </a>
+        </div>
+        <div class="topbar__search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="searchInput" placeholder="Search chapters..." autocomplete="off" aria-label="Search">
+            <kbd class="topbar__kbd">Ctrl+K</kbd>
+            <div class="search-results" id="searchResults"></div>
+        </div>
+        <div class="topbar__right">
+            <a href="https://github.com/oraclesysdba/PostgreSQL-DBA-Complete-Guide" class="topbar__link" target="_blank" rel="noopener" aria-label="GitHub">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+            </a>
+        </div>
+    </header>
+
+    <!-- Layout Container -->
+    <div class="layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <nav class="sidebar__nav" id="sidebarNav" aria-label="Chapter navigation">
+                <!-- Populated by JS -->
+            </nav>
+        </aside>
+
+        <!-- Sidebar Overlay (mobile) -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <!-- Main Content -->
+        <main class="content" id="content">
+            <!-- Welcome screen (shown initially) -->
+            <div class="welcome" id="welcomeScreen" style="display:none">
+                <div class="welcome__hero">
+                    <div class="welcome__icon">🐘</div>
+                    <h1 class="welcome__title">PostgreSQL DBA Complete Guide</h1>
+                    <p class="welcome__subtitle">A comprehensive 19-chapter reference for PostgreSQL database administrators. From fundamentals to production operations.</p>
+                    <p class="welcome__author">Author: <strong>Samson J</strong></p>
+                </div>
+                <div class="welcome__grid" id="welcomeGrid">
+                    <!-- Section cards populated by JS -->
+                </div>
+            </div>
+
+            <!-- Article view (shown when chapter selected) -->
+            <article class="article" id="articleView">
+                <div class="article__header">
+                    <div class="article__breadcrumb" id="breadcrumb"></div>
+                    <div class="article__nav-btns">
+                        <button class="article__nav-btn" id="prevChapter" aria-label="Previous chapter">← Previous</button>
+                        <button class="article__nav-btn" id="nextChapter" aria-label="Next chapter">Next →</button>
+                    </div>
+                </div>
+                <div class="article__body" id="articleBody">
+                    <div class="markdown-heading"><h1 class="heading-element">Chapter 3: SQL Fundamentals</h1><a id="user-content-chapter-3-sql-fundamentals" class="anchor" aria-label="Permalink: Chapter 3: SQL Fundamentals" href="#chapter-3-sql-fundamentals"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<hr>
+<p><strong>PostgreSQL DBA Complete Guide</strong>
+<em>Author: Samson J — <a href="https://www.linkedin.com/in/samson-j-997403234" rel="nofollow">LinkedIn Profile</a></em></p>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">3.1 Writing Basic SQL Queries</h2><a id="user-content-31-writing-basic-sql-queries" class="anchor" aria-label="Permalink: 3.1 Writing Basic SQL Queries" href="#31-writing-basic-sql-queries"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>PostgreSQL is one of the most SQL-standard-compliant databases available. This chapter covers essential SQL operations every DBA must master.</p>
+<div class="markdown-heading"><h3 class="heading-element">Sample Database Schema</h3><a id="user-content-sample-database-schema" class="anchor" aria-label="Permalink: Sample Database Schema" href="#sample-database-schema"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Throughout this chapter, we'll use the following tables:</p>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Create sample tables for examples</span>
+<span class="pl-k">CREATE</span> <span class="pl-k">TABLE</span> <span class="pl-en">departments</span> (
+    dept_id     <span class="pl-k">SERIAL</span> <span class="pl-k">PRIMARY KEY</span>,
+    dept_name   <span class="pl-k">VARCHAR</span>(<span class="pl-c1">50</span>) <span class="pl-k">NOT NULL</span>,
+    location    <span class="pl-k">VARCHAR</span>(<span class="pl-c1">100</span>)
+);
+
+<span class="pl-k">CREATE</span> <span class="pl-k">TABLE</span> <span class="pl-en">employees</span> (
+    emp_id          <span class="pl-k">SERIAL</span> <span class="pl-k">PRIMARY KEY</span>,
+    first_name      <span class="pl-k">VARCHAR</span>(<span class="pl-c1">50</span>) <span class="pl-k">NOT NULL</span>,
+    last_name       <span class="pl-k">VARCHAR</span>(<span class="pl-c1">50</span>) <span class="pl-k">NOT NULL</span>,
+    email           <span class="pl-k">VARCHAR</span>(<span class="pl-c1">100</span>) UNIQUE <span class="pl-k">NOT NULL</span>,
+    hire_date       <span class="pl-k">DATE</span> DEFAULT <span class="pl-c1">CURRENT_DATE</span>,
+    salary          <span class="pl-k">NUMERIC</span>(<span class="pl-c1">12</span>,<span class="pl-c1">2</span>),
+    department_id   <span class="pl-k">INTEGER</span> <span class="pl-k">REFERENCES</span> departments(dept_id),
+    manager_id      <span class="pl-k">INTEGER</span> <span class="pl-k">REFERENCES</span> employees(emp_id),
+    is_active       <span class="pl-k">BOOLEAN</span> DEFAULT true
+);
+
+<span class="pl-k">CREATE</span> <span class="pl-k">TABLE</span> <span class="pl-en">projects</span> (
+    project_id      <span class="pl-k">SERIAL</span> <span class="pl-k">PRIMARY KEY</span>,
+    project_name    <span class="pl-k">VARCHAR</span>(<span class="pl-c1">100</span>) <span class="pl-k">NOT NULL</span>,
+    start_date      <span class="pl-k">DATE</span>,
+    end_date        <span class="pl-k">DATE</span>,
+    budget          <span class="pl-k">NUMERIC</span>(<span class="pl-c1">15</span>,<span class="pl-c1">2</span>)
+);
+
+<span class="pl-k">CREATE</span> <span class="pl-k">TABLE</span> <span class="pl-en">emp_projects</span> (
+    emp_id      <span class="pl-k">INTEGER</span> <span class="pl-k">REFERENCES</span> employees(emp_id),
+    project_id  <span class="pl-k">INTEGER</span> <span class="pl-k">REFERENCES</span> projects(project_id),
+    role        <span class="pl-k">VARCHAR</span>(<span class="pl-c1">50</span>),
+    <span class="pl-k">PRIMARY KEY</span> (emp_id, project_id)
+);
+
+<span class="pl-c"><span class="pl-c">--</span> Insert sample data</span>
+<span class="pl-k">INSERT INTO</span> departments (dept_name, location) <span class="pl-k">VALUES</span>
+    (<span class="pl-s"><span class="pl-pds">'</span>Engineering<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>Building A<span class="pl-pds">'</span></span>),
+    (<span class="pl-s"><span class="pl-pds">'</span>Sales<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>Building B<span class="pl-pds">'</span></span>),
+    (<span class="pl-s"><span class="pl-pds">'</span>Human Resources<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>Building C<span class="pl-pds">'</span></span>),
+    (<span class="pl-s"><span class="pl-pds">'</span>Finance<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>Building A<span class="pl-pds">'</span></span>);
+
+<span class="pl-k">INSERT INTO</span> employees (first_name, last_name, email, salary, department_id, hire_date) <span class="pl-k">VALUES</span>
+    (<span class="pl-s"><span class="pl-pds">'</span>John<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>Smith<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>john.smith@co.com<span class="pl-pds">'</span></span>, <span class="pl-c1">95000</span>, <span class="pl-c1">1</span>, <span class="pl-s"><span class="pl-pds">'</span>2020-01-15<span class="pl-pds">'</span></span>),
+    (<span class="pl-s"><span class="pl-pds">'</span>Jane<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>Doe<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>jane.doe@co.com<span class="pl-pds">'</span></span>, <span class="pl-c1">88000</span>, <span class="pl-c1">1</span>, <span class="pl-s"><span class="pl-pds">'</span>2019-06-01<span class="pl-pds">'</span></span>),
+    (<span class="pl-s"><span class="pl-pds">'</span>Mike<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>Brown<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>mike.brown@co.com<span class="pl-pds">'</span></span>, <span class="pl-c1">72000</span>, <span class="pl-c1">2</span>, <span class="pl-s"><span class="pl-pds">'</span>2021-03-20<span class="pl-pds">'</span></span>),
+    (<span class="pl-s"><span class="pl-pds">'</span>Sarah<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>Wilson<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>sarah.wilson@co.com<span class="pl-pds">'</span></span>, <span class="pl-c1">105000</span>, <span class="pl-c1">1</span>, <span class="pl-s"><span class="pl-pds">'</span>2018-11-10<span class="pl-pds">'</span></span>),
+    (<span class="pl-s"><span class="pl-pds">'</span>Tom<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>Davis<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>tom.davis@co.com<span class="pl-pds">'</span></span>, <span class="pl-c1">68000</span>, <span class="pl-c1">3</span>, <span class="pl-s"><span class="pl-pds">'</span>2022-01-05<span class="pl-pds">'</span></span>),
+    (<span class="pl-s"><span class="pl-pds">'</span>Lisa<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>Anderson<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>lisa.anderson@co.com<span class="pl-pds">'</span></span>, <span class="pl-c1">91000</span>, <span class="pl-c1">4</span>, <span class="pl-s"><span class="pl-pds">'</span>2020-07-15<span class="pl-pds">'</span></span>),
+    (<span class="pl-s"><span class="pl-pds">'</span>Chris<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>Taylor<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>chris.taylor@co.com<span class="pl-pds">'</span></span>, <span class="pl-c1">78000</span>, <span class="pl-c1">2</span>, <span class="pl-s"><span class="pl-pds">'</span>2021-09-01<span class="pl-pds">'</span></span>),
+    (<span class="pl-s"><span class="pl-pds">'</span>Anna<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>Martin<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>anna.martin@co.com<span class="pl-pds">'</span></span>, <span class="pl-c1">85000</span>, <span class="pl-c1">1</span>, <span class="pl-s"><span class="pl-pds">'</span>2019-04-20<span class="pl-pds">'</span></span>),
+    (<span class="pl-s"><span class="pl-pds">'</span>David<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>Lee<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>david.lee@co.com<span class="pl-pds">'</span></span>, <span class="pl-c1">62000</span>, <span class="pl-c1">3</span>, <span class="pl-s"><span class="pl-pds">'</span>2023-02-10<span class="pl-pds">'</span></span>),
+    (<span class="pl-s"><span class="pl-pds">'</span>Emily<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>Clark<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>emily.clark@co.com<span class="pl-pds">'</span></span>, <span class="pl-c1">97000</span>, <span class="pl-c1">4</span>, <span class="pl-s"><span class="pl-pds">'</span>2018-08-01<span class="pl-pds">'</span></span>);</pre></div>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">3.2 SELECT, INSERT, UPDATE, DELETE Operations</h2><a id="user-content-32-select-insert-update-delete-operations" class="anchor" aria-label="Permalink: 3.2 SELECT, INSERT, UPDATE, DELETE Operations" href="#32-select-insert-update-delete-operations"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 class="heading-element">SELECT — Reading Data</h3><a id="user-content-select--reading-data" class="anchor" aria-label="Permalink: SELECT — Reading Data" href="#select--reading-data"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Select all columns</span>
+<span class="pl-k">SELECT</span> <span class="pl-k">*</span> <span class="pl-k">FROM</span> employees;
+
+<span class="pl-c"><span class="pl-c">--</span> Select specific columns</span>
+<span class="pl-k">SELECT</span> first_name, last_name, salary <span class="pl-k">FROM</span> employees;
+
+<span class="pl-c"><span class="pl-c">--</span> With WHERE clause</span>
+<span class="pl-k">SELECT</span> first_name, last_name, salary
+<span class="pl-k">FROM</span> employees
+<span class="pl-k">WHERE</span> salary <span class="pl-k">&gt;</span> <span class="pl-c1">80000</span>;
+
+<span class="pl-c"><span class="pl-c">--</span> Multiple conditions</span>
+<span class="pl-k">SELECT</span> first_name, last_name, salary, department_id
+<span class="pl-k">FROM</span> employees
+<span class="pl-k">WHERE</span> salary <span class="pl-k">&gt;</span> <span class="pl-c1">70000</span>
+  <span class="pl-k">AND</span> department_id <span class="pl-k">=</span> <span class="pl-c1">1</span>
+  <span class="pl-k">AND</span> is_active <span class="pl-k">=</span> true;
+
+<span class="pl-c"><span class="pl-c">--</span> OR conditions</span>
+<span class="pl-k">SELECT</span> <span class="pl-k">*</span> <span class="pl-k">FROM</span> employees
+<span class="pl-k">WHERE</span> department_id <span class="pl-k">=</span> <span class="pl-c1">1</span> <span class="pl-k">OR</span> department_id <span class="pl-k">=</span> <span class="pl-c1">2</span>;
+
+<span class="pl-c"><span class="pl-c">--</span> Using IN</span>
+<span class="pl-k">SELECT</span> <span class="pl-k">*</span> <span class="pl-k">FROM</span> employees
+<span class="pl-k">WHERE</span> department_id <span class="pl-k">IN</span> (<span class="pl-c1">1</span>, <span class="pl-c1">2</span>, <span class="pl-c1">3</span>);
+
+<span class="pl-c"><span class="pl-c">--</span> Using BETWEEN</span>
+<span class="pl-k">SELECT</span> <span class="pl-k">*</span> <span class="pl-k">FROM</span> employees
+<span class="pl-k">WHERE</span> salary BETWEEN <span class="pl-c1">70000</span> <span class="pl-k">AND</span> <span class="pl-c1">100000</span>;
+
+<span class="pl-c"><span class="pl-c">--</span> Using LIKE and ILIKE</span>
+<span class="pl-k">SELECT</span> <span class="pl-k">*</span> <span class="pl-k">FROM</span> employees <span class="pl-k">WHERE</span> last_name <span class="pl-k">LIKE</span> <span class="pl-s"><span class="pl-pds">'</span>S%<span class="pl-pds">'</span></span>;       <span class="pl-c"><span class="pl-c">--</span> Case-sensitive</span>
+<span class="pl-k">SELECT</span> <span class="pl-k">*</span> <span class="pl-k">FROM</span> employees <span class="pl-k">WHERE</span> last_name ILIKE <span class="pl-s"><span class="pl-pds">'</span>s%<span class="pl-pds">'</span></span>;      <span class="pl-c"><span class="pl-c">--</span> Case-insensitive</span>
+
+<span class="pl-c"><span class="pl-c">--</span> Ordering</span>
+<span class="pl-k">SELECT</span> first_name, last_name, salary
+<span class="pl-k">FROM</span> employees
+<span class="pl-k">ORDER BY</span> salary <span class="pl-k">DESC</span>, last_name <span class="pl-k">ASC</span>;
+
+<span class="pl-c"><span class="pl-c">--</span> Pagination with LIMIT and OFFSET</span>
+<span class="pl-k">SELECT</span> <span class="pl-k">*</span> <span class="pl-k">FROM</span> employees <span class="pl-k">ORDER BY</span> emp_id <span class="pl-k">LIMIT</span> <span class="pl-c1">5</span> OFFSET <span class="pl-c1">0</span>;   <span class="pl-c"><span class="pl-c">--</span> Page 1</span>
+<span class="pl-k">SELECT</span> <span class="pl-k">*</span> <span class="pl-k">FROM</span> employees <span class="pl-k">ORDER BY</span> emp_id <span class="pl-k">LIMIT</span> <span class="pl-c1">5</span> OFFSET <span class="pl-c1">5</span>;   <span class="pl-c"><span class="pl-c">--</span> Page 2</span>
+
+<span class="pl-c"><span class="pl-c">--</span> DISTINCT</span>
+<span class="pl-k">SELECT DISTINCT</span> department_id <span class="pl-k">FROM</span> employees;
+
+<span class="pl-c"><span class="pl-c">--</span> Column aliases</span>
+<span class="pl-k">SELECT</span>
+    first_name <span class="pl-k">||</span> <span class="pl-s"><span class="pl-pds">'</span> <span class="pl-pds">'</span></span> <span class="pl-k">||</span> last_name <span class="pl-k">AS</span> full_name,
+    salary <span class="pl-k">AS</span> annual_salary,
+    ROUND(salary <span class="pl-k">/</span> <span class="pl-c1">12</span>, <span class="pl-c1">2</span>) <span class="pl-k">AS</span> monthly_salary
+<span class="pl-k">FROM</span> employees;</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">INSERT — Creating Data</h3><a id="user-content-insert--creating-data" class="anchor" aria-label="Permalink: INSERT — Creating Data" href="#insert--creating-data"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Single row insert</span>
+<span class="pl-k">INSERT INTO</span> employees (first_name, last_name, email, salary, department_id)
+<span class="pl-k">VALUES</span> (<span class="pl-s"><span class="pl-pds">'</span>Peter<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>Parker<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>peter.parker@co.com<span class="pl-pds">'</span></span>, <span class="pl-c1">75000</span>, <span class="pl-c1">1</span>);
+
+<span class="pl-c"><span class="pl-c">--</span> Multi-row insert</span>
+<span class="pl-k">INSERT INTO</span> employees (first_name, last_name, email, salary, department_id)
+<span class="pl-k">VALUES</span>
+    (<span class="pl-s"><span class="pl-pds">'</span>Bruce<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>Wayne<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>bruce.wayne@co.com<span class="pl-pds">'</span></span>, <span class="pl-c1">120000</span>, <span class="pl-c1">4</span>),
+    (<span class="pl-s"><span class="pl-pds">'</span>Diana<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>Prince<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>diana.prince@co.com<span class="pl-pds">'</span></span>, <span class="pl-c1">110000</span>, <span class="pl-c1">1</span>);
+
+<span class="pl-c"><span class="pl-c">--</span> INSERT with RETURNING</span>
+<span class="pl-k">INSERT INTO</span> employees (first_name, last_name, email, salary, department_id)
+<span class="pl-k">VALUES</span> (<span class="pl-s"><span class="pl-pds">'</span>Clark<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>Kent<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>clark.kent@co.com<span class="pl-pds">'</span></span>, <span class="pl-c1">85000</span>, <span class="pl-c1">2</span>)
+RETURNING emp_id, first_name, last_name;
+
+<span class="pl-c"><span class="pl-c">--</span> INSERT from a SELECT</span>
+<span class="pl-k">INSERT INTO</span> employees (first_name, last_name, email, salary, department_id)
+<span class="pl-k">SELECT</span> <span class="pl-s"><span class="pl-pds">'</span>New_<span class="pl-pds">'</span></span> <span class="pl-k">||</span> first_name, last_name, <span class="pl-s"><span class="pl-pds">'</span>new_<span class="pl-pds">'</span></span> <span class="pl-k">||</span> email, salary <span class="pl-k">*</span> <span class="pl-c1">0</span>.<span class="pl-c1">9</span>, department_id
+<span class="pl-k">FROM</span> employees
+<span class="pl-k">WHERE</span> department_id <span class="pl-k">=</span> <span class="pl-c1">1</span>;
+
+<span class="pl-c"><span class="pl-c">--</span> UPSERT (INSERT ... ON CONFLICT)</span>
+<span class="pl-k">INSERT INTO</span> employees (emp_id, first_name, last_name, email, salary)
+<span class="pl-k">VALUES</span> (<span class="pl-c1">1</span>, <span class="pl-s"><span class="pl-pds">'</span>John<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>Smith<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>john.smith@co.com<span class="pl-pds">'</span></span>, <span class="pl-c1">100000</span>)
+<span class="pl-k">ON</span> CONFLICT (emp_id) DO <span class="pl-k">UPDATE</span>
+<span class="pl-k">SET</span> salary <span class="pl-k">=</span> <span class="pl-c1">EXCLUDED</span>.<span class="pl-c1">salary</span>;
+
+<span class="pl-c"><span class="pl-c">--</span> ON CONFLICT DO NOTHING</span>
+<span class="pl-k">INSERT INTO</span> employees (email, first_name, last_name, salary)
+<span class="pl-k">VALUES</span> (<span class="pl-s"><span class="pl-pds">'</span>john.smith@co.com<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>John<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>Smith<span class="pl-pds">'</span></span>, <span class="pl-c1">95000</span>)
+<span class="pl-k">ON</span> CONFLICT (email) DO NOTHING;</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">UPDATE — Modifying Data</h3><a id="user-content-update--modifying-data" class="anchor" aria-label="Permalink: UPDATE — Modifying Data" href="#update--modifying-data"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Simple update</span>
+<span class="pl-k">UPDATE</span> employees <span class="pl-k">SET</span> salary <span class="pl-k">=</span> <span class="pl-c1">100000</span> <span class="pl-k">WHERE</span> emp_id <span class="pl-k">=</span> <span class="pl-c1">1</span>;
+
+<span class="pl-c"><span class="pl-c">--</span> Update multiple columns</span>
+<span class="pl-k">UPDATE</span> employees
+<span class="pl-k">SET</span> salary <span class="pl-k">=</span> salary <span class="pl-k">*</span> <span class="pl-c1">1</span>.<span class="pl-c1">10</span>,
+    is_active <span class="pl-k">=</span> true
+<span class="pl-k">WHERE</span> department_id <span class="pl-k">=</span> <span class="pl-c1">1</span>;
+
+<span class="pl-c"><span class="pl-c">--</span> Update with subquery</span>
+<span class="pl-k">UPDATE</span> employees
+<span class="pl-k">SET</span> salary <span class="pl-k">=</span> (<span class="pl-k">SELECT</span> <span class="pl-c1">AVG</span>(salary) <span class="pl-k">FROM</span> employees <span class="pl-k">WHERE</span> department_id <span class="pl-k">=</span> <span class="pl-c1">1</span>)
+<span class="pl-k">WHERE</span> emp_id <span class="pl-k">=</span> <span class="pl-c1">5</span>;
+
+<span class="pl-c"><span class="pl-c">--</span> UPDATE with FROM clause (PostgreSQL extension)</span>
+<span class="pl-k">UPDATE</span> employees e
+<span class="pl-k">SET</span> salary <span class="pl-k">=</span> <span class="pl-c1">e</span>.<span class="pl-c1">salary</span> <span class="pl-k">*</span> <span class="pl-c1">1</span>.<span class="pl-c1">05</span>
+<span class="pl-k">FROM</span> departments d
+<span class="pl-k">WHERE</span> <span class="pl-c1">e</span>.<span class="pl-c1">department_id</span> <span class="pl-k">=</span> <span class="pl-c1">d</span>.<span class="pl-c1">dept_id</span>
+  <span class="pl-k">AND</span> <span class="pl-c1">d</span>.<span class="pl-c1">dept_name</span> <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">'</span>Engineering<span class="pl-pds">'</span></span>;
+
+<span class="pl-c"><span class="pl-c">--</span> UPDATE with RETURNING</span>
+<span class="pl-k">UPDATE</span> employees
+<span class="pl-k">SET</span> salary <span class="pl-k">=</span> salary <span class="pl-k">*</span> <span class="pl-c1">1</span>.<span class="pl-c1">15</span>
+<span class="pl-k">WHERE</span> emp_id <span class="pl-k">=</span> <span class="pl-c1">3</span>
+RETURNING emp_id, first_name, salary <span class="pl-k">AS</span> new_salary;</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">DELETE — Removing Data</h3><a id="user-content-delete--removing-data" class="anchor" aria-label="Permalink: DELETE — Removing Data" href="#delete--removing-data"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Delete specific rows</span>
+<span class="pl-k">DELETE</span> <span class="pl-k">FROM</span> employees <span class="pl-k">WHERE</span> emp_id <span class="pl-k">=</span> <span class="pl-c1">10</span>;
+
+<span class="pl-c"><span class="pl-c">--</span> Delete with condition</span>
+<span class="pl-k">DELETE</span> <span class="pl-k">FROM</span> employees <span class="pl-k">WHERE</span> is_active <span class="pl-k">=</span> false <span class="pl-k">AND</span> hire_date <span class="pl-k">&lt;</span> <span class="pl-s"><span class="pl-pds">'</span>2020-01-01<span class="pl-pds">'</span></span>;
+
+<span class="pl-c"><span class="pl-c">--</span> Delete using subquery</span>
+<span class="pl-k">DELETE</span> <span class="pl-k">FROM</span> employees
+<span class="pl-k">WHERE</span> department_id <span class="pl-k">IN</span> (<span class="pl-k">SELECT</span> dept_id <span class="pl-k">FROM</span> departments <span class="pl-k">WHERE</span> location <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">'</span>Building C<span class="pl-pds">'</span></span>);
+
+<span class="pl-c"><span class="pl-c">--</span> DELETE with RETURNING</span>
+<span class="pl-k">DELETE</span> <span class="pl-k">FROM</span> employees <span class="pl-k">WHERE</span> emp_id <span class="pl-k">=</span> <span class="pl-c1">9</span> RETURNING <span class="pl-k">*</span>;
+
+<span class="pl-c"><span class="pl-c">--</span> TRUNCATE (much faster for removing all rows)</span>
+TRUNCATE TABLE employees;
+TRUNCATE TABLE employees RESTART IDENTITY;          <span class="pl-c"><span class="pl-c">--</span> Reset serial counter</span>
+TRUNCATE TABLE employees, emp_projects CASCADE;     <span class="pl-c"><span class="pl-c">--</span> Cascade to dependent tables</span></pre></div>
+<blockquote>
+<p><strong>💡 Oracle DBA Tip:</strong> PostgreSQL's <code>UPDATE ... FROM</code> is a powerful extension that Oracle doesn't have in the same form. Oracle uses correlated subqueries or <code>MERGE</code> for equivalent operations.</p>
+</blockquote>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">3.3 Joins</h2><a id="user-content-33-joins" class="anchor" aria-label="Permalink: 3.3 Joins" href="#33-joins"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 class="heading-element">Visual Representation of Joins</h3><a id="user-content-visual-representation-of-joins" class="anchor" aria-label="Permalink: Visual Representation of Joins" href="#visual-representation-of-joins"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<pre><code>Table A: employees          Table B: departments
+┌────┬──────────┐          ┌────┬────────────────┐
+│ id │  dept_id │          │ id │   dept_name    │
+├────┼──────────┤          ├────┼────────────────┤
+│  1 │    1     │          │  1 │ Engineering    │
+│  2 │    1     │          │  2 │ Sales          │
+│  3 │    2     │          │  3 │ HR             │
+│  4 │   NULL   │          │  4 │ Finance        │
+│  5 │    3     │          │  5 │ Marketing      │ ← No employees
+└────┴──────────┘          └────┴────────────────┘
+         ↑
+     emp_id=4 has
+     no department
+</code></pre>
+<div class="markdown-heading"><h3 class="heading-element">INNER JOIN</h3><a id="user-content-inner-join" class="anchor" aria-label="Permalink: INNER JOIN" href="#inner-join"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Returns only rows with matching values in both tables:</p>
+<div class="highlight highlight-source-sql"><pre><span class="pl-k">SELECT</span>
+    <span class="pl-c1">e</span>.<span class="pl-c1">first_name</span>,
+    <span class="pl-c1">e</span>.<span class="pl-c1">last_name</span>,
+    <span class="pl-c1">e</span>.<span class="pl-c1">salary</span>,
+    <span class="pl-c1">d</span>.<span class="pl-c1">dept_name</span>,
+    <span class="pl-c1">d</span>.<span class="pl-c1">location</span>
+<span class="pl-k">FROM</span> employees e
+<span class="pl-k">INNER JOIN</span> departments d <span class="pl-k">ON</span> <span class="pl-c1">e</span>.<span class="pl-c1">department_id</span> <span class="pl-k">=</span> <span class="pl-c1">d</span>.<span class="pl-c1">dept_id</span>;</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">LEFT JOIN (LEFT OUTER JOIN)</h3><a id="user-content-left-join-left-outer-join" class="anchor" aria-label="Permalink: LEFT JOIN (LEFT OUTER JOIN)" href="#left-join-left-outer-join"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Returns all rows from the left table, with matching rows from the right table (NULL if no match):</p>
+<div class="highlight highlight-source-sql"><pre><span class="pl-k">SELECT</span>
+    <span class="pl-c1">e</span>.<span class="pl-c1">first_name</span>,
+    <span class="pl-c1">e</span>.<span class="pl-c1">last_name</span>,
+    <span class="pl-c1">d</span>.<span class="pl-c1">dept_name</span>
+<span class="pl-k">FROM</span> employees e
+<span class="pl-k">LEFT JOIN</span> departments d <span class="pl-k">ON</span> <span class="pl-c1">e</span>.<span class="pl-c1">department_id</span> <span class="pl-k">=</span> <span class="pl-c1">d</span>.<span class="pl-c1">dept_id</span>;
+
+<span class="pl-c"><span class="pl-c">--</span> Find employees NOT assigned to any department</span>
+<span class="pl-k">SELECT</span> <span class="pl-c1">e</span>.<span class="pl-c1">first_name</span>, <span class="pl-c1">e</span>.<span class="pl-c1">last_name</span>
+<span class="pl-k">FROM</span> employees e
+<span class="pl-k">LEFT JOIN</span> departments d <span class="pl-k">ON</span> <span class="pl-c1">e</span>.<span class="pl-c1">department_id</span> <span class="pl-k">=</span> <span class="pl-c1">d</span>.<span class="pl-c1">dept_id</span>
+<span class="pl-k">WHERE</span> <span class="pl-c1">d</span>.<span class="pl-c1">dept_id</span> IS <span class="pl-k">NULL</span>;</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">RIGHT JOIN (RIGHT OUTER JOIN)</h3><a id="user-content-right-join-right-outer-join" class="anchor" aria-label="Permalink: RIGHT JOIN (RIGHT OUTER JOIN)" href="#right-join-right-outer-join"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Returns all rows from the right table, with matching rows from the left table:</p>
+<div class="highlight highlight-source-sql"><pre><span class="pl-k">SELECT</span>
+    <span class="pl-c1">e</span>.<span class="pl-c1">first_name</span>,
+    <span class="pl-c1">e</span>.<span class="pl-c1">last_name</span>,
+    <span class="pl-c1">d</span>.<span class="pl-c1">dept_name</span>
+<span class="pl-k">FROM</span> employees e
+<span class="pl-k">RIGHT JOIN</span> departments d <span class="pl-k">ON</span> <span class="pl-c1">e</span>.<span class="pl-c1">department_id</span> <span class="pl-k">=</span> <span class="pl-c1">d</span>.<span class="pl-c1">dept_id</span>;
+
+<span class="pl-c"><span class="pl-c">--</span> Find departments with no employees</span>
+<span class="pl-k">SELECT</span> <span class="pl-c1">d</span>.<span class="pl-c1">dept_name</span>
+<span class="pl-k">FROM</span> employees e
+<span class="pl-k">RIGHT JOIN</span> departments d <span class="pl-k">ON</span> <span class="pl-c1">e</span>.<span class="pl-c1">department_id</span> <span class="pl-k">=</span> <span class="pl-c1">d</span>.<span class="pl-c1">dept_id</span>
+<span class="pl-k">WHERE</span> <span class="pl-c1">e</span>.<span class="pl-c1">emp_id</span> IS <span class="pl-k">NULL</span>;</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">FULL OUTER JOIN</h3><a id="user-content-full-outer-join" class="anchor" aria-label="Permalink: FULL OUTER JOIN" href="#full-outer-join"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Returns all rows from both tables, with NULLs where there's no match:</p>
+<div class="highlight highlight-source-sql"><pre><span class="pl-k">SELECT</span>
+    <span class="pl-c1">e</span>.<span class="pl-c1">first_name</span>,
+    <span class="pl-c1">e</span>.<span class="pl-c1">last_name</span>,
+    <span class="pl-c1">d</span>.<span class="pl-c1">dept_name</span>
+<span class="pl-k">FROM</span> employees e
+FULL OUTER <span class="pl-k">JOIN</span> departments d <span class="pl-k">ON</span> <span class="pl-c1">e</span>.<span class="pl-c1">department_id</span> <span class="pl-k">=</span> <span class="pl-c1">d</span>.<span class="pl-c1">dept_id</span>;</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">CROSS JOIN</h3><a id="user-content-cross-join" class="anchor" aria-label="Permalink: CROSS JOIN" href="#cross-join"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Returns the Cartesian product of both tables:</p>
+<div class="highlight highlight-source-sql"><pre><span class="pl-k">SELECT</span> <span class="pl-c1">e</span>.<span class="pl-c1">first_name</span>, <span class="pl-c1">d</span>.<span class="pl-c1">dept_name</span>
+<span class="pl-k">FROM</span> employees e
+<span class="pl-k">CROSS JOIN</span> departments d;</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Self Join</h3><a id="user-content-self-join" class="anchor" aria-label="Permalink: Self Join" href="#self-join"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Join a table with itself:</p>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Find employees and their managers</span>
+<span class="pl-k">SELECT</span>
+    <span class="pl-c1">e</span>.<span class="pl-c1">first_name</span> <span class="pl-k">||</span> <span class="pl-s"><span class="pl-pds">'</span> <span class="pl-pds">'</span></span> <span class="pl-k">||</span> <span class="pl-c1">e</span>.<span class="pl-c1">last_name</span> <span class="pl-k">AS</span> employee,
+    <span class="pl-c1">m</span>.<span class="pl-c1">first_name</span> <span class="pl-k">||</span> <span class="pl-s"><span class="pl-pds">'</span> <span class="pl-pds">'</span></span> <span class="pl-k">||</span> <span class="pl-c1">m</span>.<span class="pl-c1">last_name</span> <span class="pl-k">AS</span> manager
+<span class="pl-k">FROM</span> employees e
+<span class="pl-k">LEFT JOIN</span> employees m <span class="pl-k">ON</span> <span class="pl-c1">e</span>.<span class="pl-c1">manager_id</span> <span class="pl-k">=</span> <span class="pl-c1">m</span>.<span class="pl-c1">emp_id</span>;</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Multi-Table Join</h3><a id="user-content-multi-table-join" class="anchor" aria-label="Permalink: Multi-Table Join" href="#multi-table-join"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-k">SELECT</span>
+    <span class="pl-c1">e</span>.<span class="pl-c1">first_name</span>,
+    <span class="pl-c1">e</span>.<span class="pl-c1">last_name</span>,
+    <span class="pl-c1">d</span>.<span class="pl-c1">dept_name</span>,
+    <span class="pl-c1">p</span>.<span class="pl-c1">project_name</span>,
+    <span class="pl-c1">ep</span>.<span class="pl-c1">role</span>
+<span class="pl-k">FROM</span> employees e
+<span class="pl-k">JOIN</span> departments d <span class="pl-k">ON</span> <span class="pl-c1">e</span>.<span class="pl-c1">department_id</span> <span class="pl-k">=</span> <span class="pl-c1">d</span>.<span class="pl-c1">dept_id</span>
+<span class="pl-k">JOIN</span> emp_projects ep <span class="pl-k">ON</span> <span class="pl-c1">e</span>.<span class="pl-c1">emp_id</span> <span class="pl-k">=</span> <span class="pl-c1">ep</span>.<span class="pl-c1">emp_id</span>
+<span class="pl-k">JOIN</span> projects p <span class="pl-k">ON</span> <span class="pl-c1">ep</span>.<span class="pl-c1">project_id</span> <span class="pl-k">=</span> <span class="pl-c1">p</span>.<span class="pl-c1">project_id</span>
+<span class="pl-k">WHERE</span> <span class="pl-c1">d</span>.<span class="pl-c1">dept_name</span> <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">'</span>Engineering<span class="pl-pds">'</span></span>
+<span class="pl-k">ORDER BY</span> <span class="pl-c1">e</span>.<span class="pl-c1">last_name</span>;</pre></div>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">3.4 Aggregate Functions</h2><a id="user-content-34-aggregate-functions" class="anchor" aria-label="Permalink: 3.4 Aggregate Functions" href="#34-aggregate-functions"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 class="heading-element">Basic Aggregates</h3><a id="user-content-basic-aggregates" class="anchor" aria-label="Permalink: Basic Aggregates" href="#basic-aggregates"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> COUNT</span>
+<span class="pl-k">SELECT</span> <span class="pl-c1">COUNT</span>(<span class="pl-k">*</span>) <span class="pl-k">AS</span> total_employees <span class="pl-k">FROM</span> employees;
+<span class="pl-k">SELECT</span> <span class="pl-c1">COUNT</span>(DISTINCT department_id) <span class="pl-k">AS</span> dept_count <span class="pl-k">FROM</span> employees;
+
+<span class="pl-c"><span class="pl-c">--</span> SUM</span>
+<span class="pl-k">SELECT</span> <span class="pl-c1">SUM</span>(salary) <span class="pl-k">AS</span> total_salary <span class="pl-k">FROM</span> employees;
+
+<span class="pl-c"><span class="pl-c">--</span> AVG</span>
+<span class="pl-k">SELECT</span> ROUND(<span class="pl-c1">AVG</span>(salary), <span class="pl-c1">2</span>) <span class="pl-k">AS</span> average_salary <span class="pl-k">FROM</span> employees;
+
+<span class="pl-c"><span class="pl-c">--</span> MAX / MIN</span>
+<span class="pl-k">SELECT</span> <span class="pl-c1">MAX</span>(salary) <span class="pl-k">AS</span> highest_salary, <span class="pl-c1">MIN</span>(salary) <span class="pl-k">AS</span> lowest_salary <span class="pl-k">FROM</span> employees;
+
+<span class="pl-c"><span class="pl-c">--</span> Combined</span>
+<span class="pl-k">SELECT</span>
+    <span class="pl-c1">COUNT</span>(<span class="pl-k">*</span>) <span class="pl-k">AS</span> total_emp,
+    <span class="pl-c1">SUM</span>(salary) <span class="pl-k">AS</span> total_salary,
+    ROUND(<span class="pl-c1">AVG</span>(salary), <span class="pl-c1">2</span>) <span class="pl-k">AS</span> avg_salary,
+    <span class="pl-c1">MAX</span>(salary) <span class="pl-k">AS</span> max_salary,
+    <span class="pl-c1">MIN</span>(salary) <span class="pl-k">AS</span> min_salary
+<span class="pl-k">FROM</span> employees;</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">STRING_AGG (equivalent to Oracle's LISTAGG)</h3><a id="user-content-string_agg-equivalent-to-oracles-listagg" class="anchor" aria-label="Permalink: STRING_AGG (equivalent to Oracle's LISTAGG)" href="#string_agg-equivalent-to-oracles-listagg"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-k">SELECT</span>
+    <span class="pl-c1">d</span>.<span class="pl-c1">dept_name</span>,
+    STRING_AGG(<span class="pl-c1">e</span>.<span class="pl-c1">first_name</span>, <span class="pl-s"><span class="pl-pds">'</span>, <span class="pl-pds">'</span></span> <span class="pl-k">ORDER BY</span> <span class="pl-c1">e</span>.<span class="pl-c1">first_name</span>) <span class="pl-k">AS</span> employees_list
+<span class="pl-k">FROM</span> employees e
+<span class="pl-k">JOIN</span> departments d <span class="pl-k">ON</span> <span class="pl-c1">e</span>.<span class="pl-c1">department_id</span> <span class="pl-k">=</span> <span class="pl-c1">d</span>.<span class="pl-c1">dept_id</span>
+<span class="pl-k">GROUP BY</span> <span class="pl-c1">d</span>.<span class="pl-c1">dept_name</span>;</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">ARRAY_AGG</h3><a id="user-content-array_agg" class="anchor" aria-label="Permalink: ARRAY_AGG" href="#array_agg"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-k">SELECT</span>
+    department_id,
+    ARRAY_AGG(first_name <span class="pl-k">ORDER BY</span> salary <span class="pl-k">DESC</span>) <span class="pl-k">AS</span> emp_names
+<span class="pl-k">FROM</span> employees
+<span class="pl-k">GROUP BY</span> department_id;</pre></div>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">3.5 Grouping and Filtering Data</h2><a id="user-content-35-grouping-and-filtering-data" class="anchor" aria-label="Permalink: 3.5 Grouping and Filtering Data" href="#35-grouping-and-filtering-data"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 class="heading-element">GROUP BY</h3><a id="user-content-group-by" class="anchor" aria-label="Permalink: GROUP BY" href="#group-by"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Employees per department</span>
+<span class="pl-k">SELECT</span>
+    <span class="pl-c1">d</span>.<span class="pl-c1">dept_name</span>,
+    <span class="pl-c1">COUNT</span>(<span class="pl-k">*</span>) <span class="pl-k">AS</span> emp_count,
+    ROUND(<span class="pl-c1">AVG</span>(<span class="pl-c1">e</span>.<span class="pl-c1">salary</span>), <span class="pl-c1">2</span>) <span class="pl-k">AS</span> avg_salary,
+    <span class="pl-c1">SUM</span>(<span class="pl-c1">e</span>.<span class="pl-c1">salary</span>) <span class="pl-k">AS</span> total_salary
+<span class="pl-k">FROM</span> employees e
+<span class="pl-k">JOIN</span> departments d <span class="pl-k">ON</span> <span class="pl-c1">e</span>.<span class="pl-c1">department_id</span> <span class="pl-k">=</span> <span class="pl-c1">d</span>.<span class="pl-c1">dept_id</span>
+<span class="pl-k">GROUP BY</span> <span class="pl-c1">d</span>.<span class="pl-c1">dept_name</span>
+<span class="pl-k">ORDER BY</span> emp_count <span class="pl-k">DESC</span>;
+
+<span class="pl-c"><span class="pl-c">--</span> Group by multiple columns</span>
+<span class="pl-k">SELECT</span>
+    department_id,
+    is_active,
+    <span class="pl-c1">COUNT</span>(<span class="pl-k">*</span>) <span class="pl-k">AS</span> count,
+    <span class="pl-c1">AVG</span>(salary) <span class="pl-k">AS</span> avg_sal
+<span class="pl-k">FROM</span> employees
+<span class="pl-k">GROUP BY</span> department_id, is_active;</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">HAVING (Filter on aggregated data)</h3><a id="user-content-having-filter-on-aggregated-data" class="anchor" aria-label="Permalink: HAVING (Filter on aggregated data)" href="#having-filter-on-aggregated-data"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Departments with average salary &gt; 80000</span>
+<span class="pl-k">SELECT</span>
+    <span class="pl-c1">d</span>.<span class="pl-c1">dept_name</span>,
+    <span class="pl-c1">COUNT</span>(<span class="pl-k">*</span>) <span class="pl-k">AS</span> emp_count,
+    ROUND(<span class="pl-c1">AVG</span>(<span class="pl-c1">e</span>.<span class="pl-c1">salary</span>), <span class="pl-c1">2</span>) <span class="pl-k">AS</span> avg_salary
+<span class="pl-k">FROM</span> employees e
+<span class="pl-k">JOIN</span> departments d <span class="pl-k">ON</span> <span class="pl-c1">e</span>.<span class="pl-c1">department_id</span> <span class="pl-k">=</span> <span class="pl-c1">d</span>.<span class="pl-c1">dept_id</span>
+<span class="pl-k">GROUP BY</span> <span class="pl-c1">d</span>.<span class="pl-c1">dept_name</span>
+<span class="pl-k">HAVING</span> <span class="pl-c1">AVG</span>(<span class="pl-c1">e</span>.<span class="pl-c1">salary</span>) <span class="pl-k">&gt;</span> <span class="pl-c1">80000</span>
+<span class="pl-k">ORDER BY</span> avg_salary <span class="pl-k">DESC</span>;</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">GROUPING SETS, CUBE, ROLLUP</h3><a id="user-content-grouping-sets-cube-rollup" class="anchor" aria-label="Permalink: GROUPING SETS, CUBE, ROLLUP" href="#grouping-sets-cube-rollup"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> GROUPING SETS — multiple groupings in one query</span>
+<span class="pl-k">SELECT</span>
+    department_id,
+    is_active,
+    <span class="pl-c1">COUNT</span>(<span class="pl-k">*</span>) <span class="pl-k">AS</span> emp_count,
+    <span class="pl-c1">SUM</span>(salary) <span class="pl-k">AS</span> total_salary
+<span class="pl-k">FROM</span> employees
+<span class="pl-k">GROUP BY</span> GROUPING SETS (
+    (department_id, is_active),
+    (department_id),
+    (is_active),
+    ()
+);
+
+<span class="pl-c"><span class="pl-c">--</span> ROLLUP — hierarchical grouping</span>
+<span class="pl-k">SELECT</span>
+    department_id,
+    EXTRACT(YEAR <span class="pl-k">FROM</span> hire_date) <span class="pl-k">AS</span> hire_year,
+    <span class="pl-c1">COUNT</span>(<span class="pl-k">*</span>) <span class="pl-k">AS</span> emp_count,
+    <span class="pl-c1">SUM</span>(salary) <span class="pl-k">AS</span> total_salary
+<span class="pl-k">FROM</span> employees
+<span class="pl-k">GROUP BY</span> ROLLUP (department_id, EXTRACT(YEAR <span class="pl-k">FROM</span> hire_date));
+
+<span class="pl-c"><span class="pl-c">--</span> CUBE — all combinations</span>
+<span class="pl-k">SELECT</span>
+    department_id,
+    is_active,
+    <span class="pl-c1">COUNT</span>(<span class="pl-k">*</span>) <span class="pl-k">AS</span> emp_count
+<span class="pl-k">FROM</span> employees
+<span class="pl-k">GROUP BY</span> CUBE (department_id, is_active);</pre></div>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">3.6 Common Table Expressions (CTE)</h2><a id="user-content-36-common-table-expressions-cte" class="anchor" aria-label="Permalink: 3.6 Common Table Expressions (CTE)" href="#36-common-table-expressions-cte"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 class="heading-element">Basic CTE</h3><a id="user-content-basic-cte" class="anchor" aria-label="Permalink: Basic CTE" href="#basic-cte"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Simple CTE</span>
+WITH dept_stats <span class="pl-k">AS</span> (
+    <span class="pl-k">SELECT</span>
+        department_id,
+        <span class="pl-c1">COUNT</span>(<span class="pl-k">*</span>) <span class="pl-k">AS</span> emp_count,
+        <span class="pl-c1">AVG</span>(salary) <span class="pl-k">AS</span> avg_salary
+    <span class="pl-k">FROM</span> employees
+    <span class="pl-k">GROUP BY</span> department_id
+)
+<span class="pl-k">SELECT</span>
+    <span class="pl-c1">d</span>.<span class="pl-c1">dept_name</span>,
+    <span class="pl-c1">ds</span>.<span class="pl-c1">emp_count</span>,
+    ROUND(<span class="pl-c1">ds</span>.<span class="pl-c1">avg_salary</span>, <span class="pl-c1">2</span>) <span class="pl-k">AS</span> avg_salary
+<span class="pl-k">FROM</span> dept_stats ds
+<span class="pl-k">JOIN</span> departments d <span class="pl-k">ON</span> <span class="pl-c1">ds</span>.<span class="pl-c1">department_id</span> <span class="pl-k">=</span> <span class="pl-c1">d</span>.<span class="pl-c1">dept_id</span>
+<span class="pl-k">WHERE</span> <span class="pl-c1">ds</span>.<span class="pl-c1">avg_salary</span> <span class="pl-k">&gt;</span> <span class="pl-c1">75000</span>;</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Multiple CTEs</h3><a id="user-content-multiple-ctes" class="anchor" aria-label="Permalink: Multiple CTEs" href="#multiple-ctes"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre>WITH
+dept_salary <span class="pl-k">AS</span> (
+    <span class="pl-k">SELECT</span> department_id, <span class="pl-c1">AVG</span>(salary) <span class="pl-k">AS</span> avg_sal
+    <span class="pl-k">FROM</span> employees
+    <span class="pl-k">GROUP BY</span> department_id
+),
+high_earners <span class="pl-k">AS</span> (
+    <span class="pl-k">SELECT</span> e.<span class="pl-k">*</span>, <span class="pl-c1">ds</span>.<span class="pl-c1">avg_sal</span> <span class="pl-k">AS</span> dept_avg
+    <span class="pl-k">FROM</span> employees e
+    <span class="pl-k">JOIN</span> dept_salary ds <span class="pl-k">ON</span> <span class="pl-c1">e</span>.<span class="pl-c1">department_id</span> <span class="pl-k">=</span> <span class="pl-c1">ds</span>.<span class="pl-c1">department_id</span>
+    <span class="pl-k">WHERE</span> <span class="pl-c1">e</span>.<span class="pl-c1">salary</span> <span class="pl-k">&gt;</span> <span class="pl-c1">ds</span>.<span class="pl-c1">avg_sal</span>
+)
+<span class="pl-k">SELECT</span>
+    <span class="pl-c1">h</span>.<span class="pl-c1">first_name</span>,
+    <span class="pl-c1">h</span>.<span class="pl-c1">last_name</span>,
+    <span class="pl-c1">h</span>.<span class="pl-c1">salary</span>,
+    ROUND(<span class="pl-c1">h</span>.<span class="pl-c1">dept_avg</span>, <span class="pl-c1">2</span>) <span class="pl-k">AS</span> dept_average,
+    <span class="pl-c1">h</span>.<span class="pl-c1">salary</span> <span class="pl-k">-</span> ROUND(<span class="pl-c1">h</span>.<span class="pl-c1">dept_avg</span>, <span class="pl-c1">2</span>) <span class="pl-k">AS</span> above_avg
+<span class="pl-k">FROM</span> high_earners h
+<span class="pl-k">ORDER BY</span> above_avg <span class="pl-k">DESC</span>;</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Recursive CTE</h3><a id="user-content-recursive-cte" class="anchor" aria-label="Permalink: Recursive CTE" href="#recursive-cte"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Organization hierarchy (employee → manager chain)</span>
+WITH RECURSIVE org_tree <span class="pl-k">AS</span> (
+    <span class="pl-c"><span class="pl-c">--</span> Base case: Top-level managers (no manager)</span>
+    <span class="pl-k">SELECT</span>
+        emp_id,
+        first_name,
+        last_name,
+        manager_id,
+        <span class="pl-c1">1</span> <span class="pl-k">AS</span> level,
+        first_name <span class="pl-k">||</span> <span class="pl-s"><span class="pl-pds">'</span> <span class="pl-pds">'</span></span> <span class="pl-k">||</span> last_name <span class="pl-k">AS</span> <span class="pl-k">path</span>
+    <span class="pl-k">FROM</span> employees
+    <span class="pl-k">WHERE</span> manager_id IS <span class="pl-k">NULL</span>
+
+    <span class="pl-k">UNION ALL</span>
+
+    <span class="pl-c"><span class="pl-c">--</span> Recursive case: Employees with managers</span>
+    <span class="pl-k">SELECT</span>
+        <span class="pl-c1">e</span>.<span class="pl-c1">emp_id</span>,
+        <span class="pl-c1">e</span>.<span class="pl-c1">first_name</span>,
+        <span class="pl-c1">e</span>.<span class="pl-c1">last_name</span>,
+        <span class="pl-c1">e</span>.<span class="pl-c1">manager_id</span>,
+        <span class="pl-c1">ot</span>.<span class="pl-c1">level</span> <span class="pl-k">+</span> <span class="pl-c1">1</span>,
+        <span class="pl-c1">ot</span>.<span class="pl-c1">path</span> <span class="pl-k">||</span> <span class="pl-s"><span class="pl-pds">'</span> → <span class="pl-pds">'</span></span> <span class="pl-k">||</span> <span class="pl-c1">e</span>.<span class="pl-c1">first_name</span> <span class="pl-k">||</span> <span class="pl-s"><span class="pl-pds">'</span> <span class="pl-pds">'</span></span> <span class="pl-k">||</span> <span class="pl-c1">e</span>.<span class="pl-c1">last_name</span>
+    <span class="pl-k">FROM</span> employees e
+    <span class="pl-k">JOIN</span> org_tree ot <span class="pl-k">ON</span> <span class="pl-c1">e</span>.<span class="pl-c1">manager_id</span> <span class="pl-k">=</span> <span class="pl-c1">ot</span>.<span class="pl-c1">emp_id</span>
+)
+<span class="pl-k">SELECT</span>
+    REPEAT(<span class="pl-s"><span class="pl-pds">'</span>  <span class="pl-pds">'</span></span>, level <span class="pl-k">-</span> <span class="pl-c1">1</span>) <span class="pl-k">||</span> first_name <span class="pl-k">||</span> <span class="pl-s"><span class="pl-pds">'</span> <span class="pl-pds">'</span></span> <span class="pl-k">||</span> last_name <span class="pl-k">AS</span> employee,
+    level,
+    <span class="pl-k">path</span>
+<span class="pl-k">FROM</span> org_tree
+<span class="pl-k">ORDER BY</span> <span class="pl-k">path</span>;</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">CTE with DML (Writeable CTE)</h3><a id="user-content-cte-with-dml-writeable-cte" class="anchor" aria-label="Permalink: CTE with DML (Writeable CTE)" href="#cte-with-dml-writeable-cte"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Archive and delete old employees in one query</span>
+WITH archived <span class="pl-k">AS</span> (
+    <span class="pl-k">DELETE</span> <span class="pl-k">FROM</span> employees
+    <span class="pl-k">WHERE</span> is_active <span class="pl-k">=</span> false <span class="pl-k">AND</span> hire_date <span class="pl-k">&lt;</span> <span class="pl-s"><span class="pl-pds">'</span>2019-01-01<span class="pl-pds">'</span></span>
+    RETURNING <span class="pl-k">*</span>
+)
+<span class="pl-k">INSERT INTO</span> employees_archive
+<span class="pl-k">SELECT</span> <span class="pl-k">*</span> <span class="pl-k">FROM</span> archived;</pre></div>
+<blockquote>
+<p><strong>💡 Oracle DBA Tip:</strong> In Oracle 11g and earlier, CTEs were always materialized. PostgreSQL intelligently decides whether to inline or materialize CTEs. Starting from PG 12, you can hint with <code>MATERIALIZED</code> or <code>NOT MATERIALIZED</code>:</p>
+<div class="highlight highlight-source-sql"><pre>WITH cte <span class="pl-k">AS</span> MATERIALIZED (<span class="pl-k">SELECT</span> ...) <span class="pl-k">SELECT</span> ...;
+WITH cte <span class="pl-k">AS</span> NOT MATERIALIZED (<span class="pl-k">SELECT</span> ...) <span class="pl-k">SELECT</span> ...;</pre></div>
+</blockquote>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">3.7 Constraints</h2><a id="user-content-37-constraints" class="anchor" aria-label="Permalink: 3.7 Constraints" href="#37-constraints"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 class="heading-element">Primary Key</h3><a id="user-content-primary-key" class="anchor" aria-label="Permalink: Primary Key" href="#primary-key"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Single column primary key</span>
+<span class="pl-k">CREATE</span> <span class="pl-k">TABLE</span> <span class="pl-en">products</span> (
+    product_id <span class="pl-k">SERIAL</span> <span class="pl-k">PRIMARY KEY</span>,
+    name <span class="pl-k">VARCHAR</span>(<span class="pl-c1">100</span>)
+);
+
+<span class="pl-c"><span class="pl-c">--</span> Composite primary key</span>
+<span class="pl-k">CREATE</span> <span class="pl-k">TABLE</span> <span class="pl-en">order_items</span> (
+    order_id    <span class="pl-k">INTEGER</span>,
+    product_id  <span class="pl-k">INTEGER</span>,
+    quantity    <span class="pl-k">INTEGER</span>,
+    <span class="pl-k">PRIMARY KEY</span> (order_id, product_id)
+);
+
+<span class="pl-c"><span class="pl-c">--</span> Add primary key to existing table</span>
+<span class="pl-k">ALTER</span> <span class="pl-k">TABLE</span> products ADD <span class="pl-k">PRIMARY KEY</span> (product_id);</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Foreign Key</h3><a id="user-content-foreign-key" class="anchor" aria-label="Permalink: Foreign Key" href="#foreign-key"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Foreign key with actions</span>
+<span class="pl-k">CREATE</span> <span class="pl-k">TABLE</span> <span class="pl-en">orders</span> (
+    order_id    <span class="pl-k">SERIAL</span> <span class="pl-k">PRIMARY KEY</span>,
+    customer_id <span class="pl-k">INTEGER</span> <span class="pl-k">NOT NULL</span>,
+    order_date  <span class="pl-k">DATE</span> DEFAULT <span class="pl-c1">CURRENT_DATE</span>,
+    <span class="pl-k">CONSTRAINT</span> fk_customer
+        <span class="pl-k">FOREIGN KEY</span> (customer_id)
+        <span class="pl-k">REFERENCES</span> customers(customer_id)
+        <span class="pl-k">ON DELETE CASCADE</span>
+        <span class="pl-k">ON</span> <span class="pl-k">UPDATE</span> <span class="pl-k">SET</span> <span class="pl-k">NULL</span>
+);</pre></div>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CASCADE</code></td>
+<td>Delete/update child rows automatically</td>
+</tr>
+<tr>
+<td><code>SET NULL</code></td>
+<td>Set foreign key to NULL in child rows</td>
+</tr>
+<tr>
+<td><code>SET DEFAULT</code></td>
+<td>Set foreign key to default value</td>
+</tr>
+<tr>
+<td><code>RESTRICT</code></td>
+<td>Prevent delete/update if child rows exist (checked immediately)</td>
+</tr>
+<tr>
+<td><code>NO ACTION</code></td>
+<td>Similar to RESTRICT but checked at end of transaction (default)</td>
+</tr>
+</tbody>
+</table>
+<div class="markdown-heading"><h3 class="heading-element">UNIQUE Constraint</h3><a id="user-content-unique-constraint" class="anchor" aria-label="Permalink: UNIQUE Constraint" href="#unique-constraint"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-k">CREATE</span> <span class="pl-k">TABLE</span> <span class="pl-en">users</span> (
+    user_id <span class="pl-k">SERIAL</span> <span class="pl-k">PRIMARY KEY</span>,
+    username <span class="pl-k">VARCHAR</span>(<span class="pl-c1">50</span>) UNIQUE,
+    email <span class="pl-k">VARCHAR</span>(<span class="pl-c1">100</span>),
+    <span class="pl-k">CONSTRAINT</span> uq_email UNIQUE (email)
+);
+
+<span class="pl-c"><span class="pl-c">--</span> Partial unique index (unique only for active users)</span>
+<span class="pl-k">CREATE</span> <span class="pl-k">UNIQUE INDEX</span> <span class="pl-en">idx_active_email</span> <span class="pl-k">ON</span> users(email) <span class="pl-k">WHERE</span> is_active <span class="pl-k">=</span> true;</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">CHECK Constraint</h3><a id="user-content-check-constraint" class="anchor" aria-label="Permalink: CHECK Constraint" href="#check-constraint"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-k">CREATE</span> <span class="pl-k">TABLE</span> <span class="pl-en">products</span> (
+    product_id  <span class="pl-k">SERIAL</span> <span class="pl-k">PRIMARY KEY</span>,
+    name        <span class="pl-k">VARCHAR</span>(<span class="pl-c1">100</span>) <span class="pl-k">NOT NULL</span>,
+    price       <span class="pl-k">NUMERIC</span>(<span class="pl-c1">10</span>,<span class="pl-c1">2</span>) <span class="pl-k">CHECK</span> (price <span class="pl-k">&gt;</span> <span class="pl-c1">0</span>),
+    quantity    <span class="pl-k">INTEGER</span> <span class="pl-k">CHECK</span> (quantity <span class="pl-k">&gt;=</span> <span class="pl-c1">0</span>),
+    category    <span class="pl-k">VARCHAR</span>(<span class="pl-c1">20</span>) <span class="pl-k">CHECK</span> (category <span class="pl-k">IN</span> (<span class="pl-s"><span class="pl-pds">'</span>Electronics<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>Books<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>Clothing<span class="pl-pds">'</span></span>)),
+    <span class="pl-k">CONSTRAINT</span> chk_price_qty <span class="pl-k">CHECK</span> (price <span class="pl-k">*</span> quantity <span class="pl-k">&lt;</span> <span class="pl-c1">1000000</span>)
+);</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">NOT NULL Constraint</h3><a id="user-content-not-null-constraint" class="anchor" aria-label="Permalink: NOT NULL Constraint" href="#not-null-constraint"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-k">CREATE</span> <span class="pl-k">TABLE</span> <span class="pl-en">accounts</span> (
+    account_id  <span class="pl-k">SERIAL</span> <span class="pl-k">PRIMARY KEY</span>,
+    name        <span class="pl-k">VARCHAR</span>(<span class="pl-c1">100</span>) <span class="pl-k">NOT NULL</span>,
+    balance     <span class="pl-k">NUMERIC</span>(<span class="pl-c1">15</span>,<span class="pl-c1">2</span>) <span class="pl-k">NOT NULL</span> DEFAULT <span class="pl-c1">0</span>
+);</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">EXCLUSION Constraint (PostgreSQL-specific)</h3><a id="user-content-exclusion-constraint-postgresql-specific" class="anchor" aria-label="Permalink: EXCLUSION Constraint (PostgreSQL-specific)" href="#exclusion-constraint-postgresql-specific"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Prevent overlapping date ranges for the same room</span>
+<span class="pl-k">CREATE</span> <span class="pl-k">TABLE</span> <span class="pl-en">room_reservations</span> (
+    reservation_id  <span class="pl-k">SERIAL</span> <span class="pl-k">PRIMARY KEY</span>,
+    room_id         <span class="pl-k">INTEGER</span> <span class="pl-k">NOT NULL</span>,
+    during          DATERANGE <span class="pl-k">NOT NULL</span>,
+    EXCLUDE USING gist (room_id WITH <span class="pl-k">=</span>, during WITH &amp;&amp;)
+);</pre></div>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">3.8 Indexes and Different Index Types</h2><a id="user-content-38-indexes-and-different-index-types" class="anchor" aria-label="Permalink: 3.8 Indexes and Different Index Types" href="#38-indexes-and-different-index-types"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 class="heading-element">Index Types in PostgreSQL</h3><a id="user-content-index-types-in-postgresql" class="anchor" aria-label="Permalink: Index Types in PostgreSQL" href="#index-types-in-postgresql"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>Index Type</th>
+<th>Use Case</th>
+<th>Operators</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+<strong>B-tree</strong> (default)</td>
+<td>Equality and range queries (<code>=</code>, <code>&lt;</code>, <code>&gt;</code>, <code>BETWEEN</code>)</td>
+<td>Most common</td>
+</tr>
+<tr>
+<td><strong>Hash</strong></td>
+<td>Equality queries only (<code>=</code>)</td>
+<td>Simple lookups</td>
+</tr>
+<tr>
+<td><strong>GIN</strong></td>
+<td>Full text search, JSONB, arrays</td>
+<td>
+<code>@&gt;</code>, <code>?</code>, <code>&amp;&amp;</code>, <code>@@</code>
+</td>
+</tr>
+<tr>
+<td><strong>GiST</strong></td>
+<td>Geometric, full-text, range types</td>
+<td>
+<code>&lt;&lt;</code>, <code>&gt;&gt;</code>, <code>&amp;&amp;</code>, <code>@&gt;</code>
+</td>
+</tr>
+<tr>
+<td><strong>SP-GiST</strong></td>
+<td>Partitioned search trees</td>
+<td>Similar to GiST</td>
+</tr>
+<tr>
+<td><strong>BRIN</strong></td>
+<td>Large ordered datasets (timestamps, serial IDs)</td>
+<td>
+<code>&lt;</code>, <code>&gt;</code>, <code>=</code>
+</td>
+</tr>
+</tbody>
+</table>
+<div class="markdown-heading"><h3 class="heading-element">Creating Indexes</h3><a id="user-content-creating-indexes" class="anchor" aria-label="Permalink: Creating Indexes" href="#creating-indexes"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> B-tree (default)</span>
+<span class="pl-k">CREATE</span> <span class="pl-k">INDEX</span> <span class="pl-en">idx_emp_lastname</span> <span class="pl-k">ON</span> employees(last_name);
+
+<span class="pl-c"><span class="pl-c">--</span> Composite index</span>
+<span class="pl-k">CREATE</span> <span class="pl-k">INDEX</span> <span class="pl-en">idx_emp_dept_salary</span> <span class="pl-k">ON</span> employees(department_id, salary);
+
+<span class="pl-c"><span class="pl-c">--</span> Unique index</span>
+<span class="pl-k">CREATE</span> <span class="pl-k">UNIQUE INDEX</span> <span class="pl-en">idx_emp_email</span> <span class="pl-k">ON</span> employees(email);
+
+<span class="pl-c"><span class="pl-c">--</span> Partial index (index only active employees)</span>
+<span class="pl-k">CREATE</span> <span class="pl-k">INDEX</span> <span class="pl-en">idx_active_emp</span> <span class="pl-k">ON</span> employees(department_id)
+<span class="pl-k">WHERE</span> is_active <span class="pl-k">=</span> true;
+
+<span class="pl-c"><span class="pl-c">--</span> Expression index</span>
+<span class="pl-k">CREATE</span> <span class="pl-k">INDEX</span> <span class="pl-en">idx_emp_lower_email</span> <span class="pl-k">ON</span> employees(<span class="pl-c1">LOWER</span>(email));
+
+<span class="pl-c"><span class="pl-c">--</span> Covering index (INCLUDE — PG 11+)</span>
+<span class="pl-k">CREATE</span> <span class="pl-k">INDEX</span> <span class="pl-en">idx_emp_dept_incl</span> <span class="pl-k">ON</span> employees(department_id)
+INCLUDE (first_name, last_name, salary);
+
+<span class="pl-c"><span class="pl-c">--</span> Hash index</span>
+<span class="pl-k">CREATE</span> <span class="pl-k">INDEX</span> <span class="pl-en">idx_emp_email_hash</span> <span class="pl-k">ON</span> employees USING hash(email);
+
+<span class="pl-c"><span class="pl-c">--</span> GIN index for JSONB</span>
+<span class="pl-k">CREATE</span> <span class="pl-k">INDEX</span> <span class="pl-en">idx_emp_metadata</span> <span class="pl-k">ON</span> employees USING gin(metadata);
+
+<span class="pl-c"><span class="pl-c">--</span> GIN index for full-text search</span>
+<span class="pl-k">CREATE</span> <span class="pl-k">INDEX</span> <span class="pl-en">idx_emp_search</span> <span class="pl-k">ON</span> employees USING gin(
+    to_tsvector(<span class="pl-s"><span class="pl-pds">'</span>english<span class="pl-pds">'</span></span>, first_name <span class="pl-k">||</span> <span class="pl-s"><span class="pl-pds">'</span> <span class="pl-pds">'</span></span> <span class="pl-k">||</span> last_name)
+);
+
+<span class="pl-c"><span class="pl-c">--</span> BRIN index (for large time-series tables)</span>
+<span class="pl-k">CREATE</span> <span class="pl-k">INDEX</span> <span class="pl-en">idx_logs_created</span> <span class="pl-k">ON</span> server_logs USING brin(created_at)
+WITH (pages_per_range <span class="pl-k">=</span> <span class="pl-c1">128</span>);
+
+<span class="pl-c"><span class="pl-c">--</span> Create index concurrently (no table lock — production-safe)</span>
+<span class="pl-k">CREATE</span> <span class="pl-k">INDEX</span> <span class="pl-en">CONCURRENTLY</span> idx_emp_hiredate <span class="pl-k">ON</span> employees(hire_date);</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Index Management</h3><a id="user-content-index-management" class="anchor" aria-label="Permalink: Index Management" href="#index-management"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> List indexes on a table</span>
+\di employees<span class="pl-k">*</span>
+
+<span class="pl-c"><span class="pl-c">--</span> Index usage statistics</span>
+<span class="pl-k">SELECT</span>
+    indexrelname <span class="pl-k">AS</span> index_name,
+    idx_scan <span class="pl-k">AS</span> times_used,
+    idx_tup_read <span class="pl-k">AS</span> tuples_read,
+    idx_tup_fetch <span class="pl-k">AS</span> tuples_fetched,
+    pg_size_pretty(pg_relation_size(indexrelid)) <span class="pl-k">AS</span> index_size
+<span class="pl-k">FROM</span> pg_stat_user_indexes
+<span class="pl-k">WHERE</span> relname <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">'</span>employees<span class="pl-pds">'</span></span>
+<span class="pl-k">ORDER BY</span> idx_scan <span class="pl-k">DESC</span>;
+
+<span class="pl-c"><span class="pl-c">--</span> Find unused indexes</span>
+<span class="pl-k">SELECT</span>
+    schemaname <span class="pl-k">||</span> <span class="pl-s"><span class="pl-pds">'</span>.<span class="pl-pds">'</span></span> <span class="pl-k">||</span> relname <span class="pl-k">AS</span> table,
+    indexrelname <span class="pl-k">AS</span> index,
+    idx_scan <span class="pl-k">AS</span> scans,
+    pg_size_pretty(pg_relation_size(indexrelid)) <span class="pl-k">AS</span> size
+<span class="pl-k">FROM</span> pg_stat_user_indexes
+<span class="pl-k">WHERE</span> idx_scan <span class="pl-k">=</span> <span class="pl-c1">0</span>
+  <span class="pl-k">AND</span> indexrelname NOT <span class="pl-k">LIKE</span> <span class="pl-s"><span class="pl-pds">'</span>%pkey%<span class="pl-pds">'</span></span>
+<span class="pl-k">ORDER BY</span> pg_relation_size(indexrelid) <span class="pl-k">DESC</span>;
+
+<span class="pl-c"><span class="pl-c">--</span> Drop index</span>
+<span class="pl-k">DROP</span> <span class="pl-k">INDEX</span> idx_emp_lastname;
+
+<span class="pl-c"><span class="pl-c">--</span> Drop index concurrently</span>
+<span class="pl-k">DROP</span> <span class="pl-k">INDEX</span> CONCURRENTLY idx_emp_lastname;
+
+<span class="pl-c"><span class="pl-c">--</span> Reindex</span>
+REINDEX INDEX idx_emp_lastname;
+REINDEX TABLE employees;
+REINDEX DATABASE mydb;
+
+<span class="pl-c"><span class="pl-c">--</span> Reindex concurrently (PG 12+)</span>
+REINDEX INDEX CONCURRENTLY idx_emp_lastname;</pre></div>
+<blockquote>
+<p><strong>💡 Oracle DBA Tip:</strong></p>
+<ul>
+<li>Oracle's bitmap indexes → PostgreSQL doesn't have bitmap indexes, but uses "bitmap heap scans" dynamically in query plans</li>
+<li>Oracle's function-based indexes → PostgreSQL's expression indexes (same concept)</li>
+<li>Oracle's <code>INVISIBLE</code> indexes → PostgreSQL doesn't have this (drop/recreate or use <code>indisvalid</code>)</li>
+<li>Always use <code>CREATE INDEX CONCURRENTLY</code> in production to avoid locking the table</li>
+</ul>
+</blockquote>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">3.9 Window Functions</h2><a id="user-content-39-window-functions" class="anchor" aria-label="Permalink: 3.9 Window Functions" href="#39-window-functions"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Window functions perform calculations across a set of rows related to the current row:</p>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> ROW_NUMBER, RANK, DENSE_RANK</span>
+<span class="pl-k">SELECT</span>
+    first_name,
+    last_name,
+    department_id,
+    salary,
+    ROW_NUMBER() OVER (<span class="pl-k">ORDER BY</span> salary <span class="pl-k">DESC</span>) <span class="pl-k">AS</span> row_num,
+    RANK() OVER (<span class="pl-k">ORDER BY</span> salary <span class="pl-k">DESC</span>) <span class="pl-k">AS</span> rank,
+    DENSE_RANK() OVER (<span class="pl-k">ORDER BY</span> salary <span class="pl-k">DESC</span>) <span class="pl-k">AS</span> dense_rank
+<span class="pl-k">FROM</span> employees;
+
+<span class="pl-c"><span class="pl-c">--</span> Per-department ranking</span>
+<span class="pl-k">SELECT</span>
+    first_name,
+    last_name,
+    department_id,
+    salary,
+    RANK() OVER (PARTITION BY department_id <span class="pl-k">ORDER BY</span> salary <span class="pl-k">DESC</span>) <span class="pl-k">AS</span> dept_rank
+<span class="pl-k">FROM</span> employees;
+
+<span class="pl-c"><span class="pl-c">--</span> Running totals</span>
+<span class="pl-k">SELECT</span>
+    first_name,
+    hire_date,
+    salary,
+    <span class="pl-c1">SUM</span>(salary) OVER (<span class="pl-k">ORDER BY</span> hire_date) <span class="pl-k">AS</span> running_total
+<span class="pl-k">FROM</span> employees;
+
+<span class="pl-c"><span class="pl-c">--</span> LAG and LEAD</span>
+<span class="pl-k">SELECT</span>
+    first_name,
+    salary,
+    LAG(salary, <span class="pl-c1">1</span>) OVER (<span class="pl-k">ORDER BY</span> salary) <span class="pl-k">AS</span> prev_salary,
+    LEAD(salary, <span class="pl-c1">1</span>) OVER (<span class="pl-k">ORDER BY</span> salary) <span class="pl-k">AS</span> next_salary,
+    salary <span class="pl-k">-</span> LAG(salary, <span class="pl-c1">1</span>) OVER (<span class="pl-k">ORDER BY</span> salary) <span class="pl-k">AS</span> salary_diff
+<span class="pl-k">FROM</span> employees;
+
+<span class="pl-c"><span class="pl-c">--</span> FIRST_VALUE, LAST_VALUE, NTH_VALUE</span>
+<span class="pl-k">SELECT</span>
+    first_name,
+    department_id,
+    salary,
+    FIRST_VALUE(first_name) OVER (
+        PARTITION BY department_id <span class="pl-k">ORDER BY</span> salary <span class="pl-k">DESC</span>
+    ) <span class="pl-k">AS</span> highest_paid_in_dept
+<span class="pl-k">FROM</span> employees;</pre></div>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">3.10 Chapter Summary</h2><a id="user-content-310-chapter-summary" class="anchor" aria-label="Permalink: 3.10 Chapter Summary" href="#310-chapter-summary"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Key Takeaway</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SELECT</td>
+<td>PostgreSQL supports <code>ILIKE</code>, <code>LIMIT/OFFSET</code>, <code>RETURNING</code>
+</td>
+</tr>
+<tr>
+<td>JOINs</td>
+<td>All standard joins supported; <code>UPDATE ... FROM</code> is a PG extension</td>
+</tr>
+<tr>
+<td>Aggregates</td>
+<td>
+<code>STRING_AGG</code> is PostgreSQL's equivalent of Oracle's <code>LISTAGG</code>
+</td>
+</tr>
+<tr>
+<td>CTEs</td>
+<td>PostgreSQL can inline CTEs; use <code>MATERIALIZED</code> hint when needed</td>
+</tr>
+<tr>
+<td>Constraints</td>
+<td>Exclusion constraints are unique to PostgreSQL</td>
+</tr>
+<tr>
+<td>Indexes</td>
+<td>6 index types; always use <code>CREATE INDEX CONCURRENTLY</code> in production</td>
+</tr>
+<tr>
+<td>Window Functions</td>
+<td>Full support for ROW_NUMBER, RANK, LAG, LEAD, etc.</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<p><em>Next Chapter: <a href="./Chapter-04-Performance-Tuning-Basics.md">Chapter 4 — Performance Tuning Basics</a></em></p>
+
+                </div>
+                <div class="article__footer">
+                    <button class="article__nav-btn" id="prevChapter2" aria-label="Previous chapter">← Previous Chapter</button>
+                    <button class="article__nav-btn article__nav-btn--primary" id="nextChapter2" aria-label="Next chapter">Next Chapter →</button>
+                </div>
+            </article>
+        </main>
+
+        <!-- Right-side TOC -->
+        <aside class="toc" id="tocPanel">
+            <div class="toc__header">On This Page</div>
+            <ul class="toc__list" id="tocList"></ul>
+        </aside>
+    </div>
+
+    <!-- Back to top -->
+    <button class="back-to-top" id="backToTop" aria-label="Back to top">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>
+    </button>
+
+    <script src="../js/main.js"></script>
+</body>
+</html>

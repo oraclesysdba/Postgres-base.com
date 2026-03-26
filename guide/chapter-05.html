@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 05: Configuration Management | PostgreSQL DBA Guide</title>
+    <meta name="description" content="PostgreSQL uses three main configuration files to control server behavior, authentication, and user mapping.">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐘</text></svg>">
+    
+    <link rel="canonical" href="https://your-domain.com/guide/chapter-05.html">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Chapter 05: Configuration Management | PostgreSQL DBA Guide">
+    <meta property="og:description" content="PostgreSQL uses three main configuration files to control server behavior, authentication, and user mapping.">
+    <meta property="og:url" content="https://your-domain.com/guide/chapter-05.html">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Chapter 05: Configuration Management | PostgreSQL DBA Guide">
+    <meta name="twitter:description" content="PostgreSQL uses three main configuration files to control server behavior, authentication, and user mapping.">
+    <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Chapter 05: Configuration Management | PostgreSQL DBA Guide",
+  "description": "PostgreSQL uses three main configuration files to control server behavior, authentication, and user mapping.",
+  "url": "https://your-domain.com/guide/chapter-05.html",
+  "datePublished": "2024-01-01",
+  "author": {
+    "@type": "Person",
+    "name": "Samson J"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "PostgreSQL DBA Guide"
+  }
+}</script>
+</head>
+<body>
+    <!-- Top Header Bar -->
+    <header class="topbar" id="topbar">
+        <div class="topbar__left">
+            <button class="topbar__menu" id="sidebarToggle" aria-label="Toggle sidebar">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+            <a href="../index.html" class="topbar__brand" id="homeLink">
+                <span class="topbar__logo">🐘</span>
+                <span class="topbar__title">PostgreSQL DBA Guide</span>
+            </a>
+        </div>
+        <div class="topbar__search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="searchInput" placeholder="Search chapters..." autocomplete="off" aria-label="Search">
+            <kbd class="topbar__kbd">Ctrl+K</kbd>
+            <div class="search-results" id="searchResults"></div>
+        </div>
+        <div class="topbar__right">
+            <a href="https://github.com/oraclesysdba/PostgreSQL-DBA-Complete-Guide" class="topbar__link" target="_blank" rel="noopener" aria-label="GitHub">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+            </a>
+        </div>
+    </header>
+
+    <!-- Layout Container -->
+    <div class="layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <nav class="sidebar__nav" id="sidebarNav" aria-label="Chapter navigation">
+                <!-- Populated by JS -->
+            </nav>
+        </aside>
+
+        <!-- Sidebar Overlay (mobile) -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <!-- Main Content -->
+        <main class="content" id="content">
+            <!-- Welcome screen (shown initially) -->
+            <div class="welcome" id="welcomeScreen" style="display:none">
+                <div class="welcome__hero">
+                    <div class="welcome__icon">🐘</div>
+                    <h1 class="welcome__title">PostgreSQL DBA Complete Guide</h1>
+                    <p class="welcome__subtitle">A comprehensive 19-chapter reference for PostgreSQL database administrators. From fundamentals to production operations.</p>
+                    <p class="welcome__author">Author: <strong>Samson J</strong></p>
+                </div>
+                <div class="welcome__grid" id="welcomeGrid">
+                    <!-- Section cards populated by JS -->
+                </div>
+            </div>
+
+            <!-- Article view (shown when chapter selected) -->
+            <article class="article" id="articleView">
+                <div class="article__header">
+                    <div class="article__breadcrumb" id="breadcrumb"></div>
+                    <div class="article__nav-btns">
+                        <button class="article__nav-btn" id="prevChapter" aria-label="Previous chapter">← Previous</button>
+                        <button class="article__nav-btn" id="nextChapter" aria-label="Next chapter">Next →</button>
+                    </div>
+                </div>
+                <div class="article__body" id="articleBody">
+                    <div class="markdown-heading"><h1 class="heading-element">Chapter 5: Configuration Management</h1><a id="user-content-chapter-5-configuration-management" class="anchor" aria-label="Permalink: Chapter 5: Configuration Management" href="#chapter-5-configuration-management"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<hr>
+<p><strong>PostgreSQL DBA Complete Guide</strong>
+<em>Author: Samson J — <a href="https://www.linkedin.com/in/samson-j-997403234" rel="nofollow">LinkedIn Profile</a></em></p>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">5.1 Overview of PostgreSQL Configuration Files</h2><a id="user-content-51-overview-of-postgresql-configuration-files" class="anchor" aria-label="Permalink: 5.1 Overview of PostgreSQL Configuration Files" href="#51-overview-of-postgresql-configuration-files"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>PostgreSQL uses three main configuration files to control server behavior, authentication, and user mapping.</p>
+<pre><code>$PGDATA/
+├── postgresql.conf       ← Main server configuration (600+ parameters)
+├── pg_hba.conf           ← Host-Based Authentication (who can connect)
+├── pg_ident.conf         ← User name mapping (OS user → DB user)
+└── postgresql.auto.conf  ← Auto-generated by ALTER SYSTEM (overrides postgresql.conf)
+</code></pre>
+<div class="markdown-heading"><h3 class="heading-element">Locating Configuration Files</h3><a id="user-content-locating-configuration-files" class="anchor" aria-label="Permalink: Locating Configuration Files" href="#locating-configuration-files"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> From psql</span>
+SHOW config_file;           <span class="pl-c"><span class="pl-c">--</span> postgresql.conf location</span>
+SHOW hba_file;              <span class="pl-c"><span class="pl-c">--</span> pg_hba.conf location</span>
+SHOW ident_file;            <span class="pl-c"><span class="pl-c">--</span> pg_ident.conf location</span>
+SHOW data_directory;        <span class="pl-c"><span class="pl-c">--</span> PGDATA location</span></pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Configuration Precedence</h3><a id="user-content-configuration-precedence" class="anchor" aria-label="Permalink: Configuration Precedence" href="#configuration-precedence"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<pre><code>Lowest Priority ──────────────────────────────────────► Highest Priority
+
+compile-time → postgresql.conf → postgresql.auto.conf → startup flags → SET
+defaults                          (ALTER SYSTEM)          (-o options)   (session)
+</code></pre>
+<div class="markdown-heading"><h3 class="heading-element">How to Apply Configuration Changes</h3><a id="user-content-how-to-apply-configuration-changes" class="anchor" aria-label="Permalink: How to Apply Configuration Changes" href="#how-to-apply-configuration-changes"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>Change Type</th>
+<th>Action Required</th>
+<th>Command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Parameters marked <code>sighup</code>
+</td>
+<td>Reload only</td>
+<td>
+<code>SELECT pg_reload_conf();</code> or <code>pg_ctl reload</code>
+</td>
+</tr>
+<tr>
+<td>Parameters marked <code>postmaster</code>
+</td>
+<td>Full restart</td>
+<td><code>systemctl restart postgresql-17</code></td>
+</tr>
+<tr>
+<td>Parameters marked <code>superuser</code>
+</td>
+<td>New sessions only</td>
+<td>Set by superuser, takes effect in new connections</td>
+</tr>
+<tr>
+<td>Parameters marked <code>user</code>
+</td>
+<td>Per-session</td>
+<td><code>SET parameter = value;</code></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Check parameter context (when change takes effect)</span>
+<span class="pl-k">SELECT</span> name, setting, context, short_desc
+<span class="pl-k">FROM</span> pg_settings
+<span class="pl-k">WHERE</span> name <span class="pl-k">IN</span> (<span class="pl-s"><span class="pl-pds">'</span>shared_buffers<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>work_mem<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>max_connections<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>log_min_duration_statement<span class="pl-pds">'</span></span>);</pre></div>
+<table>
+<thead>
+<tr>
+<th>Context</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>internal</code></td>
+<td>Cannot be changed (compiled into PostgreSQL)</td>
+</tr>
+<tr>
+<td><code>postmaster</code></td>
+<td>Requires server restart</td>
+</tr>
+<tr>
+<td><code>sighup</code></td>
+<td>Requires configuration reload</td>
+</tr>
+<tr>
+<td><code>superuser</code></td>
+<td>Can be changed by superuser for their session</td>
+</tr>
+<tr>
+<td><code>user</code></td>
+<td>Can be changed by any user for their session</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">5.2 postgresql.conf — Main Server Configuration</h2><a id="user-content-52-postgresqlconf--main-server-configuration" class="anchor" aria-label="Permalink: 5.2 postgresql.conf — Main Server Configuration" href="#52-postgresqlconf--main-server-configuration"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 class="heading-element">Using ALTER SYSTEM (Recommended for persistent changes)</h3><a id="user-content-using-alter-system-recommended-for-persistent-changes" class="anchor" aria-label="Permalink: Using ALTER SYSTEM (Recommended for persistent changes)" href="#using-alter-system-recommended-for-persistent-changes"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Set a parameter persistently (writes to postgresql.auto.conf)</span>
+ALTER SYSTEM <span class="pl-k">SET</span> shared_buffers <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">'</span>4GB<span class="pl-pds">'</span></span>;
+ALTER SYSTEM <span class="pl-k">SET</span> max_connections <span class="pl-k">=</span> <span class="pl-c1">200</span>;
+ALTER SYSTEM <span class="pl-k">SET</span> work_mem <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">'</span>64MB<span class="pl-pds">'</span></span>;
+
+<span class="pl-c"><span class="pl-c">--</span> Remove a single parameter (revert to postgresql.conf value)</span>
+ALTER SYSTEM RESET work_mem;
+
+<span class="pl-c"><span class="pl-c">--</span> Remove ALL parameters from postgresql.auto.conf</span>
+ALTER SYSTEM RESET ALL;
+
+<span class="pl-c"><span class="pl-c">--</span> Apply changes (for sighup parameters)</span>
+<span class="pl-k">SELECT</span> pg_reload_conf();</pre></div>
+<blockquote>
+<p><strong>💡 Oracle DBA Tip:</strong> <code>ALTER SYSTEM</code> in PostgreSQL is similar to Oracle's <code>ALTER SYSTEM</code> but writes to <code>postgresql.auto.conf</code> (like Oracle's SPFILE). The <code>postgresql.conf</code> is like Oracle's PFILE — a text file you edit manually.</p>
+</blockquote>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">5.3 Memory Parameters</h2><a id="user-content-53-memory-parameters" class="anchor" aria-label="Permalink: 5.3 Memory Parameters" href="#53-memory-parameters"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 class="heading-element">Memory Architecture Overview</h3><a id="user-content-memory-architecture-overview" class="anchor" aria-label="Permalink: Memory Architecture Overview" href="#memory-architecture-overview"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<pre><code>┌──────────────────────────────────────────────────────────────┐
+│                    PostgreSQL Memory                          │
+│                                                              │
+│  ┌────────────────────── SHARED MEMORY ──────────────────┐   │
+│  │                                                       │   │
+│  │  ┌─────────────────┐  ┌─────────────┐                │   │
+│  │  │ shared_buffers  │  │   WAL       │                │   │
+│  │  │   (Data Cache)  │  │  Buffers    │                │   │
+│  │  │   Set: 25% RAM  │  │  (wal_     │                │   │
+│  │  │                 │  │   buffers)  │                │   │
+│  │  └─────────────────┘  └─────────────┘                │   │
+│  │                                                       │   │
+│  │  ┌─────────────────┐  ┌─────────────┐                │   │
+│  │  │  CLOG Buffers   │  │  Lock Space │                │   │
+│  │  └─────────────────┘  └─────────────┘                │   │
+│  └───────────────────────────────────────────────────────┘   │
+│                                                              │
+│  ┌────────────────────── PER-PROCESS MEMORY ─────────────┐   │
+│  │  (Each Backend Connection)                            │   │
+│  │                                                       │   │
+│  │  ┌─────────────┐  ┌──────────────────┐                │   │
+│  │  │  work_mem   │  │ maintenance_     │                │   │
+│  │  │ (Sorts/Hash)│  │   work_mem      │                │   │
+│  │  │ 64MB typical│  │ (VACUUM/INDEX)  │                │   │
+│  │  └─────────────┘  │  512MB typical  │                │   │
+│  │                    └──────────────────┘                │   │
+│  │  ┌─────────────┐  ┌──────────────────┐                │   │
+│  │  │ temp_buffers│  │ effective_       │                │   │
+│  │  │ (Temp table)│  │  cache_size     │                │   │
+│  │  └─────────────┘  │  (Planner hint) │                │   │
+│  │                    └──────────────────┘                │   │
+│  └───────────────────────────────────────────────────────┘   │
+└──────────────────────────────────────────────────────────────┘
+</code></pre>
+<div class="markdown-heading"><h3 class="heading-element">Memory Parameter Reference</h3><a id="user-content-memory-parameter-reference" class="anchor" aria-label="Permalink: Memory Parameter Reference" href="#memory-parameter-reference"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Recommended Value</th>
+<th>Context</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>shared_buffers</code></td>
+<td>25% of total RAM</td>
+<td>postmaster</td>
+<td>Main data cache — most impactful parameter</td>
+</tr>
+<tr>
+<td><code>effective_cache_size</code></td>
+<td>50-75% of total RAM</td>
+<td>user</td>
+<td>Planner <em>hint</em> (not actual allocation)</td>
+</tr>
+<tr>
+<td><code>work_mem</code></td>
+<td>64MB-256MB</td>
+<td>user</td>
+<td>Memory for sort/hash per operation</td>
+</tr>
+<tr>
+<td><code>maintenance_work_mem</code></td>
+<td>512MB-2GB</td>
+<td>user</td>
+<td>Memory for VACUUM, CREATE INDEX</td>
+</tr>
+<tr>
+<td><code>wal_buffers</code></td>
+<td>-1 (auto) or 64MB</td>
+<td>postmaster</td>
+<td>WAL write buffer</td>
+</tr>
+<tr>
+<td><code>temp_buffers</code></td>
+<td>8MB</td>
+<td>user</td>
+<td>Per-session temp table memory</td>
+</tr>
+<tr>
+<td><code>huge_pages</code></td>
+<td>try</td>
+<td>postmaster</td>
+<td>Use Linux huge pages for shared memory</td>
+</tr>
+</tbody>
+</table>
+<div class="markdown-heading"><h3 class="heading-element">Recommended Settings by Server RAM</h3><a id="user-content-recommended-settings-by-server-ram" class="anchor" aria-label="Permalink: Recommended Settings by Server RAM" href="#recommended-settings-by-server-ram"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>Total RAM</th>
+<th><code>shared_buffers</code></th>
+<th><code>effective_cache_size</code></th>
+<th><code>work_mem</code></th>
+<th><code>maintenance_work_mem</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4 GB</td>
+<td>1 GB</td>
+<td>3 GB</td>
+<td>32 MB</td>
+<td>256 MB</td>
+</tr>
+<tr>
+<td>8 GB</td>
+<td>2 GB</td>
+<td>6 GB</td>
+<td>64 MB</td>
+<td>512 MB</td>
+</tr>
+<tr>
+<td>16 GB</td>
+<td>4 GB</td>
+<td>12 GB</td>
+<td>128 MB</td>
+<td>1 GB</td>
+</tr>
+<tr>
+<td>32 GB</td>
+<td>8 GB</td>
+<td>24 GB</td>
+<td>256 MB</td>
+<td>2 GB</td>
+</tr>
+<tr>
+<td>64 GB</td>
+<td>16 GB</td>
+<td>48 GB</td>
+<td>256 MB</td>
+<td>2 GB</td>
+</tr>
+<tr>
+<td>128 GB</td>
+<td>32 GB</td>
+<td>96 GB</td>
+<td>512 MB</td>
+<td>4 GB</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji> Warning:</strong> <code>work_mem</code> is allocated <strong>per sort/hash operation, per connection</strong>. With 200 connections doing complex queries, setting <code>work_mem = 256MB</code> could use up to <code>200 × 256MB = 50GB</code> of RAM. Size this carefully!</p>
+</blockquote>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">5.4 WAL Parameters</h2><a id="user-content-54-wal-parameters" class="anchor" aria-label="Permalink: 5.4 WAL Parameters" href="#54-wal-parameters"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Default</th>
+<th>Recommended</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>wal_level</code></td>
+<td><code>replica</code></td>
+<td><code>replica</code></td>
+<td>Must be <code>replica</code> for replication, <code>logical</code> for logical rep</td>
+</tr>
+<tr>
+<td><code>max_wal_size</code></td>
+<td>1GB</td>
+<td>2GB-8GB</td>
+<td>Max WAL before forcing a checkpoint</td>
+</tr>
+<tr>
+<td><code>min_wal_size</code></td>
+<td>80MB</td>
+<td>512MB</td>
+<td>Min WAL to keep recycled</td>
+</tr>
+<tr>
+<td><code>checkpoint_completion_target</code></td>
+<td>0.9</td>
+<td>0.9</td>
+<td>Spread checkpoint I/O over 90% of interval</td>
+</tr>
+<tr>
+<td><code>checkpoint_timeout</code></td>
+<td>5min</td>
+<td>15min</td>
+<td>Max time between checkpoints</td>
+</tr>
+<tr>
+<td><code>wal_compression</code></td>
+<td>off</td>
+<td>on</td>
+<td>Compress WAL to reduce I/O</td>
+</tr>
+<tr>
+<td><code>archive_mode</code></td>
+<td>off</td>
+<td>on</td>
+<td>Enable WAL archiving for PITR</td>
+</tr>
+<tr>
+<td><code>archive_command</code></td>
+<td>—</td>
+<td>Copy command</td>
+<td>Command to archive WAL files</td>
+</tr>
+<tr>
+<td><code>wal_buffers</code></td>
+<td>-1</td>
+<td>-1 (auto)</td>
+<td>WAL write buffer</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Enable WAL archiving (for backup/PITR)</span>
+ALTER SYSTEM <span class="pl-k">SET</span> wal_level <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">'</span>replica<span class="pl-pds">'</span></span>;
+ALTER SYSTEM <span class="pl-k">SET</span> archive_mode <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">'</span>on<span class="pl-pds">'</span></span>;
+ALTER SYSTEM <span class="pl-k">SET</span> archive_command <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">'</span>cp %p /archive/wal/%f<span class="pl-pds">'</span></span>;  <span class="pl-c"><span class="pl-c">--</span> Linux</span>
+<span class="pl-c"><span class="pl-c">--</span> Requires restart</span>
+
+<span class="pl-c"><span class="pl-c">--</span> Tuning checkpoints</span>
+ALTER SYSTEM <span class="pl-k">SET</span> max_wal_size <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">'</span>4GB<span class="pl-pds">'</span></span>;
+ALTER SYSTEM <span class="pl-k">SET</span> checkpoint_completion_target <span class="pl-k">=</span> <span class="pl-c1">0</span>.<span class="pl-c1">9</span>;
+ALTER SYSTEM <span class="pl-k">SET</span> checkpoint_timeout <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">'</span>15min<span class="pl-pds">'</span></span>;
+<span class="pl-c"><span class="pl-c">--</span> Requires reload only</span></pre></div>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">5.5 Connection Parameters</h2><a id="user-content-55-connection-parameters" class="anchor" aria-label="Permalink: 5.5 Connection Parameters" href="#55-connection-parameters"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>listen_addresses</code></td>
+<td><code>localhost</code></td>
+<td>IP addresses to listen on (<code>*</code> for all)</td>
+</tr>
+<tr>
+<td><code>port</code></td>
+<td>5432</td>
+<td>TCP port</td>
+</tr>
+<tr>
+<td><code>max_connections</code></td>
+<td>100</td>
+<td>Maximum concurrent connections</td>
+</tr>
+<tr>
+<td><code>superuser_reserved_connections</code></td>
+<td>3</td>
+<td>Slots reserved for superuser</td>
+</tr>
+<tr>
+<td><code>tcp_keepalives_idle</code></td>
+<td>0</td>
+<td>Seconds before sending keepalive</td>
+</tr>
+<tr>
+<td><code>tcp_keepalives_interval</code></td>
+<td>0</td>
+<td>Seconds between keepalives</td>
+</tr>
+<tr>
+<td><code>tcp_keepalives_count</code></td>
+<td>0</td>
+<td>Keepalives before dropping connection</td>
+</tr>
+<tr>
+<td><code>idle_in_transaction_session_timeout</code></td>
+<td>0</td>
+<td>Close idle-in-transaction sessions</td>
+</tr>
+<tr>
+<td><code>statement_timeout</code></td>
+<td>0</td>
+<td>Maximum duration for any statement</td>
+</tr>
+<tr>
+<td><code>lock_timeout</code></td>
+<td>0</td>
+<td>Maximum time to wait for a lock</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Production connection settings</span>
+ALTER SYSTEM <span class="pl-k">SET</span> listen_addresses <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">'</span>*<span class="pl-pds">'</span></span>;
+ALTER SYSTEM <span class="pl-k">SET</span> max_connections <span class="pl-k">=</span> <span class="pl-c1">200</span>;
+ALTER SYSTEM <span class="pl-k">SET</span> idle_in_transaction_session_timeout <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">'</span>5min<span class="pl-pds">'</span></span>;
+ALTER SYSTEM <span class="pl-k">SET</span> statement_timeout <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">'</span>60s<span class="pl-pds">'</span></span>;
+ALTER SYSTEM <span class="pl-k">SET</span> lock_timeout <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">'</span>10s<span class="pl-pds">'</span></span>;</pre></div>
+<blockquote>
+<p><strong>💡 Best Practice:</strong> Don't set <code>max_connections</code> too high. Use <strong>PgBouncer</strong> as a connection pooler instead. Each PostgreSQL connection uses ~10MB of RAM. 500 connections = ~5GB just for connection overhead.</p>
+</blockquote>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">5.6 User Authentication Using pg_hba.conf</h2><a id="user-content-56-user-authentication-using-pg_hbaconf" class="anchor" aria-label="Permalink: 5.6 User Authentication Using pg_hba.conf" href="#56-user-authentication-using-pg_hbaconf"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 class="heading-element">pg_hba.conf Format</h3><a id="user-content-pg_hbaconf-format" class="anchor" aria-label="Permalink: pg_hba.conf Format" href="#pg_hbaconf-format"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<pre><code># TYPE    DATABASE    USER    ADDRESS         METHOD
+
+# TYPE can be: local, host, hostssl, hostnossl, hostgssenc, hostnogssenc
+# DATABASE can be: database name, comma-list, "all", "sameuser", "samerole", "replication"
+# USER can be: user name, comma-list, "all", +group_name
+# ADDRESS: IP/CIDR for host types (not used for local)
+# METHOD: trust, reject, scram-sha-256, md5, password, peer, ident, cert, ldap, gss, pam
+</code></pre>
+<div class="markdown-heading"><h3 class="heading-element">Authentication Methods</h3><a id="user-content-authentication-methods" class="anchor" aria-label="Permalink: Authentication Methods" href="#authentication-methods"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Description</th>
+<th>Security Level</th>
+<th>Use Case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>trust</code></td>
+<td>No password required</td>
+<td>❌ None</td>
+<td>Local dev only, NEVER in production</td>
+</tr>
+<tr>
+<td><code>reject</code></td>
+<td>Always reject</td>
+<td>N/A</td>
+<td>Block specific users/hosts</td>
+</tr>
+<tr>
+<td><code>scram-sha-256</code></td>
+<td>Hashed password (SHA-256)</td>
+<td>✅✅✅ High</td>
+<td><strong>Recommended for production</strong></td>
+</tr>
+<tr>
+<td><code>md5</code></td>
+<td>MD5 hashed password</td>
+<td>✅✅ Medium</td>
+<td>Legacy systems</td>
+</tr>
+<tr>
+<td><code>password</code></td>
+<td>Clear text password</td>
+<td>❌ Low</td>
+<td>NEVER use</td>
+</tr>
+<tr>
+<td><code>peer</code></td>
+<td>OS user = DB user</td>
+<td>✅✅ Medium</td>
+<td>Local Unix connections</td>
+</tr>
+<tr>
+<td><code>ident</code></td>
+<td>Ident server lookup</td>
+<td>✅✅ Medium</td>
+<td>Trusted networks</td>
+</tr>
+<tr>
+<td><code>cert</code></td>
+<td>SSL certificate</td>
+<td>✅✅✅ High</td>
+<td>Certificate-based auth</td>
+</tr>
+<tr>
+<td><code>ldap</code></td>
+<td>LDAP directory</td>
+<td>✅✅ Medium</td>
+<td>Enterprise environments</td>
+</tr>
+<tr>
+<td><code>gss</code></td>
+<td>Kerberos/GSSAPI</td>
+<td>✅✅✅ High</td>
+<td>Enterprise single sign-on</td>
+</tr>
+</tbody>
+</table>
+<div class="markdown-heading"><h3 class="heading-element">Production pg_hba.conf Example</h3><a id="user-content-production-pg_hbaconf-example" class="anchor" aria-label="Permalink: Production pg_hba.conf Example" href="#production-pg_hbaconf-example"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<pre><code># ============================================================
+# PostgreSQL Host-Based Authentication Configuration
+# ============================================================
+
+# TYPE      DATABASE        USER            ADDRESS                 METHOD
+
+# --- Local Connections ---
+# Superuser connects locally via socket (peer = match OS user)
+local       all             postgres                                peer
+
+# Local application users via socket
+local       all             all                                     scram-sha-256
+
+# --- IPv4 Connections ---
+# Localhost connections
+host        all             all             127.0.0.1/32            scram-sha-256
+
+# Application servers subnet
+host        production_db   app_user        10.0.1.0/24             scram-sha-256
+
+# Admin network
+host        all             dba_admin       10.0.100.0/24           scram-sha-256
+
+# Replication connections
+host        replication     repl_user       10.0.2.10/32            scram-sha-256
+host        replication     repl_user       10.0.2.11/32            scram-sha-256
+
+# --- IPv6 Connections ---
+host        all             all             ::1/128                 scram-sha-256
+
+# --- Block Everything Else ---
+host        all             all             0.0.0.0/0               reject
+host        all             all             ::/0                    reject
+</code></pre>
+<div class="markdown-heading"><h3 class="heading-element">Important: Order Matters</h3><a id="user-content-important-order-matters" class="anchor" aria-label="Permalink: Important: Order Matters" href="#important-order-matters"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>The <code>pg_hba.conf</code> file is read <strong>top to bottom</strong>. The first matching rule wins.</p>
+<pre><code># ❌ WRONG: This blocks admin before the allow rule
+host    all     dba_admin    0.0.0.0/0          reject
+host    all     dba_admin    10.0.100.0/24      scram-sha-256
+
+# ✅ CORRECT: Allow rule comes before the block rule
+host    all     dba_admin    10.0.100.0/24      scram-sha-256
+host    all     dba_admin    0.0.0.0/0          reject
+</code></pre>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">5.7 pg_ident.conf — Username Mapping</h2><a id="user-content-57-pg_identconf--username-mapping" class="anchor" aria-label="Permalink: 5.7 pg_ident.conf — Username Mapping" href="#57-pg_identconf--username-mapping"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Maps operating system usernames to PostgreSQL usernames:</p>
+<pre><code># MAPNAME       SYSTEM-USERNAME     PG-USERNAME
+mymap           root                postgres
+mymap           www-data            web_app
+mymap           /^(.*)@company\.com$    \1
+</code></pre>
+<p>Usage in <code>pg_hba.conf</code>:</p>
+<pre><code># TYPE    DATABASE    USER      ADDRESS    METHOD    OPTIONS
+local     all         all                  ident     map=mymap
+</code></pre>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">5.8 Security Configuration Best Practices</h2><a id="user-content-58-security-configuration-best-practices" class="anchor" aria-label="Permalink: 5.8 Security Configuration Best Practices" href="#58-security-configuration-best-practices"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 class="heading-element">1. Authentication Hardening</h3><a id="user-content-1-authentication-hardening" class="anchor" aria-label="Permalink: 1. Authentication Hardening" href="#1-authentication-hardening"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Use scram-sha-256 (not md5)</span>
+ALTER SYSTEM <span class="pl-k">SET</span> password_encryption <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">'</span>scram-sha-256<span class="pl-pds">'</span></span>;
+<span class="pl-k">SELECT</span> pg_reload_conf();
+
+<span class="pl-c"><span class="pl-c">--</span> Set password for postgres superuser</span>
+<span class="pl-k">ALTER</span> <span class="pl-k">USER</span> postgres WITH PASSWORD <span class="pl-s"><span class="pl-pds">'</span>StrongP@ssw0rd!2024<span class="pl-pds">'</span></span>;</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">2. Network Security</h3><a id="user-content-2-network-security" class="anchor" aria-label="Permalink: 2. Network Security" href="#2-network-security"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-ini"><pre><span class="pl-c"><span class="pl-c">#</span> postgresql.conf — only listen on specific interfaces</span>
+<span class="pl-k">listen_addresses</span> = <span class="pl-s"><span class="pl-pds">'</span>10.0.1.5<span class="pl-pds">'</span></span>   <span class="pl-c"><span class="pl-c">#</span> Not '*' unless behind firewall</span>
+
+<span class="pl-c"><span class="pl-c">#</span> Enable SSL</span>
+<span class="pl-k">ssl</span> = on
+<span class="pl-k">ssl_cert_file</span> = <span class="pl-s"><span class="pl-pds">'</span>/etc/ssl/certs/server.crt<span class="pl-pds">'</span></span>
+<span class="pl-k">ssl_key_file</span> = <span class="pl-s"><span class="pl-pds">'</span>/etc/ssl/private/server.key<span class="pl-pds">'</span></span>
+<span class="pl-k">ssl_ca_file</span> = <span class="pl-s"><span class="pl-pds">'</span>/etc/ssl/certs/ca.crt<span class="pl-pds">'</span></span>
+<span class="pl-k">ssl_min_protocol_version</span> = <span class="pl-s"><span class="pl-pds">'</span>TLSv1.2<span class="pl-pds">'</span></span>
+
+<span class="pl-c"><span class="pl-c">#</span> Force SSL for remote connections (pg_hba.conf)</span>
+hostssl   all   all   0.0.0.0/0   scram-sha-256</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">3. Logging for Security Auditing</h3><a id="user-content-3-logging-for-security-auditing" class="anchor" aria-label="Permalink: 3. Logging for Security Auditing" href="#3-logging-for-security-auditing"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-ini"><pre><span class="pl-c"><span class="pl-c">#</span> Log all connections and disconnections</span>
+<span class="pl-k">log_connections</span> = on
+<span class="pl-k">log_disconnections</span> = on
+
+<span class="pl-c"><span class="pl-c">#</span> Log all DDL statements</span>
+<span class="pl-k">log_statement</span> = <span class="pl-s"><span class="pl-pds">'</span>ddl<span class="pl-pds">'</span></span>
+
+<span class="pl-c"><span class="pl-c">#</span> Log all statements (for full audit — high overhead)</span>
+<span class="pl-c"><span class="pl-c">#</span> log_statement = 'all'</span>
+
+<span class="pl-c"><span class="pl-c">#</span> Log failed authentication attempts</span>
+<span class="pl-k">log_min_messages</span> = warning</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">4. Row-Level Security (RLS)</h3><a id="user-content-4-row-level-security-rls" class="anchor" aria-label="Permalink: 4. Row-Level Security (RLS)" href="#4-row-level-security-rls"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Enable RLS on a table</span>
+<span class="pl-k">ALTER</span> <span class="pl-k">TABLE</span> employees ENABLE ROW LEVEL SECURITY;
+
+<span class="pl-c"><span class="pl-c">--</span> Create policy: users can only see their own department's data</span>
+CREATE POLICY dept_isolation <span class="pl-k">ON</span> employees
+    USING (department_id <span class="pl-k">=</span> current_setting(<span class="pl-s"><span class="pl-pds">'</span>app.department_id<span class="pl-pds">'</span></span>)::<span class="pl-k">INTEGER</span>);
+
+<span class="pl-c"><span class="pl-c">--</span> Force RLS on table owner too</span>
+<span class="pl-k">ALTER</span> <span class="pl-k">TABLE</span> employees FORCE ROW LEVEL SECURITY;</pre></div>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">5.9 Viewing and Managing Configuration</h2><a id="user-content-59-viewing-and-managing-configuration" class="anchor" aria-label="Permalink: 5.9 Viewing and Managing Configuration" href="#59-viewing-and-managing-configuration"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> View all settings</span>
+<span class="pl-k">SELECT</span> name, setting, unit, context, short_desc
+<span class="pl-k">FROM</span> pg_settings
+<span class="pl-k">ORDER BY</span> name;
+
+<span class="pl-c"><span class="pl-c">--</span> View only modified settings (non-default values)</span>
+<span class="pl-k">SELECT</span> name, setting, unit, boot_val, reset_val, source
+<span class="pl-k">FROM</span> pg_settings
+<span class="pl-k">WHERE</span> source <span class="pl-k">!=</span> <span class="pl-s"><span class="pl-pds">'</span>default<span class="pl-pds">'</span></span>
+<span class="pl-k">ORDER BY</span> name;
+
+<span class="pl-c"><span class="pl-c">--</span> View pending restart settings</span>
+<span class="pl-k">SELECT</span> name, setting, pending_restart
+<span class="pl-k">FROM</span> pg_settings
+<span class="pl-k">WHERE</span> pending_restart <span class="pl-k">=</span> true;
+
+<span class="pl-c"><span class="pl-c">--</span> View settings from a specific source</span>
+<span class="pl-k">SELECT</span> name, setting, source, sourcefile, sourceline
+<span class="pl-k">FROM</span> pg_settings
+<span class="pl-k">WHERE</span> source <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">'</span>configuration file<span class="pl-pds">'</span></span>
+<span class="pl-k">ORDER BY</span> name;</pre></div>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">5.10 Chapter Summary</h2><a id="user-content-510-chapter-summary" class="anchor" aria-label="Permalink: 5.10 Chapter Summary" href="#510-chapter-summary"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Purpose</th>
+<th>Reload or Restart</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>postgresql.conf</code></td>
+<td>Main server settings (600+ parameters)</td>
+<td>Depends on parameter context</td>
+</tr>
+<tr>
+<td><code>postgresql.auto.conf</code></td>
+<td>Overrides from <code>ALTER SYSTEM</code>
+</td>
+<td>Depends on parameter context</td>
+</tr>
+<tr>
+<td><code>pg_hba.conf</code></td>
+<td>Authentication rules</td>
+<td>Reload</td>
+</tr>
+<tr>
+<td><code>pg_ident.conf</code></td>
+<td>OS user → DB user mapping</td>
+<td>Reload</td>
+</tr>
+</tbody>
+</table>
+<div class="markdown-heading"><h3 class="heading-element">Quick Reference: Most Important Parameters</h3><a id="user-content-quick-reference-most-important-parameters" class="anchor" aria-label="Permalink: Quick Reference: Most Important Parameters" href="#quick-reference-most-important-parameters"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Parameter</th>
+<th>Production Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Memory</td>
+<td><code>shared_buffers</code></td>
+<td>25% of RAM</td>
+</tr>
+<tr>
+<td>Memory</td>
+<td><code>effective_cache_size</code></td>
+<td>50-75% of RAM</td>
+</tr>
+<tr>
+<td>Memory</td>
+<td><code>work_mem</code></td>
+<td>64-256 MB</td>
+</tr>
+<tr>
+<td>Memory</td>
+<td><code>maintenance_work_mem</code></td>
+<td>512 MB - 2 GB</td>
+</tr>
+<tr>
+<td>WAL</td>
+<td><code>wal_level</code></td>
+<td>
+<code>replica</code> or <code>logical</code>
+</td>
+</tr>
+<tr>
+<td>WAL</td>
+<td><code>max_wal_size</code></td>
+<td>2-8 GB</td>
+</tr>
+<tr>
+<td>Connections</td>
+<td><code>max_connections</code></td>
+<td>200 (use PgBouncer)</td>
+</tr>
+<tr>
+<td>Security</td>
+<td><code>password_encryption</code></td>
+<td><code>scram-sha-256</code></td>
+</tr>
+<tr>
+<td>Security</td>
+<td><code>ssl</code></td>
+<td><code>on</code></td>
+</tr>
+<tr>
+<td>Logging</td>
+<td><code>log_min_duration_statement</code></td>
+<td>1000 (ms)</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<p><em>Next Chapter: <a href="./Chapter-06-PostgreSQL-Architecture.md">Chapter 6 — PostgreSQL Architecture</a></em></p>
+
+                </div>
+                <div class="article__footer">
+                    <button class="article__nav-btn" id="prevChapter2" aria-label="Previous chapter">← Previous Chapter</button>
+                    <button class="article__nav-btn article__nav-btn--primary" id="nextChapter2" aria-label="Next chapter">Next Chapter →</button>
+                </div>
+            </article>
+        </main>
+
+        <!-- Right-side TOC -->
+        <aside class="toc" id="tocPanel">
+            <div class="toc__header">On This Page</div>
+            <ul class="toc__list" id="tocList"></ul>
+        </aside>
+    </div>
+
+    <!-- Back to top -->
+    <button class="back-to-top" id="backToTop" aria-label="Back to top">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>
+    </button>
+
+    <script src="../js/main.js"></script>
+</body>
+</html>

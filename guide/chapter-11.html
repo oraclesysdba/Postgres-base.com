@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 11: Extensions in PostgreSQL | PostgreSQL DBA Guide</title>
+    <meta name="description" content="One of PostgreSQL's most powerful features is its extensibility. Unlike many other relational databases where core functionality is locked by the vendor, P...">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐘</text></svg>">
+    
+    <link rel="canonical" href="https://your-domain.com/guide/chapter-11.html">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Chapter 11: Extensions in PostgreSQL | PostgreSQL DBA Guide">
+    <meta property="og:description" content="One of PostgreSQL's most powerful features is its extensibility. Unlike many other relational databases where core functionality is locked by the vendor, P...">
+    <meta property="og:url" content="https://your-domain.com/guide/chapter-11.html">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Chapter 11: Extensions in PostgreSQL | PostgreSQL DBA Guide">
+    <meta name="twitter:description" content="One of PostgreSQL's most powerful features is its extensibility. Unlike many other relational databases where core functionality is locked by the vendor, P...">
+    <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Chapter 11: Extensions in PostgreSQL | PostgreSQL DBA Guide",
+  "description": "One of PostgreSQL's most powerful features is its extensibility. Unlike many other relational databases where core functionality is locked by the vendor, P...",
+  "url": "https://your-domain.com/guide/chapter-11.html",
+  "datePublished": "2024-01-01",
+  "author": {
+    "@type": "Person",
+    "name": "Samson J"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "PostgreSQL DBA Guide"
+  }
+}</script>
+</head>
+<body>
+    <!-- Top Header Bar -->
+    <header class="topbar" id="topbar">
+        <div class="topbar__left">
+            <button class="topbar__menu" id="sidebarToggle" aria-label="Toggle sidebar">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+            <a href="../index.html" class="topbar__brand" id="homeLink">
+                <span class="topbar__logo">🐘</span>
+                <span class="topbar__title">PostgreSQL DBA Guide</span>
+            </a>
+        </div>
+        <div class="topbar__search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="searchInput" placeholder="Search chapters..." autocomplete="off" aria-label="Search">
+            <kbd class="topbar__kbd">Ctrl+K</kbd>
+            <div class="search-results" id="searchResults"></div>
+        </div>
+        <div class="topbar__right">
+            <a href="https://github.com/oraclesysdba/PostgreSQL-DBA-Complete-Guide" class="topbar__link" target="_blank" rel="noopener" aria-label="GitHub">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+            </a>
+        </div>
+    </header>
+
+    <!-- Layout Container -->
+    <div class="layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <nav class="sidebar__nav" id="sidebarNav" aria-label="Chapter navigation">
+                <!-- Populated by JS -->
+            </nav>
+        </aside>
+
+        <!-- Sidebar Overlay (mobile) -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <!-- Main Content -->
+        <main class="content" id="content">
+            <!-- Welcome screen (shown initially) -->
+            <div class="welcome" id="welcomeScreen" style="display:none">
+                <div class="welcome__hero">
+                    <div class="welcome__icon">🐘</div>
+                    <h1 class="welcome__title">PostgreSQL DBA Complete Guide</h1>
+                    <p class="welcome__subtitle">A comprehensive 19-chapter reference for PostgreSQL database administrators. From fundamentals to production operations.</p>
+                    <p class="welcome__author">Author: <strong>Samson J</strong></p>
+                </div>
+                <div class="welcome__grid" id="welcomeGrid">
+                    <!-- Section cards populated by JS -->
+                </div>
+            </div>
+
+            <!-- Article view (shown when chapter selected) -->
+            <article class="article" id="articleView">
+                <div class="article__header">
+                    <div class="article__breadcrumb" id="breadcrumb"></div>
+                    <div class="article__nav-btns">
+                        <button class="article__nav-btn" id="prevChapter" aria-label="Previous chapter">← Previous</button>
+                        <button class="article__nav-btn" id="nextChapter" aria-label="Next chapter">Next →</button>
+                    </div>
+                </div>
+                <div class="article__body" id="articleBody">
+                    <div class="markdown-heading"><h1 class="heading-element">Chapter 11: Extensions in PostgreSQL</h1><a id="user-content-chapter-11-extensions-in-postgresql" class="anchor" aria-label="Permalink: Chapter 11: Extensions in PostgreSQL" href="#chapter-11-extensions-in-postgresql"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<hr>
+<p><strong>PostgreSQL DBA Complete Guide</strong>
+<em>Author: Samson J — <a href="https://www.linkedin.com/in/samson-j-997403234" rel="nofollow">LinkedIn Profile</a></em></p>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">11.1 Introduction to PostgreSQL Extensions</h2><a id="user-content-111-introduction-to-postgresql-extensions" class="anchor" aria-label="Permalink: 11.1 Introduction to PostgreSQL Extensions" href="#111-introduction-to-postgresql-extensions"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>One of PostgreSQL's most powerful features is its <strong>extensibility</strong>. Unlike many other relational databases where core functionality is locked by the vendor, PostgreSQL allows developers to write extensions that integrate deeply into the database engine.</p>
+<p>Extensions can add:</p>
+<ul>
+<li>New data types</li>
+<li>New functions and operators</li>
+<li>New index types</li>
+<li>Procedural languages (like Python, Perl, or V8 JavaScript)</li>
+<li>Background workers</li>
+<li>Foreign Data Wrappers (FDWs)</li>
+</ul>
+<blockquote>
+<p><strong>💡 Oracle DBA Tip:</strong> In Oracle, adding new functionality like spatial data processing or advanced analytics often requires purchasing expensive add-on packs (e.g., Oracle Spatial, Oracle Advanced Analytics). In PostgreSQL, you simply install an open-source extension (e.g., PostGIS) for free.</p>
+</blockquote>
+<div class="markdown-heading"><h2 class="heading-element">11.2 Managing Extensions</h2><a id="user-content-112-managing-extensions" class="anchor" aria-label="Permalink: 11.2 Managing Extensions" href="#112-managing-extensions"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Extensions are installed at the <strong>database level</strong>, not the cluster level (though the binary files must be installed on the server first).</p>
+<div class="markdown-heading"><h3 class="heading-element">Finding Available Extensions</h3><a id="user-content-finding-available-extensions" class="anchor" aria-label="Permalink: Finding Available Extensions" href="#finding-available-extensions"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> List extensions available to be installed on the server</span>
+<span class="pl-k">SELECT</span> name, default_version, installed_version, comment 
+<span class="pl-k">FROM</span> pg_available_extensions
+<span class="pl-k">ORDER BY</span> name;
+
+<span class="pl-c"><span class="pl-c">--</span> View detailed information about an available extension</span>
+<span class="pl-k">SELECT</span> <span class="pl-k">*</span> <span class="pl-k">FROM</span> pg_available_extension_versions <span class="pl-k">WHERE</span> name <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">'</span>pg_stat_statements<span class="pl-pds">'</span></span>;</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Installing an Extension</h3><a id="user-content-installing-an-extension" class="anchor" aria-label="Permalink: Installing an Extension" href="#installing-an-extension"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>To install an extension, the underlying OS package must be present. Some extensions are bundled with the <code>postgresql-contrib</code> package.</p>
+<div class="highlight highlight-source-shell"><pre><span class="pl-c"><span class="pl-c">#</span> Example: Installing PostgreSQL 17 contrib modules (Linux)</span>
+sudo dnf install postgresql17-contrib   <span class="pl-c"><span class="pl-c">#</span> RHEL/Rocky</span>
+sudo apt-get install postgresql-contrib-17 <span class="pl-c"><span class="pl-c">#</span> Ubuntu/Debian</span></pre></div>
+<p>Once the binaries are installed on the OS, you create the extension inside the database:</p>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Connect to the target database</span>
+\c production_db
+
+<span class="pl-c"><span class="pl-c">--</span> Install the extension</span>
+CREATE EXTENSION pg_stat_statements;
+
+<span class="pl-c"><span class="pl-c">--</span> Check installed extensions</span>
+\dx
+<span class="pl-c"><span class="pl-c">--</span> Or query pg_extension</span>
+<span class="pl-k">SELECT</span> extname, extversion <span class="pl-k">FROM</span> pg_extension;</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Upgrading an Extension</h3><a id="user-content-upgrading-an-extension" class="anchor" aria-label="Permalink: Upgrading an Extension" href="#upgrading-an-extension"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>When you upgrade PostgreSQL or the OS package provides a newer version of the extension:</p>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> See if an update is available</span>
+<span class="pl-k">SELECT</span> name, default_version, installed_version 
+<span class="pl-k">FROM</span> pg_available_extensions 
+<span class="pl-k">WHERE</span> installed_version <span class="pl-k">IS NOT NULL</span> <span class="pl-k">AND</span> default_version <span class="pl-k">&lt;&gt;</span> installed_version;
+
+<span class="pl-c"><span class="pl-c">--</span> Upgrade the extension to the default version</span>
+ALTER EXTENSION pg_stat_statements <span class="pl-k">UPDATE</span>;
+
+<span class="pl-c"><span class="pl-c">--</span> Upgrade to a specific version</span>
+ALTER EXTENSION pg_stat_statements <span class="pl-k">UPDATE</span> TO <span class="pl-s"><span class="pl-pds">'</span>1.10<span class="pl-pds">'</span></span>;</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Removing an Extension</h3><a id="user-content-removing-an-extension" class="anchor" aria-label="Permalink: Removing an Extension" href="#removing-an-extension"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Drop the extension</span>
+DROP EXTENSION pg_stat_statements;
+
+<span class="pl-c"><span class="pl-c">--</span> Drop extension and any objects that depend on it</span>
+DROP EXTENSION IF EXISTS pg_stat_statements CASCADE;</pre></div>
+<div class="markdown-heading"><h2 class="heading-element">11.3 Important Built-in Extensions</h2><a id="user-content-113-important-built-in-extensions" class="anchor" aria-label="Permalink: 11.3 Important Built-in Extensions" href="#113-important-built-in-extensions"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Certain extensions are critical for database administration and are part of the <code>postgresql-contrib</code> package.</p>
+<div class="markdown-heading"><h3 class="heading-element">11.3.1 pg_stat_statements</h3><a id="user-content-1131-pg_stat_statements" class="anchor" aria-label="Permalink: 11.3.1 pg_stat_statements" href="#1131-pg_stat_statements"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>This is arguably the <strong>most important</strong> extension for a DBA. It records execution statistics of all SQL statements executed by the server, providing data for performance tuning.</p>
+<p><strong>Configuration requirements:</strong>
+Because <code>pg_stat_statements</code> requires shared memory, it must be loaded at server startup via <code>shared_preload_libraries</code>.</p>
+<div class="highlight highlight-source-ini"><pre><span class="pl-c"><span class="pl-c">#</span> postgresql.conf</span>
+<span class="pl-k">shared_preload_libraries</span> = <span class="pl-s"><span class="pl-pds">'</span>pg_stat_statements<span class="pl-pds">'</span></span>
+<span class="pl-k">pg_stat_statements.max</span> = 10000          <span class="pl-c"><span class="pl-c">#</span> Max queries tracked</span>
+<span class="pl-k">pg_stat_statements.track</span> = all          <span class="pl-c"><span class="pl-c">#</span> Track top-level and nested queries</span>
+<span class="pl-k">pg_stat_statements.track_utility</span> = off  <span class="pl-c"><span class="pl-c">#</span> Ignore DDL/utility commands</span></pre></div>
+<p><strong>Restart the server, then create the extension:</strong></p>
+<div class="highlight highlight-source-sql"><pre>CREATE EXTENSION pg_stat_statements;</pre></div>
+<p><strong>Usage Examples:</strong></p>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> View top queries by total execution time (The "Slow Query Log")</span>
+<span class="pl-k">SELECT</span> 
+    query, 
+    calls, 
+    total_exec_time <span class="pl-k">/</span> <span class="pl-c1">1000</span> <span class="pl-k">AS</span> total_sec, 
+    min_exec_time, 
+    max_exec_time, 
+    mean_exec_time, 
+    rows
+<span class="pl-k">FROM</span> pg_stat_statements
+<span class="pl-k">ORDER BY</span> total_exec_time <span class="pl-k">DESC</span>
+<span class="pl-k">LIMIT</span> <span class="pl-c1">10</span>;
+
+<span class="pl-c"><span class="pl-c">--</span> Reset statistics (useful after tuning or deployment)</span>
+<span class="pl-k">SELECT</span> pg_stat_statements_reset();</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">11.3.2 postgres_fdw (Foreign Data Wrapper)</h3><a id="user-content-1132-postgres_fdw-foreign-data-wrapper" class="anchor" aria-label="Permalink: 11.3.2 postgres_fdw (Foreign Data Wrapper)" href="#1132-postgres_fdw-foreign-data-wrapper"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Allows you to access tables stored in remote PostgreSQL servers as if they were local tables.</p>
+<blockquote>
+<p><strong>💡 Oracle DBA Tip:</strong> This is the exact equivalent of Oracle's <strong>Database Links (DB Links)</strong>.</p>
+</blockquote>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> 1. Install extension</span>
+CREATE EXTENSION postgres_fdw;
+
+<span class="pl-c"><span class="pl-c">--</span> 2. Create the remote server definition</span>
+CREATE SERVER remote_pg_server
+    FOREIGN DATA WRAPPER postgres_fdw
+    OPTIONS (host <span class="pl-s"><span class="pl-pds">'</span>10.0.1.50<span class="pl-pds">'</span></span>, port <span class="pl-s"><span class="pl-pds">'</span>5432<span class="pl-pds">'</span></span>, dbname <span class="pl-s"><span class="pl-pds">'</span>remote_db<span class="pl-pds">'</span></span>);
+
+<span class="pl-c"><span class="pl-c">--</span> 3. Create user mapping (Map local user to remote user)</span>
+<span class="pl-k">CREATE</span> <span class="pl-k">USER</span> <span class="pl-en">MAPPING</span> FOR local_app_user
+    SERVER remote_pg_server
+    OPTIONS (user <span class="pl-s"><span class="pl-pds">'</span>remote_user<span class="pl-pds">'</span></span>, password <span class="pl-s"><span class="pl-pds">'</span>secret123<span class="pl-pds">'</span></span>);
+
+<span class="pl-c"><span class="pl-c">--</span> 4. Import the schema or specific tables</span>
+IMPORT FOREIGN SCHEMA public <span class="pl-k">LIMIT</span> TO (employees, departments)
+    <span class="pl-k">FROM</span> SERVER remote_pg_server INTO public;
+
+<span class="pl-c"><span class="pl-c">--</span> 5. Query the remote table</span>
+<span class="pl-k">SELECT</span> <span class="pl-k">*</span> <span class="pl-k">FROM</span> employees <span class="pl-k">WHERE</span> department_id <span class="pl-k">=</span> <span class="pl-c1">5</span>;</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">11.3.3 auto_explain</h3><a id="user-content-1133-auto_explain" class="anchor" aria-label="Permalink: 11.3.3 auto_explain" href="#1133-auto_explain"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Automatically logs execution plans of slow queries, without requiring you to run <code>EXPLAIN ANALYZE</code> manually.</p>
+<div class="highlight highlight-source-ini"><pre><span class="pl-c"><span class="pl-c">#</span> postgresql.conf</span>
+<span class="pl-k">shared_preload_libraries</span> = <span class="pl-s"><span class="pl-pds">'</span>auto_explain<span class="pl-pds">'</span></span>
+<span class="pl-k">auto_explain.log_min_duration</span> = <span class="pl-s"><span class="pl-pds">'</span>2s<span class="pl-pds">'</span></span>     <span class="pl-c"><span class="pl-c">#</span> Log queries taking &gt; 2 seconds</span>
+<span class="pl-k">auto_explain.log_analyze</span> = on            <span class="pl-c"><span class="pl-c">#</span> Include actual actual execution times</span>
+<span class="pl-k">auto_explain.log_buffers</span> = on            <span class="pl-c"><span class="pl-c">#</span> Include buffer usage</span>
+<span class="pl-k">auto_explain.log_nested_statements</span> = on  <span class="pl-c"><span class="pl-c">#</span> Include statements inside functions</span></pre></div>
+<div class="markdown-heading"><h3 class="heading-element">11.3.4 pg_repack</h3><a id="user-content-1134-pg_repack" class="anchor" aria-label="Permalink: 11.3.4 pg_repack" href="#1134-pg_repack"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Covered in Chapter 7. Rebuilds tables and indexes online without exclusive locks to remove bloat. Not part of <code>contrib</code>, requires separate installation.</p>
+<div class="markdown-heading"><h2 class="heading-element">11.4 Third-Party Extensions (Ecosystem)</h2><a id="user-content-114-third-party-extensions-ecosystem" class="anchor" aria-label="Permalink: 11.4 Third-Party Extensions (Ecosystem)" href="#114-third-party-extensions-ecosystem"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>PostgreSQL has a vast ecosystem. Here are the most prominent third-party extensions:</p>
+<div class="markdown-heading"><h3 class="heading-element">1. PostGIS (Spatial Database)</h3><a id="user-content-1-postgis-spatial-database" class="anchor" aria-label="Permalink: 1. PostGIS (Spatial Database)" href="#1-postgis-spatial-database"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>The industry standard for Geographic Information Systems (GIS). Adds support for geographic objects, spatial indexes (GiST), and hundreds of spatial functions.</p>
+<div class="markdown-heading"><h3 class="heading-element">2. TimescaleDB (Time-Series)</h3><a id="user-content-2-timescaledb-time-series" class="anchor" aria-label="Permalink: 2. TimescaleDB (Time-Series)" href="#2-timescaledb-time-series"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Transforms PostgreSQL into a scalable time-series database. Ideal for IoT, metrics, and event data. Provides automatic partitioning (hyper-tables) and columnar compression.</p>
+<div class="markdown-heading"><h3 class="heading-element">3. Citus (Distributed SQL)</h3><a id="user-content-3-citus-distributed-sql" class="anchor" aria-label="Permalink: 3. Citus (Distributed SQL)" href="#3-citus-distributed-sql"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Transforms PostgreSQL into a distributed database, sharding data across multiple nodes for horizontal scalability. (Now open-sourced by Microsoft).</p>
+<div class="markdown-heading"><h3 class="heading-element">4. pgvector (Vector Database / AI)</h3><a id="user-content-4-pgvector-vector-database--ai" class="anchor" aria-label="Permalink: 4. pgvector (Vector Database / AI)" href="#4-pgvector-vector-database--ai"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Adds vector similarity search capabilities to PostgreSQL. Crucial for modern AI/LLM applications building RAG (Retrieval-Augmented Generation) architectures.</p>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Installing pgvector</span>
+CREATE EXTENSION vector;
+<span class="pl-k">CREATE</span> <span class="pl-k">TABLE</span> <span class="pl-en">items</span> (id <span class="pl-k">bigserial</span> <span class="pl-k">PRIMARY KEY</span>, embedding vector(<span class="pl-c1">3</span>));
+<span class="pl-k">INSERT INTO</span> items (embedding) <span class="pl-k">VALUES</span> (<span class="pl-s"><span class="pl-pds">'</span>[1,2,3]<span class="pl-pds">'</span></span>), (<span class="pl-s"><span class="pl-pds">'</span>[4,5,6]<span class="pl-pds">'</span></span>);
+<span class="pl-c"><span class="pl-c">--</span> Find nearest neighbors (Cosine distance)</span>
+<span class="pl-k">SELECT</span> <span class="pl-k">*</span> <span class="pl-k">FROM</span> items <span class="pl-k">ORDER BY</span> embedding <span class="pl-k">&lt;=&gt;</span> <span class="pl-s"><span class="pl-pds">'</span>[3,1,2]<span class="pl-pds">'</span></span> <span class="pl-k">LIMIT</span> <span class="pl-c1">5</span>;</pre></div>
+<div class="markdown-heading"><h2 class="heading-element">11.5 Chapter Summary</h2><a id="user-content-115-chapter-summary" class="anchor" aria-label="Permalink: 11.5 Chapter Summary" href="#115-chapter-summary"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>Extension</th>
+<th>Purpose</th>
+<th>Type</th>
+<th>Oracle Equivalent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pg_stat_statements</code></td>
+<td>Query performance monitoring</td>
+<td>Built-in (Contrib)</td>
+<td>AWR / V$SQL</td>
+</tr>
+<tr>
+<td><code>postgres_fdw</code></td>
+<td>Query remote PostgreSQL DBs</td>
+<td>Built-in (Contrib)</td>
+<td>Database Links</td>
+</tr>
+<tr>
+<td><code>auto_explain</code></td>
+<td>Automatically log execution plans</td>
+<td>Built-in (Contrib)</td>
+<td>SQL Trace / tkprof</td>
+</tr>
+<tr>
+<td><code>PostGIS</code></td>
+<td>Spatial data / GIS</td>
+<td>Third-party</td>
+<td>Oracle Spatial</td>
+</tr>
+<tr>
+<td><code>TimescaleDB</code></td>
+<td>Time-series data</td>
+<td>Third-party</td>
+<td>No direct equivalent</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<p><em>Next Chapter: <a href="./Chapter-12-High-Availability-and-Replication.md">Chapter 12 — High Availability and Replication</a></em></p>
+
+                </div>
+                <div class="article__footer">
+                    <button class="article__nav-btn" id="prevChapter2" aria-label="Previous chapter">← Previous Chapter</button>
+                    <button class="article__nav-btn article__nav-btn--primary" id="nextChapter2" aria-label="Next chapter">Next Chapter →</button>
+                </div>
+            </article>
+        </main>
+
+        <!-- Right-side TOC -->
+        <aside class="toc" id="tocPanel">
+            <div class="toc__header">On This Page</div>
+            <ul class="toc__list" id="tocList"></ul>
+        </aside>
+    </div>
+
+    <!-- Back to top -->
+    <button class="back-to-top" id="backToTop" aria-label="Back to top">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>
+    </button>
+
+    <script src="../js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 14: Partitioning | PostgreSQL DBA Guide</title>
+    <meta name="description" content="Partitioning splits large tables into smaller, more manageable pieces called partitions. This provides significant performance benefits for very large data...">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐘</text></svg>">
+    
+    <link rel="canonical" href="https://your-domain.com/guide/chapter-14.html">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Chapter 14: Partitioning | PostgreSQL DBA Guide">
+    <meta property="og:description" content="Partitioning splits large tables into smaller, more manageable pieces called partitions. This provides significant performance benefits for very large data...">
+    <meta property="og:url" content="https://your-domain.com/guide/chapter-14.html">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Chapter 14: Partitioning | PostgreSQL DBA Guide">
+    <meta name="twitter:description" content="Partitioning splits large tables into smaller, more manageable pieces called partitions. This provides significant performance benefits for very large data...">
+    <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Chapter 14: Partitioning | PostgreSQL DBA Guide",
+  "description": "Partitioning splits large tables into smaller, more manageable pieces called partitions. This provides significant performance benefits for very large data...",
+  "url": "https://your-domain.com/guide/chapter-14.html",
+  "datePublished": "2024-01-01",
+  "author": {
+    "@type": "Person",
+    "name": "Samson J"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "PostgreSQL DBA Guide"
+  }
+}</script>
+</head>
+<body>
+    <!-- Top Header Bar -->
+    <header class="topbar" id="topbar">
+        <div class="topbar__left">
+            <button class="topbar__menu" id="sidebarToggle" aria-label="Toggle sidebar">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+            <a href="../index.html" class="topbar__brand" id="homeLink">
+                <span class="topbar__logo">🐘</span>
+                <span class="topbar__title">PostgreSQL DBA Guide</span>
+            </a>
+        </div>
+        <div class="topbar__search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="searchInput" placeholder="Search chapters..." autocomplete="off" aria-label="Search">
+            <kbd class="topbar__kbd">Ctrl+K</kbd>
+            <div class="search-results" id="searchResults"></div>
+        </div>
+        <div class="topbar__right">
+            <a href="https://github.com/oraclesysdba/PostgreSQL-DBA-Complete-Guide" class="topbar__link" target="_blank" rel="noopener" aria-label="GitHub">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+            </a>
+        </div>
+    </header>
+
+    <!-- Layout Container -->
+    <div class="layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <nav class="sidebar__nav" id="sidebarNav" aria-label="Chapter navigation">
+                <!-- Populated by JS -->
+            </nav>
+        </aside>
+
+        <!-- Sidebar Overlay (mobile) -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <!-- Main Content -->
+        <main class="content" id="content">
+            <!-- Welcome screen (shown initially) -->
+            <div class="welcome" id="welcomeScreen" style="display:none">
+                <div class="welcome__hero">
+                    <div class="welcome__icon">🐘</div>
+                    <h1 class="welcome__title">PostgreSQL DBA Complete Guide</h1>
+                    <p class="welcome__subtitle">A comprehensive 19-chapter reference for PostgreSQL database administrators. From fundamentals to production operations.</p>
+                    <p class="welcome__author">Author: <strong>Samson J</strong></p>
+                </div>
+                <div class="welcome__grid" id="welcomeGrid">
+                    <!-- Section cards populated by JS -->
+                </div>
+            </div>
+
+            <!-- Article view (shown when chapter selected) -->
+            <article class="article" id="articleView">
+                <div class="article__header">
+                    <div class="article__breadcrumb" id="breadcrumb"></div>
+                    <div class="article__nav-btns">
+                        <button class="article__nav-btn" id="prevChapter" aria-label="Previous chapter">← Previous</button>
+                        <button class="article__nav-btn" id="nextChapter" aria-label="Next chapter">Next →</button>
+                    </div>
+                </div>
+                <div class="article__body" id="articleBody">
+                    <div class="markdown-heading"><h1 class="heading-element">Chapter 14: Partitioning</h1><a id="user-content-chapter-14-partitioning" class="anchor" aria-label="Permalink: Chapter 14: Partitioning" href="#chapter-14-partitioning"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<hr>
+<p><strong>PostgreSQL DBA Complete Guide</strong>
+<em>Author: Samson J — <a href="https://www.linkedin.com/in/samson-j-997403234" rel="nofollow">LinkedIn Profile</a></em></p>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">14.1 Introduction to Partitioning</h2><a id="user-content-141-introduction-to-partitioning" class="anchor" aria-label="Permalink: 14.1 Introduction to Partitioning" href="#141-introduction-to-partitioning"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Partitioning splits large tables into smaller, more manageable pieces called <strong>partitions</strong>. This provides significant performance benefits for very large datasets (typically over 100GB or tables with millions of rows).</p>
+<div class="markdown-heading"><h3 class="heading-element">Benefits of Partitioning</h3><a id="user-content-benefits-of-partitioning" class="anchor" aria-label="Permalink: Benefits of Partitioning" href="#benefits-of-partitioning"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ol>
+<li>
+<strong>Query Performance:</strong> Query planner can skip irrelevant partitions (<code>Partition Pruning</code>).</li>
+<li>
+<strong>Maintenance:</strong> <code>VACUUM</code>, <code>ANALYZE</code>, and <code>REINDEX</code> can run on individual partitions.</li>
+<li>
+<strong>Data Lifecycle:</strong> Dropping old data (<code>DROP TABLE partition_2020</code>) is instantaneous, whereas <code>DELETE FROM table WHERE year = 2020</code> takes hours and causes massive bloat.</li>
+<li>
+<strong>Storage Tiering:</strong> Older partitions can be moved to cheaper, slower disk tablespaces.</li>
+</ol>
+<blockquote>
+<p><strong>💡 Oracle DBA Tip:</strong> PostgreSQL 10 introduced <strong>Declarative Partitioning</strong>, which is very similar to Oracle's native partitioning. Previously, PostgreSQL used inheritance and trigger-based partitioning, which was slow and complex. Always use Declarative Partitioning in modern PostgreSQL.</p>
+</blockquote>
+<div class="markdown-heading"><h2 class="heading-element">14.2 Types of Partitioning</h2><a id="user-content-142-types-of-partitioning" class="anchor" aria-label="Permalink: 14.2 Types of Partitioning" href="#142-types-of-partitioning"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>PostgreSQL supports three physical partitioning methods:</p>
+<ol>
+<li>
+<strong>Range Partitioning:</strong> Data is mapped based on ranges (e.g., dates/times, numeric ranges).
+<ul>
+<li><em>Example: A partition for each month of sales data.</em></li>
+</ul>
+</li>
+<li>
+<strong>List Partitioning:</strong> Data is mapped based on specific key values.
+<ul>
+<li><em>Example: A partition for each country (<code>US</code>, <code>UK</code>, <code>IN</code>).</em></li>
+</ul>
+</li>
+<li>
+<strong>Hash Partitioning:</strong> Data is divided evenly based on the hash of a key.
+<ul>
+<li><em>Example: Sharding a massive unstructured <code>logs</code> table across 16 partitions.</em></li>
+</ul>
+</li>
+</ol>
+<div class="markdown-heading"><h3 class="heading-element">Multi-Level Partitioning</h3><a id="user-content-multi-level-partitioning" class="anchor" aria-label="Permalink: Multi-Level Partitioning" href="#multi-level-partitioning"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>You can combine these methods (e.g., Range partition by <code>year</code>, then List sub-partition by <code>region</code>).</p>
+<div class="markdown-heading"><h2 class="heading-element">14.3 Implementing Range Partitioning (Dates)</h2><a id="user-content-143-implementing-range-partitioning-dates" class="anchor" aria-label="Permalink: 14.3 Implementing Range Partitioning (Dates)" href="#143-implementing-range-partitioning-dates"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>This is the most common use case (e.g., partitioning logs or sales by month).</p>
+<div class="markdown-heading"><h3 class="heading-element">Step 1: Create the Parent Table</h3><a id="user-content-step-1-create-the-parent-table" class="anchor" aria-label="Permalink: Step 1: Create the Parent Table" href="#step-1-create-the-parent-table"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>The parent table does not contain data itself. It defines the structure.</p>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Create the partitioned parent table</span>
+<span class="pl-k">CREATE</span> <span class="pl-k">TABLE</span> <span class="pl-en">sales</span> (
+    sale_id <span class="pl-k">BIGSERIAL</span>,
+    sale_date <span class="pl-k">DATE</span> <span class="pl-k">NOT NULL</span>,
+    amount <span class="pl-k">NUMERIC</span>(<span class="pl-c1">10</span>, <span class="pl-c1">2</span>),
+    region <span class="pl-k">VARCHAR</span>(<span class="pl-c1">10</span>)
+) PARTITION BY RANGE (sale_date);
+
+<span class="pl-c"><span class="pl-c">--</span> Note: The partition key (sale_date) MUST be included in any Primary Key</span>
+<span class="pl-c"><span class="pl-c">--</span> If you need sale_id as PK, you must make a composite PK: (sale_id, sale_date)</span></pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Step 2: Create the Partitions</h3><a id="user-content-step-2-create-the-partitions" class="anchor" aria-label="Permalink: Step 2: Create the Partitions" href="#step-2-create-the-partitions"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Each partition is a regular physical table that inherits from the parent.</p>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Create partition for Q1 2024</span>
+<span class="pl-k">CREATE</span> <span class="pl-k">TABLE</span> <span class="pl-en">sales_2024_q1</span> PARTITION OF sales
+    FOR <span class="pl-k">VALUES</span> <span class="pl-k">FROM</span> (<span class="pl-s"><span class="pl-pds">'</span>2024-01-01<span class="pl-pds">'</span></span>) TO (<span class="pl-s"><span class="pl-pds">'</span>2024-04-01<span class="pl-pds">'</span></span>);
+
+<span class="pl-c"><span class="pl-c">--</span> Create partition for Q2 2024</span>
+<span class="pl-k">CREATE</span> <span class="pl-k">TABLE</span> <span class="pl-en">sales_2024_q2</span> PARTITION OF sales
+    FOR <span class="pl-k">VALUES</span> <span class="pl-k">FROM</span> (<span class="pl-s"><span class="pl-pds">'</span>2024-04-01<span class="pl-pds">'</span></span>) TO (<span class="pl-s"><span class="pl-pds">'</span>2024-07-01<span class="pl-pds">'</span></span>);
+
+<span class="pl-c"><span class="pl-c">--</span> Create a Default Partition (Optional, but recommended)</span>
+<span class="pl-c"><span class="pl-c">--</span> Catches any data that doesn't fit in defined partitions</span>
+<span class="pl-k">CREATE</span> <span class="pl-k">TABLE</span> <span class="pl-en">sales_default</span> PARTITION OF sales DEFAULT;</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Step 3: Insert Data</h3><a id="user-content-step-3-insert-data" class="anchor" aria-label="Permalink: Step 3: Insert Data" href="#step-3-insert-data"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>You insert data into the <strong>parent</strong> table (<code>sales</code>). PostgreSQL automatically routes it to the correct partition.</p>
+<div class="highlight highlight-source-sql"><pre><span class="pl-k">INSERT INTO</span> sales (sale_date, amount, region) <span class="pl-k">VALUES</span> (<span class="pl-s"><span class="pl-pds">'</span>2024-02-15<span class="pl-pds">'</span></span>, <span class="pl-c1">100</span>.<span class="pl-c1">00</span>, <span class="pl-s"><span class="pl-pds">'</span>US<span class="pl-pds">'</span></span>); <span class="pl-c"><span class="pl-c">--</span> Goes to sales_2024_q1</span>
+<span class="pl-k">INSERT INTO</span> sales (sale_date, amount, region) <span class="pl-k">VALUES</span> (<span class="pl-s"><span class="pl-pds">'</span>2024-05-10<span class="pl-pds">'</span></span>, <span class="pl-c1">250</span>.<span class="pl-c1">00</span>, <span class="pl-s"><span class="pl-pds">'</span>EU<span class="pl-pds">'</span></span>); <span class="pl-c"><span class="pl-c">--</span> Goes to sales_2024_q2</span>
+<span class="pl-k">INSERT INTO</span> sales (sale_date, amount, region) <span class="pl-k">VALUES</span> (<span class="pl-s"><span class="pl-pds">'</span>2023-12-01<span class="pl-pds">'</span></span>, <span class="pl-c1">50</span>.<span class="pl-c1">00</span>, <span class="pl-s"><span class="pl-pds">'</span>AP<span class="pl-pds">'</span></span>);  <span class="pl-c"><span class="pl-c">--</span> Goes to sales_default</span></pre></div>
+<div class="markdown-heading"><h2 class="heading-element">14.4 Implementing List Partitioning</h2><a id="user-content-144-implementing-list-partitioning" class="anchor" aria-label="Permalink: 14.4 Implementing List Partitioning" href="#144-implementing-list-partitioning"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 class="heading-element">Step 1: Create the Parent Table</h3><a id="user-content-step-1-create-the-parent-table-1" class="anchor" aria-label="Permalink: Step 1: Create the Parent Table" href="#step-1-create-the-parent-table-1"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-k">CREATE</span> <span class="pl-k">TABLE</span> <span class="pl-en">customers</span> (
+    customer_id <span class="pl-k">BIGSERIAL</span>,
+    country_code <span class="pl-k">VARCHAR</span>(<span class="pl-c1">2</span>) <span class="pl-k">NOT NULL</span>,
+    name <span class="pl-k">VARCHAR</span>(<span class="pl-c1">100</span>)
+) PARTITION BY LIST (country_code);</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Step 2: Create the Partitions</h3><a id="user-content-step-2-create-the-partitions-1" class="anchor" aria-label="Permalink: Step 2: Create the Partitions" href="#step-2-create-the-partitions-1"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-k">CREATE</span> <span class="pl-k">TABLE</span> <span class="pl-en">customers_us</span> PARTITION OF customers 
+    FOR <span class="pl-k">VALUES</span> <span class="pl-k">IN</span> (<span class="pl-s"><span class="pl-pds">'</span>US<span class="pl-pds">'</span></span>);
+
+<span class="pl-k">CREATE</span> <span class="pl-k">TABLE</span> <span class="pl-en">customers_eu</span> PARTITION OF customers 
+    FOR <span class="pl-k">VALUES</span> <span class="pl-k">IN</span> (<span class="pl-s"><span class="pl-pds">'</span>UK<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>DE<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>FR<span class="pl-pds">'</span></span>);
+
+<span class="pl-k">CREATE</span> <span class="pl-k">TABLE</span> <span class="pl-en">customers_asia</span> PARTITION OF customers 
+    FOR <span class="pl-k">VALUES</span> <span class="pl-k">IN</span> (<span class="pl-s"><span class="pl-pds">'</span>IN<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>JP<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>CN<span class="pl-pds">'</span></span>);
+
+<span class="pl-k">CREATE</span> <span class="pl-k">TABLE</span> <span class="pl-en">customers_other</span> PARTITION OF customers DEFAULT;</pre></div>
+<div class="markdown-heading"><h2 class="heading-element">14.5 Implementing Hash Partitioning</h2><a id="user-content-145-implementing-hash-partitioning" class="anchor" aria-label="Permalink: 14.5 Implementing Hash Partitioning" href="#145-implementing-hash-partitioning"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Useful when you want to distribute data evenly, like for distributed scale-out architectures or splitting extremely large un-indexable tables to parallelize scanning.</p>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Parent table</span>
+<span class="pl-k">CREATE</span> <span class="pl-k">TABLE</span> <span class="pl-en">server_logs</span> (
+    log_id UUID,
+    event_payload JSONB
+) PARTITION BY HASH (log_id);
+
+<span class="pl-c"><span class="pl-c">--</span> Create 4 partitions (modulus 4, remainder 0 to 3)</span>
+<span class="pl-k">CREATE</span> <span class="pl-k">TABLE</span> <span class="pl-en">server_logs_0</span> PARTITION OF server_logs FOR <span class="pl-k">VALUES</span> WITH (MODULUS <span class="pl-c1">4</span>, REMAINDER <span class="pl-c1">0</span>);
+<span class="pl-k">CREATE</span> <span class="pl-k">TABLE</span> <span class="pl-en">server_logs_1</span> PARTITION OF server_logs FOR <span class="pl-k">VALUES</span> WITH (MODULUS <span class="pl-c1">4</span>, REMAINDER <span class="pl-c1">1</span>);
+<span class="pl-k">CREATE</span> <span class="pl-k">TABLE</span> <span class="pl-en">server_logs_2</span> PARTITION OF server_logs FOR <span class="pl-k">VALUES</span> WITH (MODULUS <span class="pl-c1">4</span>, REMAINDER <span class="pl-c1">2</span>);
+<span class="pl-k">CREATE</span> <span class="pl-k">TABLE</span> <span class="pl-en">server_logs_3</span> PARTITION OF server_logs FOR <span class="pl-k">VALUES</span> WITH (MODULUS <span class="pl-c1">4</span>, REMAINDER <span class="pl-c1">3</span>);</pre></div>
+<div class="markdown-heading"><h2 class="heading-element">14.6 Partition Pruning</h2><a id="user-content-146-partition-pruning" class="anchor" aria-label="Permalink: 14.6 Partition Pruning" href="#146-partition-pruning"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Partition pruning is the mechanism where the Query Planner excludes partitions that don't match the query's <code>WHERE</code> clause. This is the primary performance benefit of partitioning.</p>
+<p>In <code>postgresql.conf</code>:</p>
+<div class="highlight highlight-source-ini"><pre><span class="pl-k">enable_partition_pruning</span> = on  <span class="pl-c"><span class="pl-c">#</span> (Default is ON in modern PostgreSQL)</span></pre></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> EXPLAIN analyze to prove pruning works:</span>
+EXPLAIN ANALYZE 
+<span class="pl-k">SELECT</span> <span class="pl-k">*</span> <span class="pl-k">FROM</span> sales <span class="pl-k">WHERE</span> sale_date <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">'</span>2024-02-15<span class="pl-pds">'</span></span>;
+
+<span class="pl-c"><span class="pl-c">/*</span> Output snippet:</span>
+<span class="pl-c">Append</span>
+<span class="pl-c">  -&gt; Seq Scan on sales_2024_q1</span>
+<span class="pl-c">       Filter: (sale_date = '2024-02-15'::date)</span>
+<span class="pl-c"><span class="pl-c">*/</span></span>
+<span class="pl-c"><span class="pl-c">--</span> Observe that sales_2024_q2 and sales_default are NOT scanned.</span></pre></div>
+<div class="markdown-heading"><h2 class="heading-element">14.7 Managing Partitions (Maintenance)</h2><a id="user-content-147-managing-partitions-maintenance" class="anchor" aria-label="Permalink: 14.7 Managing Partitions (Maintenance)" href="#147-managing-partitions-maintenance"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 class="heading-element">Dropping Old Data</h3><a id="user-content-dropping-old-data" class="anchor" aria-label="Permalink: Dropping Old Data" href="#dropping-old-data"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>The absolute fastest way to delete millions of rows.</p>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Retiring Q1 data (Instantaneous)</span>
+<span class="pl-c"><span class="pl-c">--</span> This physically removes the file on disk. No VACUUM required.</span>
+<span class="pl-k">DROP</span> <span class="pl-k">TABLE</span> sales_2024_q1;</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Detaching Partitions</h3><a id="user-content-detaching-partitions" class="anchor" aria-label="Permalink: Detaching Partitions" href="#detaching-partitions"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>If you want to archive data but keep it accessible outside the main table hierarchy:</p>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Remove it from the `sales` hierarchy, but the table remains as an independent table</span>
+<span class="pl-k">ALTER</span> <span class="pl-k">TABLE</span> sales DETACH PARTITION sales_2024_q1;
+
+<span class="pl-c"><span class="pl-c">--</span> Later, you can drop it, or pg_dump it and then drop it.</span></pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Attaching Partitions</h3><a id="user-content-attaching-partitions" class="anchor" aria-label="Permalink: Attaching Partitions" href="#attaching-partitions"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Useful when loading massive amounts of historical data without locking the live parent table.</p>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> 1. Create a standalone table matching the parent's schema</span>
+<span class="pl-k">CREATE</span> <span class="pl-k">TABLE</span> <span class="pl-en">new_q3_sales</span> (<span class="pl-k">LIKE</span> sales INCLUDING ALL);
+
+<span class="pl-c"><span class="pl-c">--</span> 2. Load data into it via COPY (fast)</span>
+\copy new_q3_sales <span class="pl-k">FROM</span> <span class="pl-s"><span class="pl-pds">'</span>q3_data.csv<span class="pl-pds">'</span></span> WITH CSV
+
+<span class="pl-c"><span class="pl-c">--</span> 3. Add constraint matching the target partition bounds (vital for fast attachment)</span>
+<span class="pl-k">ALTER</span> <span class="pl-k">TABLE</span> new_q3_sales ADD <span class="pl-k">CONSTRAINT</span> q3_check 
+    <span class="pl-k">CHECK</span> (sale_date <span class="pl-k">&gt;=</span> <span class="pl-s"><span class="pl-pds">'</span>2024-07-01<span class="pl-pds">'</span></span> <span class="pl-k">AND</span> sale_date <span class="pl-k">&lt;</span> <span class="pl-s"><span class="pl-pds">'</span>2024-10-01<span class="pl-pds">'</span></span>);
+
+<span class="pl-c"><span class="pl-c">--</span> 4. Attach it (Near instant because the CHECK constraint guarantees data validity)</span>
+<span class="pl-k">ALTER</span> <span class="pl-k">TABLE</span> sales ATTACH PARTITION new_q3_sales 
+    FOR <span class="pl-k">VALUES</span> <span class="pl-k">FROM</span> (<span class="pl-s"><span class="pl-pds">'</span>2024-07-01<span class="pl-pds">'</span></span>) TO (<span class="pl-s"><span class="pl-pds">'</span>2024-10-01<span class="pl-pds">'</span></span>);
+
+<span class="pl-c"><span class="pl-c">--</span> 5. Drop the redundancy constraint</span>
+<span class="pl-k">ALTER</span> <span class="pl-k">TABLE</span> sales_2024_q3 DROP <span class="pl-k">CONSTRAINT</span> q3_check;</pre></div>
+<div class="markdown-heading"><h2 class="heading-element">14.8 Best Practices &amp; Limitations</h2><a id="user-content-148-best-practices--limitations" class="anchor" aria-label="Permalink: 14.8 Best Practices &amp; Limitations" href="#148-best-practices--limitations"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ol>
+<li>
+<strong>Don't create too many partitions:</strong> Hundreds or thousands of partitions will severely slow down the query planner. A good rule of thumb is between 10 and 100 partitions.</li>
+<li>
+<strong>Primary/Unique Keys:</strong> A unique constraint on a partitioned table must include the partition key columns. (You cannot have a global UUID primary key on a time-partitioned table unless the time column is part of the PK).</li>
+<li>
+<strong><code>pg_partman</code> Extension:</strong> For time-series data, it's tedious to manually run <code>CREATE TABLE sales_2024_11</code> every month. The <code>pg_partman</code> extension automates partition creation and rotation using cron jobs.</li>
+<li>
+<strong>Global Indexes:</strong> PostgreSQL 17 does <em>not</em> support global indexes. Every index created on the parent table creates individual physical indexes on the partitions.</li>
+</ol>
+<div class="markdown-heading"><h2 class="heading-element">14.9 Chapter Summary</h2><a id="user-content-149-chapter-summary" class="anchor" aria-label="Permalink: 14.9 Chapter Summary" href="#149-chapter-summary"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>Partitioning Method</th>
+<th>Use Case</th>
+<th>Example Key</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>RANGE</strong></td>
+<td>Time-series, analytics, log retention</td>
+<td>
+<code>created_at</code> (Date/Timestamp)</td>
+</tr>
+<tr>
+<td><strong>LIST</strong></td>
+<td>Multi-tenant apps, geographic data</td>
+<td>
+<code>tenant_id</code> or <code>country_code</code>
+</td>
+</tr>
+<tr>
+<td><strong>HASH</strong></td>
+<td>Pure data distribution, large unstructured tables</td>
+<td><code>uuid</code></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<p><em>Next Chapter: <a href="./Chapter-15-PostgreSQL-Administration.md">Chapter 15 — PostgreSQL Administration</a></em></p>
+
+                </div>
+                <div class="article__footer">
+                    <button class="article__nav-btn" id="prevChapter2" aria-label="Previous chapter">← Previous Chapter</button>
+                    <button class="article__nav-btn article__nav-btn--primary" id="nextChapter2" aria-label="Next chapter">Next Chapter →</button>
+                </div>
+            </article>
+        </main>
+
+        <!-- Right-side TOC -->
+        <aside class="toc" id="tocPanel">
+            <div class="toc__header">On This Page</div>
+            <ul class="toc__list" id="tocList"></ul>
+        </aside>
+    </div>
+
+    <!-- Back to top -->
+    <button class="back-to-top" id="backToTop" aria-label="Back to top">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>
+    </button>
+
+    <script src="../js/main.js"></script>
+</body>
+</html>

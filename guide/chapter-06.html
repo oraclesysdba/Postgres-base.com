@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 06: PostgreSQL Architecture | PostgreSQL DBA Guide</title>
+    <meta name="description" content="PostgreSQL uses a multi-process architecture (not multi-threaded) with a main postmaster process that forks child processes for each client connection.">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐘</text></svg>">
+    
+    <link rel="canonical" href="https://your-domain.com/guide/chapter-06.html">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Chapter 06: PostgreSQL Architecture | PostgreSQL DBA Guide">
+    <meta property="og:description" content="PostgreSQL uses a multi-process architecture (not multi-threaded) with a main postmaster process that forks child processes for each client connection.">
+    <meta property="og:url" content="https://your-domain.com/guide/chapter-06.html">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Chapter 06: PostgreSQL Architecture | PostgreSQL DBA Guide">
+    <meta name="twitter:description" content="PostgreSQL uses a multi-process architecture (not multi-threaded) with a main postmaster process that forks child processes for each client connection.">
+    <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Chapter 06: PostgreSQL Architecture | PostgreSQL DBA Guide",
+  "description": "PostgreSQL uses a multi-process architecture (not multi-threaded) with a main postmaster process that forks child processes for each client connection.",
+  "url": "https://your-domain.com/guide/chapter-06.html",
+  "datePublished": "2024-01-01",
+  "author": {
+    "@type": "Person",
+    "name": "Samson J"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "PostgreSQL DBA Guide"
+  }
+}</script>
+</head>
+<body>
+    <!-- Top Header Bar -->
+    <header class="topbar" id="topbar">
+        <div class="topbar__left">
+            <button class="topbar__menu" id="sidebarToggle" aria-label="Toggle sidebar">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+            <a href="../index.html" class="topbar__brand" id="homeLink">
+                <span class="topbar__logo">🐘</span>
+                <span class="topbar__title">PostgreSQL DBA Guide</span>
+            </a>
+        </div>
+        <div class="topbar__search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="searchInput" placeholder="Search chapters..." autocomplete="off" aria-label="Search">
+            <kbd class="topbar__kbd">Ctrl+K</kbd>
+            <div class="search-results" id="searchResults"></div>
+        </div>
+        <div class="topbar__right">
+            <a href="https://github.com/oraclesysdba/PostgreSQL-DBA-Complete-Guide" class="topbar__link" target="_blank" rel="noopener" aria-label="GitHub">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+            </a>
+        </div>
+    </header>
+
+    <!-- Layout Container -->
+    <div class="layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <nav class="sidebar__nav" id="sidebarNav" aria-label="Chapter navigation">
+                <!-- Populated by JS -->
+            </nav>
+        </aside>
+
+        <!-- Sidebar Overlay (mobile) -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <!-- Main Content -->
+        <main class="content" id="content">
+            <!-- Welcome screen (shown initially) -->
+            <div class="welcome" id="welcomeScreen" style="display:none">
+                <div class="welcome__hero">
+                    <div class="welcome__icon">🐘</div>
+                    <h1 class="welcome__title">PostgreSQL DBA Complete Guide</h1>
+                    <p class="welcome__subtitle">A comprehensive 19-chapter reference for PostgreSQL database administrators. From fundamentals to production operations.</p>
+                    <p class="welcome__author">Author: <strong>Samson J</strong></p>
+                </div>
+                <div class="welcome__grid" id="welcomeGrid">
+                    <!-- Section cards populated by JS -->
+                </div>
+            </div>
+
+            <!-- Article view (shown when chapter selected) -->
+            <article class="article" id="articleView">
+                <div class="article__header">
+                    <div class="article__breadcrumb" id="breadcrumb"></div>
+                    <div class="article__nav-btns">
+                        <button class="article__nav-btn" id="prevChapter" aria-label="Previous chapter">← Previous</button>
+                        <button class="article__nav-btn" id="nextChapter" aria-label="Next chapter">Next →</button>
+                    </div>
+                </div>
+                <div class="article__body" id="articleBody">
+                    <div class="markdown-heading"><h1 class="heading-element">Chapter 6: PostgreSQL Architecture</h1><a id="user-content-chapter-6-postgresql-architecture" class="anchor" aria-label="Permalink: Chapter 6: PostgreSQL Architecture" href="#chapter-6-postgresql-architecture"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<hr>
+<p><strong>PostgreSQL DBA Complete Guide</strong>
+<em>Author: Samson J — <a href="https://www.linkedin.com/in/samson-j-997403234" rel="nofollow">LinkedIn Profile</a></em></p>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">6.1 Detailed Explanation of PostgreSQL Architecture</h2><a id="user-content-61-detailed-explanation-of-postgresql-architecture" class="anchor" aria-label="Permalink: 6.1 Detailed Explanation of PostgreSQL Architecture" href="#61-detailed-explanation-of-postgresql-architecture"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>PostgreSQL uses a <strong>multi-process architecture</strong> (not multi-threaded) with a main postmaster process that forks child processes for each client connection.</p>
+<div class="markdown-heading"><h3 class="heading-element">Complete Architecture Diagram</h3><a id="user-content-complete-architecture-diagram" class="anchor" aria-label="Permalink: Complete Architecture Diagram" href="#complete-architecture-diagram"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<pre><code>┌──────────────────────────────────────────────────────────────────────┐
+│                        CLIENT APPLICATIONS                            │
+│      psql    pgAdmin    Application (JDBC/ODBC/libpq)                │
+└──────────┬──────────┬──────────┬─────────────────────────────────────┘
+           │          │          │
+           ▼          ▼          ▼
+┌─────────────────────────────────────────────────────────────────────┐
+│                       POSTMASTER (Main Process)                      │
+│                       PID: 1234                                      │
+│  • Listens on port 5432                                             │
+│  • Forks backend processes for each connection                      │
+│  • Manages shared memory initialization                             │
+│  • Spawns and supervises background workers                         │
+└────────────────────────────┬────────────────────────────────────────┘
+                             │
+          ┌──────────────────┴───────────────────────────┐
+          │                                              │
+          ▼                                              ▼
+┌──────────────────────────┐     ┌──────────────────────────────────┐
+│   BACKEND PROCESSES       │     │   BACKGROUND PROCESSES            │
+│   (Per Connection)        │     │   (System Workers)                │
+│                           │     │                                   │
+│  ┌──────────────────┐    │     │  ┌──────────────────────┐        │
+│  │ Backend 1 (PID)  │    │     │  │ Background Writer    │        │
+│  │ user=app_user    │    │     │  │ (bgwriter)           │        │
+│  │ db=production    │    │     │  ├──────────────────────┤        │
+│  ├──────────────────┤    │     │  │ WAL Writer           │        │
+│  │ Backend 2 (PID)  │    │     │  │ (walwriter)          │        │
+│  │ user=admin       │    │     │  ├──────────────────────┤        │
+│  │ db=production    │    │     │  │ Checkpointer         │        │
+│  ├──────────────────┤    │     │  │                      │        │
+│  │ Backend 3 (PID)  │    │     │  ├──────────────────────┤        │
+│  │ user=report_user │    │     │  │ Autovacuum Launcher  │        │
+│  │ db=analytics     │    │     │  │  └─ Autovacuum       │        │
+│  └──────────────────┘    │     │  │     Workers (1..N)   │        │
+│                           │     │  ├──────────────────────┤        │
+│  Each backend has:       │     │  │ Stats Collector      │        │
+│  • Parser                │     │  ├──────────────────────┤        │
+│  • Planner/Optimizer     │     │  │ Logical Replication  │        │
+│  • Executor              │     │  │ Launcher             │        │
+│  • Private memory        │     │  ├──────────────────────┤        │
+│    (work_mem, temp_buf)  │     │  │ WAL Archiver         │        │
+│                           │     │  ├──────────────────────┤        │
+└──────────────────────────┘     │  │ WAL Sender           │        │
+                                  │  │ (for replication)    │        │
+                                  │  ├──────────────────────┤        │
+                                  │  │ WAL Receiver         │        │
+                                  │  │ (on standby)         │        │
+                                  │  └──────────────────────┘        │
+                                  └──────────────────────────────────┘
+                                          │
+                                          ▼
+┌─────────────────────────────────────────────────────────────────────┐
+│                       SHARED MEMORY                                  │
+│                                                                      │
+│  ┌─────────────────────┐  ┌───────────────┐  ┌──────────────────┐  │
+│  │   Shared Buffers    │  │  WAL Buffers  │  │  Lock Tables     │  │
+│  │   (Data Cache)      │  │               │  │                  │  │
+│  │   25% of RAM        │  │  Auto-sized   │  │  Locks per       │  │
+│  │                     │  │  or 64MB      │  │  transaction     │  │
+│  └──────────┬──────────┘  └───────┬───────┘  └──────────────────┘  │
+│             │                     │                                  │
+│  ┌──────────┴──────────┐  ┌──────┴────────┐  ┌──────────────────┐  │
+│  │   CLOG Buffers      │  │ Proc Array    │  │  Shared          │  │
+│  │   (Commit Log)      │  │ (Active       │  │  Invalidation    │  │
+│  │                     │  │  Sessions)    │  │  Queue           │  │
+│  └─────────────────────┘  └───────────────┘  └──────────────────┘  │
+└──────────────────────────────┬──────────────────────────────────────┘
+                               │
+                               ▼
+┌─────────────────────────────────────────────────────────────────────┐
+│                          DISK STORAGE                                │
+│                                                                      │
+│  $PGDATA/                                                           │
+│  ├── base/              → Database files (heap, index, toast)       │
+│  │   ├── 1/             → template1 database                       │
+│  │   ├── 12345/         → Database OID directory                    │
+│  │   │   ├── 16384      → Table/index file (relation OID)          │
+│  │   │   ├── 16384.1    → Fork (if &gt; 1GB, segments)                │
+│  │   │   └── 16384_fsm  → Free Space Map                           │
+│  │   └── 12346/         → Another database                         │
+│  ├── global/            → Cluster-wide tables (pg_database, etc.)  │
+│  ├── pg_wal/            → WAL files (16MB each)                     │
+│  ├── pg_xact/           → Transaction commit status (CLOG)         │
+│  ├── pg_stat/           → Statistics collector data                 │
+│  ├── pg_tblspc/         → Tablespace symlinks                      │
+│  ├── pg_multixact/      → Multi-transaction status                 │
+│  └── pg_notify/         → LISTEN/NOTIFY data                       │
+└─────────────────────────────────────────────────────────────────────┘
+</code></pre>
+<blockquote>
+<p><strong>💡 Oracle DBA Comparison:</strong></p>
+<table>
+<thead>
+<tr>
+<th>PostgreSQL</th>
+<th>Oracle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Postmaster</td>
+<td>Listener + PMON</td>
+</tr>
+<tr>
+<td>Backend process</td>
+<td>Server process (dedicated mode)</td>
+</tr>
+<tr>
+<td>Shared buffers</td>
+<td>Buffer cache (SGA)</td>
+</tr>
+<tr>
+<td>WAL buffers</td>
+<td>Redo log buffer</td>
+</tr>
+<tr>
+<td>WAL files (pg_wal/)</td>
+<td>Online redo logs</td>
+</tr>
+<tr>
+<td>CLOG</td>
+<td>Undo tablespace (for visibility)</td>
+</tr>
+<tr>
+<td>Checkpointer</td>
+<td>CKPT process</td>
+</tr>
+<tr>
+<td>Background writer</td>
+<td>DBWR process</td>
+</tr>
+<tr>
+<td>WAL writer</td>
+<td>LGWR process</td>
+</tr>
+<tr>
+<td>Autovacuum</td>
+<td>No direct equivalent (UNDO + Segment Advisor)</td>
+</tr>
+<tr>
+<td>WAL Archiver</td>
+<td>ARCH process</td>
+</tr>
+</tbody>
+</table>
+</blockquote>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">6.2 Process Architecture</h2><a id="user-content-62-process-architecture" class="anchor" aria-label="Permalink: 6.2 Process Architecture" href="#62-process-architecture"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 class="heading-element">Viewing PostgreSQL Processes</h3><a id="user-content-viewing-postgresql-processes" class="anchor" aria-label="Permalink: Viewing PostgreSQL Processes" href="#viewing-postgresql-processes"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-shell"><pre><span class="pl-c"><span class="pl-c">#</span> View all PostgreSQL processes on Linux</span>
+ps aux <span class="pl-k">|</span> grep postgres
+
+<span class="pl-c"><span class="pl-c">#</span> Typical output:</span>
+<span class="pl-c"><span class="pl-c">#</span> postgres  1234  postmaster -D /var/lib/pgsql/17/data</span>
+<span class="pl-c"><span class="pl-c">#</span> postgres  1236  checkpointer</span>
+<span class="pl-c"><span class="pl-c">#</span> postgres  1237  background writer</span>
+<span class="pl-c"><span class="pl-c">#</span> postgres  1238  walwriter</span>
+<span class="pl-c"><span class="pl-c">#</span> postgres  1239  autovacuum launcher</span>
+<span class="pl-c"><span class="pl-c">#</span> postgres  1240  stats collector</span>
+<span class="pl-c"><span class="pl-c">#</span> postgres  1241  logical replication launcher</span>
+<span class="pl-c"><span class="pl-c">#</span> postgres  5678  postgres: app_user production [local] idle</span>
+<span class="pl-c"><span class="pl-c">#</span> postgres  5679  postgres: report_user analytics 10.0.1.5(54321) SELECT</span></pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Process Details</h3><a id="user-content-process-details" class="anchor" aria-label="Permalink: Process Details" href="#process-details"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>Process</th>
+<th>Description</th>
+<th>Oracle Equivalent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Postmaster</strong></td>
+<td>Parent process; listens for connections, forks backends</td>
+<td>Listener + PMON</td>
+</tr>
+<tr>
+<td><strong>Backend</strong></td>
+<td>One per client connection; executes queries</td>
+<td>Server Process</td>
+</tr>
+<tr>
+<td><strong>Background Writer</strong></td>
+<td>Writes dirty buffers to disk in the background</td>
+<td>DBWR</td>
+</tr>
+<tr>
+<td><strong>WAL Writer</strong></td>
+<td>Flushes WAL buffers to disk periodically</td>
+<td>LGWR</td>
+</tr>
+<tr>
+<td><strong>Checkpointer</strong></td>
+<td>Performs checkpoints (flushes all dirty buffers)</td>
+<td>CKPT</td>
+</tr>
+<tr>
+<td><strong>Autovacuum Launcher</strong></td>
+<td>Manages autovacuum workers</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Autovacuum Worker</strong></td>
+<td>Performs automatic VACUUM and ANALYZE</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Stats Collector</strong></td>
+<td>Collects usage statistics (replaced by shared memory in PG 15+)</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>WAL Archiver</strong></td>
+<td>Archives completed WAL segments</td>
+<td>ARCH</td>
+</tr>
+<tr>
+<td><strong>WAL Sender</strong></td>
+<td>Sends WAL to standby servers</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>WAL Receiver</strong></td>
+<td>Receives WAL on standby servers</td>
+<td>MRP (Managed Recovery Process)</td>
+</tr>
+<tr>
+<td><strong>Logical Replication Launcher</strong></td>
+<td>Manages logical replication workers</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<div class="markdown-heading"><h3 class="heading-element">Monitoring Processes from SQL</h3><a id="user-content-monitoring-processes-from-sql" class="anchor" aria-label="Permalink: Monitoring Processes from SQL" href="#monitoring-processes-from-sql"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> View active sessions (like Oracle's v$session)</span>
+<span class="pl-k">SELECT</span>
+    pid,
+    usename,
+    datname,
+    client_addr,
+    state,
+    query_start,
+    NOW() <span class="pl-k">-</span> query_start <span class="pl-k">AS</span> duration,
+    LEFT(query, <span class="pl-c1">80</span>) <span class="pl-k">AS</span> query
+<span class="pl-k">FROM</span> pg_stat_activity
+<span class="pl-k">WHERE</span> state <span class="pl-k">!=</span> <span class="pl-s"><span class="pl-pds">'</span>idle<span class="pl-pds">'</span></span>
+<span class="pl-k">ORDER BY</span> query_start;
+
+<span class="pl-c"><span class="pl-c">--</span> View backend types</span>
+<span class="pl-k">SELECT</span>
+    pid,
+    backend_type,
+    state,
+    query
+<span class="pl-k">FROM</span> pg_stat_activity
+<span class="pl-k">ORDER BY</span> backend_type;</pre></div>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">6.3 Memory Structure</h2><a id="user-content-63-memory-structure" class="anchor" aria-label="Permalink: 6.3 Memory Structure" href="#63-memory-structure"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 class="heading-element">Shared Memory Components</h3><a id="user-content-shared-memory-components" class="anchor" aria-label="Permalink: Shared Memory Components" href="#shared-memory-components"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h4 class="heading-element">1. Shared Buffers</h4><a id="user-content-1-shared-buffers" class="anchor" aria-label="Permalink: 1. Shared Buffers" href="#1-shared-buffers"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>The <strong>shared buffer pool</strong> is PostgreSQL's main data cache. When a backend needs a page, it first checks the shared buffers before reading from disk.</p>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> View shared buffer usage</span>
+<span class="pl-k">SELECT</span>
+    <span class="pl-c1">c</span>.<span class="pl-c1">relname</span>,
+    <span class="pl-c1">COUNT</span>(<span class="pl-k">*</span>) <span class="pl-k">AS</span> buffers,
+    pg_size_pretty(<span class="pl-c1">COUNT</span>(<span class="pl-k">*</span>) <span class="pl-k">*</span> <span class="pl-c1">8192</span>) <span class="pl-k">AS</span> buffer_size,
+    ROUND(<span class="pl-c1">100</span>.<span class="pl-c1">0</span> <span class="pl-k">*</span> <span class="pl-c1">COUNT</span>(<span class="pl-k">*</span>) <span class="pl-k">/</span> (<span class="pl-k">SELECT</span> setting::<span class="pl-k">int</span> <span class="pl-k">FROM</span> pg_settings <span class="pl-k">WHERE</span> name <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">'</span>shared_buffers<span class="pl-pds">'</span></span>), <span class="pl-c1">2</span>) <span class="pl-k">AS</span> pct_of_cache
+<span class="pl-k">FROM</span> pg_buffercache b
+<span class="pl-k">JOIN</span> pg_class c <span class="pl-k">ON</span> <span class="pl-c1">b</span>.<span class="pl-c1">relfilenode</span> <span class="pl-k">=</span> <span class="pl-c1">c</span>.<span class="pl-c1">relfilenode</span>
+<span class="pl-k">WHERE</span> <span class="pl-c1">c</span>.<span class="pl-c1">relname</span> NOT <span class="pl-k">LIKE</span> <span class="pl-s"><span class="pl-pds">'</span>pg_%<span class="pl-pds">'</span></span>
+<span class="pl-k">GROUP BY</span> <span class="pl-c1">c</span>.<span class="pl-c1">relname</span>
+<span class="pl-k">ORDER BY</span> buffers <span class="pl-k">DESC</span>
+<span class="pl-k">LIMIT</span> <span class="pl-c1">20</span>;
+<span class="pl-c"><span class="pl-c">--</span> Requires: CREATE EXTENSION pg_buffercache;</span>
+
+<span class="pl-c"><span class="pl-c">--</span> Check shared buffer hit ratio (should be &gt; 99%)</span>
+<span class="pl-k">SELECT</span>
+    <span class="pl-c1">SUM</span>(blks_hit) <span class="pl-k">AS</span> cache_hits,
+    <span class="pl-c1">SUM</span>(blks_read) <span class="pl-k">AS</span> disk_reads,
+    ROUND(<span class="pl-c1">100</span>.<span class="pl-c1">0</span> <span class="pl-k">*</span> <span class="pl-c1">SUM</span>(blks_hit) <span class="pl-k">/</span> NULLIF(<span class="pl-c1">SUM</span>(blks_hit) <span class="pl-k">+</span> <span class="pl-c1">SUM</span>(blks_read), <span class="pl-c1">0</span>), <span class="pl-c1">2</span>) <span class="pl-k">AS</span> hit_ratio
+<span class="pl-k">FROM</span> pg_stat_database;</pre></div>
+<div class="markdown-heading"><h4 class="heading-element">2. WAL Buffers</h4><a id="user-content-2-wal-buffers" class="anchor" aria-label="Permalink: 2. WAL Buffers" href="#2-wal-buffers"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Temporary storage for WAL records before they are written to disk.</p>
+<div class="markdown-heading"><h4 class="heading-element">3. CLOG (Commit Log)</h4><a id="user-content-3-clog-commit-log" class="anchor" aria-label="Permalink: 3. CLOG (Commit Log)" href="#3-clog-commit-log"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Tracks the commit status of every transaction:</p>
+<ul>
+<li>
+<code>IN_PROGRESS</code>, <code>COMMITTED</code>, <code>ABORTED</code>, <code>SUB_COMMITTED</code>
+</li>
+</ul>
+<div class="markdown-heading"><h3 class="heading-element">Per-Process (Private) Memory</h3><a id="user-content-per-process-private-memory" class="anchor" aria-label="Permalink: Per-Process (Private) Memory" href="#per-process-private-memory"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Each backend process has its own private memory:</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Parameter</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Work Memory</td>
+<td><code>work_mem</code></td>
+<td>Sorting, hashing, bitmap operations</td>
+</tr>
+<tr>
+<td>Maintenance Memory</td>
+<td><code>maintenance_work_mem</code></td>
+<td>VACUUM, CREATE INDEX, ALTER TABLE</td>
+</tr>
+<tr>
+<td>Temp Buffers</td>
+<td><code>temp_buffers</code></td>
+<td>Temporary table access</td>
+</tr>
+<tr>
+<td>Catalog Cache</td>
+<td>— (automatic)</td>
+<td>Cached system catalog information</td>
+</tr>
+<tr>
+<td>Plan Cache</td>
+<td>— (automatic)</td>
+<td>Cached query plans (prepared statements)</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">6.4 WAL (Write-Ahead Logging)</h2><a id="user-content-64-wal-write-ahead-logging" class="anchor" aria-label="Permalink: 6.4 WAL (Write-Ahead Logging)" href="#64-wal-write-ahead-logging"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>WAL is PostgreSQL's mechanism for ensuring <strong>data integrity</strong> and enabling <strong>crash recovery</strong>, <strong>replication</strong>, and <strong>PITR</strong>.</p>
+<div class="markdown-heading"><h3 class="heading-element">How WAL Works</h3><a id="user-content-how-wal-works" class="anchor" aria-label="Permalink: How WAL Works" href="#how-wal-works"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<pre><code>┌──────────────────────────────────────────────────────────────┐
+│                        WAL Flow                               │
+│                                                               │
+│   1. Backend modifies data page in shared buffers            │
+│      ↓                                                        │
+│   2. WAL record written to WAL buffer                        │
+│      ↓                                                        │
+│   3. On COMMIT: WAL writer flushes WAL buffer to pg_wal/     │
+│      ↓                                                        │
+│   4. COMMIT acknowledged to client                           │
+│      ↓                                                        │
+│   5. Modified pages written to disk later (by bgwriter       │
+│      or checkpointer)                                         │
+│                                                               │
+│   Recovery: Replay WAL records to bring data files to a      │
+│   consistent state                                            │
+│                                                               │
+│   Timeline: WAL File → Archive (backup) → Standby            │
+└──────────────────────────────────────────────────────────────┘
+</code></pre>
+<div class="markdown-heading"><h3 class="heading-element">WAL Files</h3><a id="user-content-wal-files" class="anchor" aria-label="Permalink: WAL Files" href="#wal-files"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-shell"><pre><span class="pl-c"><span class="pl-c">#</span> WAL files are in $PGDATA/pg_wal/</span>
+ls -la <span class="pl-smi">$PGDATA</span>/pg_wal/
+
+<span class="pl-c"><span class="pl-c">#</span> Each WAL file is 16MB by default</span>
+<span class="pl-c"><span class="pl-c">#</span> Format: 000000010000000000000001</span>
+<span class="pl-c"><span class="pl-c">#</span>          ^^^^^^^^                  Timeline ID</span>
+<span class="pl-c"><span class="pl-c">#</span>                  ^^^^^^^^          Log Segment (high 32 bits)</span>
+<span class="pl-c"><span class="pl-c">#</span>                          ^^^^^^^^  Log Segment (low 32 bits)</span></pre></div>
+<div class="markdown-heading"><h3 class="heading-element">WAL-Related Queries</h3><a id="user-content-wal-related-queries" class="anchor" aria-label="Permalink: WAL-Related Queries" href="#wal-related-queries"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Current WAL position</span>
+<span class="pl-k">SELECT</span> pg_current_wal_lsn();
+
+<span class="pl-c"><span class="pl-c">--</span> Current WAL insert position</span>
+<span class="pl-k">SELECT</span> pg_current_wal_insert_lsn();
+
+<span class="pl-c"><span class="pl-c">--</span> WAL file name from LSN</span>
+<span class="pl-k">SELECT</span> pg_walfile_name(pg_current_wal_lsn());
+
+<span class="pl-c"><span class="pl-c">--</span> WAL statistics</span>
+<span class="pl-k">SELECT</span> <span class="pl-k">*</span> <span class="pl-k">FROM</span> pg_stat_wal;
+
+<span class="pl-c"><span class="pl-c">--</span> Archive status</span>
+<span class="pl-k">SELECT</span> <span class="pl-k">*</span> <span class="pl-k">FROM</span> pg_stat_archiver;
+
+<span class="pl-c"><span class="pl-c">--</span> Check WAL generation rate</span>
+<span class="pl-k">SELECT</span>
+    pg_wal_lsn_diff(pg_current_wal_lsn(), <span class="pl-s"><span class="pl-pds">'</span>0/0<span class="pl-pds">'</span></span>) <span class="pl-k">AS</span> total_wal_bytes,
+    pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), <span class="pl-s"><span class="pl-pds">'</span>0/0<span class="pl-pds">'</span></span>)) <span class="pl-k">AS</span> total_wal
+<span class="pl-k">FROM</span> pg_stat_activity
+<span class="pl-k">LIMIT</span> <span class="pl-c1">1</span>;</pre></div>
+<blockquote>
+<p><strong>💡 Oracle DBA Tip:</strong> WAL in PostgreSQL is equivalent to Oracle's <strong>Redo Logs</strong>. The key difference is that PostgreSQL uses sequential WAL files (named numerically) while Oracle uses a fixed number of redo log groups that cycle. Both ensure crash recovery by writing changes to the log before the data files.</p>
+</blockquote>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">6.5 Background Processes</h2><a id="user-content-65-background-processes" class="anchor" aria-label="Permalink: 6.5 Background Processes" href="#65-background-processes"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 class="heading-element">Background Writer (bgwriter)</h3><a id="user-content-background-writer-bgwriter" class="anchor" aria-label="Permalink: Background Writer (bgwriter)" href="#background-writer-bgwriter"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Periodically writes dirty buffers from shared buffers to disk to reduce the workload on the checkpointer.</p>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Monitor background writer</span>
+<span class="pl-k">SELECT</span> <span class="pl-k">*</span> <span class="pl-k">FROM</span> pg_stat_bgwriter;
+
+<span class="pl-c"><span class="pl-c">--</span> Key columns:</span>
+<span class="pl-c"><span class="pl-c">--</span> checkpoints_timed    → Scheduled checkpoints</span>
+<span class="pl-c"><span class="pl-c">--</span> checkpoints_req      → Requested (forced) checkpoints</span>
+<span class="pl-c"><span class="pl-c">--</span> buffers_checkpoint   → Buffers written by checkpointer</span>
+<span class="pl-c"><span class="pl-c">--</span> buffers_clean        → Buffers written by background writer</span>
+<span class="pl-c"><span class="pl-c">--</span> buffers_backend      → Buffers written by backends (BAD — should be low)</span>
+<span class="pl-c"><span class="pl-c">--</span> maxwritten_clean     → Times bgwriter stopped due to bgwriter_lru_maxpages</span></pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Relevant Parameters</h3><a id="user-content-relevant-parameters" class="anchor" aria-label="Permalink: Relevant Parameters" href="#relevant-parameters"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-ini"><pre><span class="pl-c"><span class="pl-c">#</span> Background Writer</span>
+<span class="pl-k">bgwriter_delay</span> = 200ms             <span class="pl-c"><span class="pl-c">#</span> Time between rounds</span>
+<span class="pl-k">bgwriter_lru_maxpages</span> = 100        <span class="pl-c"><span class="pl-c">#</span> Max pages to write per round</span>
+<span class="pl-k">bgwriter_lru_multiplier</span> = 2.0      <span class="pl-c"><span class="pl-c">#</span> Multiplier for estimated need</span>
+
+<span class="pl-c"><span class="pl-c">#</span> If buffers_backend is high, increase these parameters</span></pre></div>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">6.6 Buffer Management</h2><a id="user-content-66-buffer-management" class="anchor" aria-label="Permalink: 6.6 Buffer Management" href="#66-buffer-management"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 class="heading-element">Page Structure</h3><a id="user-content-page-structure" class="anchor" aria-label="Permalink: Page Structure" href="#page-structure"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>PostgreSQL stores data in fixed-size <strong>pages</strong> (also called blocks), each <strong>8KB</strong> by default:</p>
+<pre><code>┌──────────────────────────────────────────┐
+│              Page Header (24 bytes)       │
+│  ┌─────────────────────────────────────┐ │
+│  │ pd_lsn (WAL position of last mod)  │ │
+│  │ pd_checksum (page-level checksum)  │ │
+│  │ pd_lower (start of free space)     │ │
+│  │ pd_upper (end of free space)       │ │
+│  │ pd_special (index-specific data)   │ │
+│  └─────────────────────────────────────┘ │
+├──────────────────────────────────────────┤
+│           Item Pointers (Line Pointers)  │
+│  [ptr1][ptr2][ptr3]...                   │
+│           ↓                               │
+│         (grows downward)                  │
+├────────── FREE SPACE ────────────────────┤
+│         (grows upward)                    │
+│           ↑                               │
+│           Tuple Data (Rows)              │
+│  ┌────────────────────────────────────┐  │
+│  │ Tuple Header (23 bytes)           │  │
+│  │  • xmin (insert transaction ID)   │  │
+│  │  • xmax (delete transaction ID)   │  │
+│  │  • ctid (physical location)       │  │
+│  │  • infomask (status flags)        │  │
+│  ├────────────────────────────────────┤  │
+│  │ Tuple Data (actual row data)      │  │
+│  └────────────────────────────────────┘  │
+│  ┌────────────────────────────────────┐  │
+│  │ Another Tuple...                  │  │
+│  └────────────────────────────────────┘  │
+├──────────────────────────────────────────┤
+│              Special Space               │
+│  (Used by index pages)                   │
+└──────────────────────────────────────────┘
+</code></pre>
+<div class="markdown-heading"><h3 class="heading-element">MVCC in Buffer Management</h3><a id="user-content-mvcc-in-buffer-management" class="anchor" aria-label="Permalink: MVCC in Buffer Management" href="#mvcc-in-buffer-management"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<pre><code>Transaction 100: INSERT INTO emp VALUES (1, 'John')
+→ Creates tuple with xmin=100, xmax=0
+
+Transaction 200: UPDATE emp SET name='Jane' WHERE id=1
+→ Old tuple: xmin=100, xmax=200 (marked as expired)
+→ New tuple: xmin=200, xmax=0 (new version)
+
+Transaction 300: SELECT * FROM emp WHERE id=1
+→ Sees tuple with xmin=200 (if transaction 200 committed)
+→ Old tuple (xmin=100) is now "dead" — cleaned by VACUUM
+</code></pre>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">6.7 Checkpoints and WAL Writer</h2><a id="user-content-67-checkpoints-and-wal-writer" class="anchor" aria-label="Permalink: 6.7 Checkpoints and WAL Writer" href="#67-checkpoints-and-wal-writer"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 class="heading-element">Checkpoint Process</h3><a id="user-content-checkpoint-process" class="anchor" aria-label="Permalink: Checkpoint Process" href="#checkpoint-process"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>A checkpoint ensures all dirty pages in shared buffers are written to disk, creating a known recovery point.</p>
+<pre><code>┌───────────────────────────────────────────────────────────┐
+│                    Checkpoint Process                      │
+│                                                           │
+│  1. Write all dirty buffers from shared_buffers to disk   │
+│  2. Flush all pending WAL to disk                         │
+│  3. Update checkpoint record in pg_control                │
+│  4. Recycle old WAL files                                 │
+│                                                           │
+│  Triggers:                                                │
+│  • checkpoint_timeout elapsed (default: 5min)             │
+│  • WAL grows beyond max_wal_size (default: 1GB)           │
+│  • Manual: CHECKPOINT; command                            │
+│  • pg_ctl stop / restart                                  │
+│  • pg_start_backup()                                      │
+└───────────────────────────────────────────────────────────┘
+</code></pre>
+<div class="markdown-heading"><h3 class="heading-element">Monitoring Checkpoints</h3><a id="user-content-monitoring-checkpoints" class="anchor" aria-label="Permalink: Monitoring Checkpoints" href="#monitoring-checkpoints"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> View checkpoint statistics</span>
+<span class="pl-k">SELECT</span>
+    checkpoints_timed,
+    checkpoints_req,
+    checkpoint_write_time <span class="pl-k">/</span> <span class="pl-c1">1000</span> <span class="pl-k">AS</span> write_time_sec,
+    checkpoint_sync_time <span class="pl-k">/</span> <span class="pl-c1">1000</span> <span class="pl-k">AS</span> sync_time_sec,
+    buffers_checkpoint,
+    buffers_clean,
+    buffers_backend
+<span class="pl-k">FROM</span> pg_stat_bgwriter;</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Optimal Checkpoint Settings</h3><a id="user-content-optimal-checkpoint-settings" class="anchor" aria-label="Permalink: Optimal Checkpoint Settings" href="#optimal-checkpoint-settings"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-ini"><pre><span class="pl-c"><span class="pl-c">#</span> For production workloads</span>
+<span class="pl-k">checkpoint_timeout</span> = <span class="pl-s"><span class="pl-pds">'</span>15min<span class="pl-pds">'</span></span>           <span class="pl-c"><span class="pl-c">#</span> More time between checkpoints</span>
+<span class="pl-k">checkpoint_completion_target</span> = 0.9     <span class="pl-c"><span class="pl-c">#</span> Spread writes over 90% of interval</span>
+<span class="pl-k">max_wal_size</span> = <span class="pl-s"><span class="pl-pds">'</span>4GB<span class="pl-pds">'</span></span>                   <span class="pl-c"><span class="pl-c">#</span> Allow more WAL before forced checkpoint</span>
+<span class="pl-k">min_wal_size</span> = <span class="pl-s"><span class="pl-pds">'</span>1GB<span class="pl-pds">'</span></span>                   <span class="pl-c"><span class="pl-c">#</span> Keep WAL recycled</span></pre></div>
+<blockquote>
+<p><strong><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji> Best Practice:</strong> If <code>checkpoints_req</code> is much higher than <code>checkpoints_timed</code>, your checkpoints are being forced by WAL growth too frequently. Increase <code>max_wal_size</code> to reduce forced checkpoints.</p>
+</blockquote>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">6.8 Chapter Summary</h2><a id="user-content-68-chapter-summary" class="anchor" aria-label="Permalink: 6.8 Chapter Summary" href="#68-chapter-summary"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>PostgreSQL</th>
+<th>Oracle</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Main Process</td>
+<td>Postmaster</td>
+<td>Listener + PMON</td>
+<td>Accept connections, manage processes</td>
+</tr>
+<tr>
+<td>Worker Process</td>
+<td>Backend</td>
+<td>Server Process</td>
+<td>Execute client queries</td>
+</tr>
+<tr>
+<td>Data Cache</td>
+<td>Shared Buffers</td>
+<td>Buffer Cache (SGA)</td>
+<td>Cache frequently accessed data pages</td>
+</tr>
+<tr>
+<td>Write Log</td>
+<td>WAL (pg_wal/)</td>
+<td>Redo Logs</td>
+<td>Crash recovery, replication</td>
+</tr>
+<tr>
+<td>Transaction Log</td>
+<td>CLOG (pg_xact/)</td>
+<td>Undo Tablespace</td>
+<td>Track transaction commit status</td>
+</tr>
+<tr>
+<td>Background Writer</td>
+<td>bgwriter</td>
+<td>DBWR</td>
+<td>Write dirty buffers to disk</td>
+</tr>
+<tr>
+<td>Log Writer</td>
+<td>WAL Writer</td>
+<td>LGWR</td>
+<td>Flush WAL buffer to disk</td>
+</tr>
+<tr>
+<td>Checkpoint</td>
+<td>Checkpointer</td>
+<td>CKPT</td>
+<td>Ensure data consistency on disk</td>
+</tr>
+<tr>
+<td>Archive</td>
+<td>WAL Archiver</td>
+<td>ARCH</td>
+<td>Archive WAL for backup/PITR</td>
+</tr>
+<tr>
+<td>Maintenance</td>
+<td>Autovacuum</td>
+<td>Segment Advisor</td>
+<td>Reclaim space, update statistics</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<p><em>Next Chapter: <a href="./Chapter-07-Database-Maintenance-Operations.md">Chapter 7 — Database Maintenance Operations</a></em></p>
+
+                </div>
+                <div class="article__footer">
+                    <button class="article__nav-btn" id="prevChapter2" aria-label="Previous chapter">← Previous Chapter</button>
+                    <button class="article__nav-btn article__nav-btn--primary" id="nextChapter2" aria-label="Next chapter">Next Chapter →</button>
+                </div>
+            </article>
+        </main>
+
+        <!-- Right-side TOC -->
+        <aside class="toc" id="tocPanel">
+            <div class="toc__header">On This Page</div>
+            <ul class="toc__list" id="tocList"></ul>
+        </aside>
+    </div>
+
+    <!-- Back to top -->
+    <button class="back-to-top" id="backToTop" aria-label="Back to top">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>
+    </button>
+
+    <script src="../js/main.js"></script>
+</body>
+</html>

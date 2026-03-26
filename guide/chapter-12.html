@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 12: High Availability and Replication | PostgreSQL DBA Guide</title>
+    <meta name="description" content="High Availability (HA) in PostgreSQL is traditionally achieved through Streaming Replication, where an active Primary server sends changes (Write-Ahead Log...">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐘</text></svg>">
+    
+    <link rel="canonical" href="https://your-domain.com/guide/chapter-12.html">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Chapter 12: High Availability and Replication | PostgreSQL DBA Guide">
+    <meta property="og:description" content="High Availability (HA) in PostgreSQL is traditionally achieved through Streaming Replication, where an active Primary server sends changes (Write-Ahead Log...">
+    <meta property="og:url" content="https://your-domain.com/guide/chapter-12.html">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Chapter 12: High Availability and Replication | PostgreSQL DBA Guide">
+    <meta name="twitter:description" content="High Availability (HA) in PostgreSQL is traditionally achieved through Streaming Replication, where an active Primary server sends changes (Write-Ahead Log...">
+    <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Chapter 12: High Availability and Replication | PostgreSQL DBA Guide",
+  "description": "High Availability (HA) in PostgreSQL is traditionally achieved through Streaming Replication, where an active Primary server sends changes (Write-Ahead Log...",
+  "url": "https://your-domain.com/guide/chapter-12.html",
+  "datePublished": "2024-01-01",
+  "author": {
+    "@type": "Person",
+    "name": "Samson J"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "PostgreSQL DBA Guide"
+  }
+}</script>
+</head>
+<body>
+    <!-- Top Header Bar -->
+    <header class="topbar" id="topbar">
+        <div class="topbar__left">
+            <button class="topbar__menu" id="sidebarToggle" aria-label="Toggle sidebar">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+            <a href="../index.html" class="topbar__brand" id="homeLink">
+                <span class="topbar__logo">🐘</span>
+                <span class="topbar__title">PostgreSQL DBA Guide</span>
+            </a>
+        </div>
+        <div class="topbar__search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="searchInput" placeholder="Search chapters..." autocomplete="off" aria-label="Search">
+            <kbd class="topbar__kbd">Ctrl+K</kbd>
+            <div class="search-results" id="searchResults"></div>
+        </div>
+        <div class="topbar__right">
+            <a href="https://github.com/oraclesysdba/PostgreSQL-DBA-Complete-Guide" class="topbar__link" target="_blank" rel="noopener" aria-label="GitHub">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+            </a>
+        </div>
+    </header>
+
+    <!-- Layout Container -->
+    <div class="layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <nav class="sidebar__nav" id="sidebarNav" aria-label="Chapter navigation">
+                <!-- Populated by JS -->
+            </nav>
+        </aside>
+
+        <!-- Sidebar Overlay (mobile) -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <!-- Main Content -->
+        <main class="content" id="content">
+            <!-- Welcome screen (shown initially) -->
+            <div class="welcome" id="welcomeScreen" style="display:none">
+                <div class="welcome__hero">
+                    <div class="welcome__icon">🐘</div>
+                    <h1 class="welcome__title">PostgreSQL DBA Complete Guide</h1>
+                    <p class="welcome__subtitle">A comprehensive 19-chapter reference for PostgreSQL database administrators. From fundamentals to production operations.</p>
+                    <p class="welcome__author">Author: <strong>Samson J</strong></p>
+                </div>
+                <div class="welcome__grid" id="welcomeGrid">
+                    <!-- Section cards populated by JS -->
+                </div>
+            </div>
+
+            <!-- Article view (shown when chapter selected) -->
+            <article class="article" id="articleView">
+                <div class="article__header">
+                    <div class="article__breadcrumb" id="breadcrumb"></div>
+                    <div class="article__nav-btns">
+                        <button class="article__nav-btn" id="prevChapter" aria-label="Previous chapter">← Previous</button>
+                        <button class="article__nav-btn" id="nextChapter" aria-label="Next chapter">Next →</button>
+                    </div>
+                </div>
+                <div class="article__body" id="articleBody">
+                    <div class="markdown-heading"><h1 class="heading-element">Chapter 12: High Availability and Replication</h1><a id="user-content-chapter-12-high-availability-and-replication" class="anchor" aria-label="Permalink: Chapter 12: High Availability and Replication" href="#chapter-12-high-availability-and-replication"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<hr>
+<p><strong>PostgreSQL DBA Complete Guide</strong>
+<em>Author: Samson J — <a href="https://www.linkedin.com/in/samson-j-997403234" rel="nofollow">LinkedIn Profile</a></em></p>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">12.1 PostgreSQL Replication Architecture</h2><a id="user-content-121-postgresql-replication-architecture" class="anchor" aria-label="Permalink: 12.1 PostgreSQL Replication Architecture" href="#121-postgresql-replication-architecture"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>High Availability (HA) in PostgreSQL is traditionally achieved through <strong>Streaming Replication</strong>, where an active Primary server sends changes (Write-Ahead Logs) to one or more Standby servers.</p>
+<pre><code>┌─────────────────────────────────────────────────────────────┐
+│                 Streaming Replication Architecture           │
+│                                                             │
+│  ┌─────────────────────┐          ┌─────────────────────┐  │
+│  │   PRIMARY           │          │   STANDBY           │  │
+│  │                     │          │                     │  │
+│  │  1. Client writes   │          │                     │  │
+│  │     Data (INSERT)   │          │                     │  │
+│  │         │           │          │                     │  │
+│  │         ▼           │          │                     │  │
+│  │  2. WAL Record      │          │                     │  │
+│  │     Written         │          │                     │  │
+│  │         │           │          │                     │  │
+│  │         ▼           │          │                     │  │
+│  │  3. WAL Sender     ◄── TCP ──► │ 4. WAL Receiver     │  │
+│  │     Process         │   5432   │    Process          │  │
+│  │                     │          │         │           │  │
+│  │                     │          │         ▼           │  │
+│  │                     │          │  5. Replay WAL      │  │
+│  │                     │          │     Records         │  │
+│  └─────────────────────┘          └─────────────────────┘  │
+│                                                             │
+│  ✅ Primary handles Reads &amp; Writes                          │
+│  ✅ Standby handles Reads only (Hot Standby)                │
+└─────────────────────────────────────────────────────────────┘
+</code></pre>
+<blockquote>
+<p><strong>💡 Oracle DBA Tip:</strong> Streaming replication is exactly analogous to <strong>Oracle Data Guard</strong> (Physical Standby). Logical replication is analogous to <strong>Oracle GoldenGate</strong>.</p>
+</blockquote>
+<div class="markdown-heading"><h2 class="heading-element">12.2 Synchronous vs. Asynchronous Replication</h2><a id="user-content-122-synchronous-vs-asynchronous-replication" class="anchor" aria-label="Permalink: 12.2 Synchronous vs. Asynchronous Replication" href="#122-synchronous-vs-asynchronous-replication"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>By default, PostgreSQL replication is <strong>asynchronous</strong>.</p>
+<div class="markdown-heading"><h3 class="heading-element">Asynchronous Replication (Default)</h3><a id="user-content-asynchronous-replication-default" class="anchor" aria-label="Permalink: Asynchronous Replication (Default)" href="#asynchronous-replication-default"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ol>
+<li>Client commits transaction.</li>
+<li>Primary writes to local WAL and acknowledges COMMIT to client.</li>
+<li>Primary streams WAL to Standby (in background).</li>
+</ol>
+<ul>
+<li>
+<strong>Pros:</strong> Fast, no impact on Primary's write performance. Primary stays fully available even if Standby crashes.</li>
+<li>
+<strong>Cons:</strong> Window of data loss if Primary crashes before WAL is sent to Standby.</li>
+</ul>
+<div class="markdown-heading"><h3 class="heading-element">Synchronous Replication</h3><a id="user-content-synchronous-replication" class="anchor" aria-label="Permalink: Synchronous Replication" href="#synchronous-replication"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ol>
+<li>Client commits transaction.</li>
+<li>Primary writes to local WAL.</li>
+<li>Primary streams WAL to Standby.</li>
+<li>Primary <strong>waits</strong> for Standby to acknowledge receipt (or flush) of WAL.</li>
+<li>Primary acknowledges COMMIT to client.</li>
+</ol>
+<ul>
+<li>
+<strong>Pros:</strong> Zero data loss (RPO = 0). Guaranteed consistency.</li>
+<li>
+<strong>Cons:</strong> Write latency increases (waits for network RTT + Standby disk). If Standby goes down, Primary <strong>blocks all writes</strong> unless configured carefully.</li>
+</ul>
+<div class="markdown-heading"><h3 class="heading-element">Configuring Synchronous Replication</h3><a id="user-content-configuring-synchronous-replication" class="anchor" aria-label="Permalink: Configuring Synchronous Replication" href="#configuring-synchronous-replication"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-ini"><pre><span class="pl-c"><span class="pl-c">#</span> On Primary (postgresql.conf)</span>
+<span class="pl-k">synchronous_standby_names</span> = <span class="pl-s"><span class="pl-pds">'</span>standby1<span class="pl-pds">'</span></span>         <span class="pl-c"><span class="pl-c">#</span> Name of the standby</span>
+<span class="pl-k">synchronous_commit</span> = on                        <span class="pl-c"><span class="pl-c">#</span> 'on'(flush), 'remote_write'(OS cache), 'remote_apply'</span>
+
+<span class="pl-c"><span class="pl-c">#</span> Avoid Primary blocking if all standbys die:</span>
+<span class="pl-c"><span class="pl-c">#</span> Use multiple standbys or 'ANY 1 (standby1, standby2)'</span></pre></div>
+<div class="markdown-heading"><h2 class="heading-element">12.3 Setting Up Streaming Replication</h2><a id="user-content-123-setting-up-streaming-replication" class="anchor" aria-label="Permalink: 12.3 Setting Up Streaming Replication" href="#123-setting-up-streaming-replication"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 class="heading-element">Step 1: Configure the Primary Server</h3><a id="user-content-step-1-configure-the-primary-server" class="anchor" aria-label="Permalink: Step 1: Configure the Primary Server" href="#step-1-configure-the-primary-server"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-ini"><pre><span class="pl-c"><span class="pl-c">#</span> postgresql.conf</span>
+<span class="pl-k">listen_addresses</span> = <span class="pl-s"><span class="pl-pds">'</span>*<span class="pl-pds">'</span></span>
+<span class="pl-k">wal_level</span> = replica
+<span class="pl-k">max_wal_senders</span> = 10                <span class="pl-c"><span class="pl-c">#</span> Max concurrent standby connections</span>
+<span class="pl-k">max_replication_slots</span> = 10          <span class="pl-c"><span class="pl-c">#</span> Number of replication slots</span>
+
+<span class="pl-c"><span class="pl-c">#</span> Set up archiving (Highly recommended)</span>
+<span class="pl-k">archive_mode</span> = on
+<span class="pl-k">archive_command</span> = <span class="pl-s"><span class="pl-pds">'</span>cp %p /archive/wal/%f<span class="pl-pds">'</span></span></pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Step 2: Allow Standby to Connect (pg_hba.conf)</h3><a id="user-content-step-2-allow-standby-to-connect-pg_hbaconf" class="anchor" aria-label="Permalink: Step 2: Allow Standby to Connect (pg_hba.conf)" href="#step-2-allow-standby-to-connect-pg_hbaconf"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<pre><code># TYPE    DATABASE        USER            ADDRESS                 METHOD
+host      replication     repl_user       10.0.1.20/32            scram-sha-256
+</code></pre>
+<div class="markdown-heading"><h3 class="heading-element">Step 3: Create replication user</h3><a id="user-content-step-3-create-replication-user" class="anchor" aria-label="Permalink: Step 3: Create replication user" href="#step-3-create-replication-user"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre>CREATE ROLE repl_user WITH REPLICATION LOGIN PASSWORD <span class="pl-s"><span class="pl-pds">'</span>Repl_P@ss123<span class="pl-pds">'</span></span>;</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Step 4: Take Base Backup from Standby</h3><a id="user-content-step-4-take-base-backup-from-standby" class="anchor" aria-label="Permalink: Step 4: Take Base Backup from Standby" href="#step-4-take-base-backup-from-standby"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Run this on the <strong>Standby</strong> server:</p>
+<div class="highlight highlight-source-shell"><pre><span class="pl-c"><span class="pl-c">#</span> Ensure Standby directory is empty</span>
+rm -rf /var/lib/pgsql/17/data/<span class="pl-k">*</span>
+
+<span class="pl-c"><span class="pl-c">#</span> Use pg_basebackup to clone the Primary</span>
+pg_basebackup -h 10.0.1.10 -D /var/lib/pgsql/17/data -U repl_user -v -P -Xs -R</pre></div>
+<p>The <code>-R</code> flag automatically creates the <code>standby.signal</code> file and writes connection information to <code>postgresql.auto.conf</code> on the Standby:</p>
+<div class="highlight highlight-source-ini"><pre><span class="pl-c"><span class="pl-c">#</span> Generated automatically by pg_basebackup -R</span>
+<span class="pl-k">primary_conninfo</span> = <span class="pl-s"><span class="pl-pds">'</span>host=10.0.1.10 port=5432 user=repl_user password=Repl_P@ss123<span class="pl-pds">'</span></span></pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Step 5: Start the Standby</h3><a id="user-content-step-5-start-the-standby" class="anchor" aria-label="Permalink: Step 5: Start the Standby" href="#step-5-start-the-standby"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-shell"><pre>sudo systemctl start postgresql-17</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Step 6: Monitor Replication</h3><a id="user-content-step-6-monitor-replication" class="anchor" aria-label="Permalink: Step 6: Monitor Replication" href="#step-6-monitor-replication"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> On Primary</span>
+<span class="pl-k">SELECT</span> <span class="pl-k">*</span> <span class="pl-k">FROM</span> pg_stat_replication;
+
+<span class="pl-c"><span class="pl-c">--</span> View replication lag (in bytes)</span>
+<span class="pl-k">SELECT</span> 
+    client_addr, 
+    state, 
+    sync_state, 
+    pg_wal_lsn_diff(pg_current_wal_lsn(), replay_lsn) <span class="pl-k">AS</span> replication_lag_bytes
+<span class="pl-k">FROM</span> pg_stat_replication;
+
+<span class="pl-c"><span class="pl-c">--</span> On Standby</span>
+<span class="pl-k">SELECT</span> <span class="pl-k">*</span> <span class="pl-k">FROM</span> pg_stat_wal_receiver;
+
+<span class="pl-c"><span class="pl-c">--</span> Check if Standby is in recovery</span>
+<span class="pl-k">SELECT</span> pg_is_in_recovery();</pre></div>
+<div class="markdown-heading"><h2 class="heading-element">12.4 Replication Slots</h2><a id="user-content-124-replication-slots" class="anchor" aria-label="Permalink: 12.4 Replication Slots" href="#124-replication-slots"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>In normal replication, if the Standby disconnects, the Primary continues writing WAL. If the Primary exhausts <code>max_wal_size</code> or <code>wal_keep_size</code>, it may recycle (delete) WAL files before the Standby reconnects.
+The Standby is then permanently broken and must be rebuilt from scratch.</p>
+<p><strong>Replication Slots</strong> solve this. They guarantee the Primary will retain WAL files until the Standby explicitly acknowledges receiving them.</p>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> 1. Create a physical replication slot on Primary</span>
+<span class="pl-k">SELECT</span> pg_create_physical_replication_slot(<span class="pl-s"><span class="pl-pds">'</span>standby1_slot<span class="pl-pds">'</span></span>);
+
+<span class="pl-c"><span class="pl-c">--</span> 2. Configure Standby to use the slot (in postgresql.auto.conf)</span>
+primary_slot_name <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">'</span>standby1_slot<span class="pl-pds">'</span></span>
+
+<span class="pl-c"><span class="pl-c">--</span> Restart Standby</span>
+
+<span class="pl-c"><span class="pl-c">--</span> 3. Monitor slots on Primary</span>
+<span class="pl-k">SELECT</span> slot_name, plugin, slot_type, active, restart_lsn 
+<span class="pl-k">FROM</span> pg_replication_slots;</pre></div>
+<blockquote>
+<p><strong><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji> Warning:</strong> If a Standby using a slot goes down permanently, the Primary will never delete WAL files. The Primary's disk will eventually fill up and crash! Monitor <code>pg_replication_slots.active</code> and drop orphaned slots: <code>SELECT pg_drop_replication_slot('standby1_slot');</code></p>
+</blockquote>
+<div class="markdown-heading"><h2 class="heading-element">12.5 Failover and Switchover Concepts</h2><a id="user-content-125-failover-and-switchover-concepts" class="anchor" aria-label="Permalink: 12.5 Failover and Switchover Concepts" href="#125-failover-and-switchover-concepts"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 class="heading-element">Failover (Unplanned)</h3><a id="user-content-failover-unplanned" class="anchor" aria-label="Permalink: Failover (Unplanned)" href="#failover-unplanned"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>When the Primary crashes unexpectedly, you promote the Standby to become the new Primary.</p>
+<div class="highlight highlight-source-shell"><pre><span class="pl-c"><span class="pl-c">#</span> On Standby</span>
+pg_ctl promote -D /var/lib/pgsql/17/data
+<span class="pl-c"><span class="pl-c">#</span> OR via SQL:</span>
+<span class="pl-c"><span class="pl-c">#</span> SELECT pg_promote();</span></pre></div>
+<p>The server drops the <code>standby.signal</code> file and begins accepting writes. The old Primary cannot simply rejoin as a Standby; it must be rebuilt (often using <code>pg_rewind</code>).</p>
+<div class="markdown-heading"><h3 class="heading-element">pg_rewind</h3><a id="user-content-pg_rewind" class="anchor" aria-label="Permalink: pg_rewind" href="#pg_rewind"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>If the old Primary comes back online after a failover, it has diverging disk blocks. <code>pg_rewind</code> cleverly synchronizes the old Primary back to the <em>new</em> Primary without copying the entire database, similar to Oracle's <code>FLASHBACK DATABASE</code>.</p>
+<div class="highlight highlight-source-shell"><pre><span class="pl-c"><span class="pl-c">#</span> On OLD Primary (while stopped)</span>
+pg_rewind --target-pgdata=/var/lib/pgsql/17/data \
+          --source-server=<span class="pl-s"><span class="pl-pds">'</span>host=10.0.1.20 port=5432 user=repl_user dbname=postgres<span class="pl-pds">'</span></span></pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Switchover (Planned)</h3><a id="user-content-switchover-planned" class="anchor" aria-label="Permalink: Switchover (Planned)" href="#switchover-planned"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Controlled role reversal for maintenance:</p>
+<ol>
+<li>Stop applications</li>
+<li>Stop Primary gracefully (<code>pg_ctl stop -m fast</code>)</li>
+<li>Ensure Standby has replayed all WAL</li>
+<li>Promote Standby</li>
+<li>Use <code>pg_rewind</code> (or rebuild) the old Primary as the new Standby</li>
+<li>Re-point applications</li>
+</ol>
+<div class="markdown-heading"><h3 class="heading-element">Automated Failover Tools</h3><a id="user-content-automated-failover-tools" class="anchor" aria-label="Permalink: Automated Failover Tools" href="#automated-failover-tools"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Manual failover is dangerous and slow. In production, use third-party tools for high availability:</p>
+<ol>
+<li>
+<strong>Patroni</strong> (Industry standard. Uses etcd/Consul/ZooKeeper for distributed consensus)</li>
+<li>
+<strong>Repmgr</strong> (Simpler, good for specific setups)</li>
+<li>
+<strong>Keepalived + Scripts</strong> (Legacy, error-prone)</li>
+</ol>
+<div class="markdown-heading"><h2 class="heading-element">12.6 Logical Replication</h2><a id="user-content-126-logical-replication" class="anchor" aria-label="Permalink: 12.6 Logical Replication" href="#126-logical-replication"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>While streaming physical replication copies <em>everything</em> block-for-block, <strong>Logical Replication</strong> decodes WAL into SQL-like changes (INSERT, UPDATE, DELETE) and applies them.</p>
+<div class="markdown-heading"><h3 class="heading-element">Use Cases for Logical Replication</h3><a id="user-content-use-cases-for-logical-replication" class="anchor" aria-label="Permalink: Use Cases for Logical Replication" href="#use-cases-for-logical-replication"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ul>
+<li>Replicating specific tables or schemas (not the whole cluster)</li>
+<li>Replicating between different major PostgreSQL versions (e.g., PG 12 → PG 17)</li>
+<li>Replicating to a data warehouse (e.g., PostgreSQL → Kafka, Snowflake)</li>
+<li>Multi-master active-active architectures (very complex, requires conflict resolution)</li>
+</ul>
+<div class="markdown-heading"><h3 class="heading-element">Setting up Logical Replication (Publisher / Subscriber)</h3><a id="user-content-setting-up-logical-replication-publisher--subscriber" class="anchor" aria-label="Permalink: Setting up Logical Replication (Publisher / Subscriber)" href="#setting-up-logical-replication-publisher--subscriber"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p><strong>On the Primary (Publisher):</strong></p>
+<div class="highlight highlight-source-ini"><pre><span class="pl-c"><span class="pl-c">#</span> postgresql.conf</span>
+<span class="pl-k">wal_level</span> = logical</pre></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Create publication for specific tables</span>
+CREATE PUBLICATION pub_sales FOR TABLE orders, customers;
+
+<span class="pl-c"><span class="pl-c">--</span> Alternatively: Create publication for all tables</span>
+CREATE PUBLICATION pub_all_tables FOR ALL TABLES;</pre></div>
+<p><strong>On the Target (Subscriber):</strong>
+<em>The schema/tables must already exist on the subscriber!</em></p>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Create subscription (automatically starts copying initial data, then streams changes)</span>
+CREATE SUBSCRIPTION sub_sales 
+    CONNECTION <span class="pl-s"><span class="pl-pds">'</span>host=10.0.1.10 port=5432 user=repl_user dbname=sales_db<span class="pl-pds">'</span></span> 
+    PUBLICATION pub_sales;
+
+<span class="pl-c"><span class="pl-c">--</span> Monitor subscription</span>
+<span class="pl-k">SELECT</span> <span class="pl-k">*</span> <span class="pl-k">FROM</span> pg_stat_subscription;</pre></div>
+<div class="markdown-heading"><h2 class="heading-element">12.7 Chapter Summary</h2><a id="user-content-127-chapter-summary" class="anchor" aria-label="Permalink: 12.7 Chapter Summary" href="#127-chapter-summary"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Physical Streaming</th>
+<th>Logical Replication</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unit of Replication</td>
+<td>Entire Instance (Cluster)</td>
+<td>Tables / Schemas</td>
+</tr>
+<tr>
+<td>Version Requirement</td>
+<td>Exact same major version</td>
+<td>Cross-version supported</td>
+</tr>
+<tr>
+<td>Architecture Uses</td>
+<td>High Availability, DR</td>
+<td>Upgrades, BI loading</td>
+</tr>
+<tr>
+<td>Standby Database</td>
+<td>Read-only</td>
+<td>Read-Write</td>
+</tr>
+<tr>
+<td>DDL Replication</td>
+<td>Yes</td>
+<td>No (requires manual management)</td>
+</tr>
+<tr>
+<td>Slot Required</td>
+<td>Optional (but recommended)</td>
+<td>Mandatory (managed automatically)</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<p><em>Next Chapter: <a href="./Chapter-13-Database-Upgrade.md">Chapter 13 — Database Upgrade</a></em></p>
+
+                </div>
+                <div class="article__footer">
+                    <button class="article__nav-btn" id="prevChapter2" aria-label="Previous chapter">← Previous Chapter</button>
+                    <button class="article__nav-btn article__nav-btn--primary" id="nextChapter2" aria-label="Next chapter">Next Chapter →</button>
+                </div>
+            </article>
+        </main>
+
+        <!-- Right-side TOC -->
+        <aside class="toc" id="tocPanel">
+            <div class="toc__header">On This Page</div>
+            <ul class="toc__list" id="tocList"></ul>
+        </aside>
+    </div>
+
+    <!-- Back to top -->
+    <button class="back-to-top" id="backToTop" aria-label="Back to top">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>
+    </button>
+
+    <script src="../js/main.js"></script>
+</body>
+</html>

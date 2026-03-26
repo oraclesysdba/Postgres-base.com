@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Category — postgres-base</title>
+    <meta name="description" content="Browse PostgreSQL articles by category">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐘</text></svg>">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header" id="header">
+        <div class="container">
+            <div class="header__inner">
+                <a href="index.html" class="header__logo">
+                    <div class="header__logo-icon">🐘</div>
+                    postgres-base
+                </a>
+                <nav class="header__nav">
+                    <a href="index.html#categories" class="header__link">Categories</a>
+                    <a href="category.html?cat=sql" class="header__link">SQL</a>
+                    <a href="category.html?cat=plpgsql" class="header__link">PL/pgSQL</a>
+                    <a href="category.html?cat=dba" class="header__link">DBA</a>
+                    <a href="category.html?cat=scripts" class="header__link">Scripts</a>
+                    <a href="category.html?cat=performance" class="header__link">Performance</a>
+                </nav>
+                <div class="header__search">
+                    <span>🔍</span>
+                    <input type="text" placeholder="Search articles..." id="searchInput">
+                    <span class="header__search-kbd">Ctrl+K</span>
+                </div>
+                <button class="header__menu-btn" id="menuBtn">☰</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mobile Nav -->
+    <div class="mobile-nav" id="mobileNav">
+        <button class="mobile-nav__close" id="mobileNavClose">✕</button>
+        <a href="index.html" class="mobile-nav__link">Home</a>
+        <a href="category.html?cat=sql" class="mobile-nav__link">SQL</a>
+        <a href="category.html?cat=plpgsql" class="mobile-nav__link">PL/pgSQL</a>
+        <a href="category.html?cat=dba" class="mobile-nav__link">DBA</a>
+        <a href="category.html?cat=scripts" class="mobile-nav__link">Scripts</a>
+    </div>
+
+    <!-- Category Content -->
+    <section class="section">
+        <div class="container">
+            <div class="article__breadcrumb">
+                <a href="index.html">Home</a>
+                <span>›</span>
+                <span id="categoryName">Category</span>
+            </div>
+            <div class="section__header" style="text-align:left">
+                <h1 class="section__title" id="categoryTitle">Category</h1>
+                <p class="section__subtitle" id="categoryDesc">Articles in this category</p>
+            </div>
+            <div class="article-list stagger" id="articleList">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer__inner">
+                <div class="footer__copyright">© 2026 postgres-base — A PostgreSQL DBA Reference</div>
+                <div class="footer__links">
+                    <a href="https://www.postgresql.org/docs/" class="footer__link" target="_blank">PG Docs</a>
+                    <a href="https://wiki.postgresql.org" class="footer__link" target="_blank">PG Wiki</a>
+                    <a href="#" class="footer__link">About</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/app.js"></script>
+    <script src="js/category.js"></script>
+</body>
+</html>

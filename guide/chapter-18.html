@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 18: AWS RDS for PostgreSQL | PostgreSQL DBA Guide</title>
+    <meta name="description" content="Amazon Relational Database Service (RDS) is a fully managed database service. AWS handles the OS, patching, backups, and high availability, allowing the DB...">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐘</text></svg>">
+    
+    <link rel="canonical" href="https://your-domain.com/guide/chapter-18.html">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Chapter 18: AWS RDS for PostgreSQL | PostgreSQL DBA Guide">
+    <meta property="og:description" content="Amazon Relational Database Service (RDS) is a fully managed database service. AWS handles the OS, patching, backups, and high availability, allowing the DB...">
+    <meta property="og:url" content="https://your-domain.com/guide/chapter-18.html">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Chapter 18: AWS RDS for PostgreSQL | PostgreSQL DBA Guide">
+    <meta name="twitter:description" content="Amazon Relational Database Service (RDS) is a fully managed database service. AWS handles the OS, patching, backups, and high availability, allowing the DB...">
+    <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Chapter 18: AWS RDS for PostgreSQL | PostgreSQL DBA Guide",
+  "description": "Amazon Relational Database Service (RDS) is a fully managed database service. AWS handles the OS, patching, backups, and high availability, allowing the DB...",
+  "url": "https://your-domain.com/guide/chapter-18.html",
+  "datePublished": "2024-01-01",
+  "author": {
+    "@type": "Person",
+    "name": "Samson J"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "PostgreSQL DBA Guide"
+  }
+}</script>
+</head>
+<body>
+    <!-- Top Header Bar -->
+    <header class="topbar" id="topbar">
+        <div class="topbar__left">
+            <button class="topbar__menu" id="sidebarToggle" aria-label="Toggle sidebar">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+            <a href="../index.html" class="topbar__brand" id="homeLink">
+                <span class="topbar__logo">🐘</span>
+                <span class="topbar__title">PostgreSQL DBA Guide</span>
+            </a>
+        </div>
+        <div class="topbar__search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="searchInput" placeholder="Search chapters..." autocomplete="off" aria-label="Search">
+            <kbd class="topbar__kbd">Ctrl+K</kbd>
+            <div class="search-results" id="searchResults"></div>
+        </div>
+        <div class="topbar__right">
+            <a href="https://github.com/oraclesysdba/PostgreSQL-DBA-Complete-Guide" class="topbar__link" target="_blank" rel="noopener" aria-label="GitHub">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+            </a>
+        </div>
+    </header>
+
+    <!-- Layout Container -->
+    <div class="layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <nav class="sidebar__nav" id="sidebarNav" aria-label="Chapter navigation">
+                <!-- Populated by JS -->
+            </nav>
+        </aside>
+
+        <!-- Sidebar Overlay (mobile) -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <!-- Main Content -->
+        <main class="content" id="content">
+            <!-- Welcome screen (shown initially) -->
+            <div class="welcome" id="welcomeScreen" style="display:none">
+                <div class="welcome__hero">
+                    <div class="welcome__icon">🐘</div>
+                    <h1 class="welcome__title">PostgreSQL DBA Complete Guide</h1>
+                    <p class="welcome__subtitle">A comprehensive 19-chapter reference for PostgreSQL database administrators. From fundamentals to production operations.</p>
+                    <p class="welcome__author">Author: <strong>Samson J</strong></p>
+                </div>
+                <div class="welcome__grid" id="welcomeGrid">
+                    <!-- Section cards populated by JS -->
+                </div>
+            </div>
+
+            <!-- Article view (shown when chapter selected) -->
+            <article class="article" id="articleView">
+                <div class="article__header">
+                    <div class="article__breadcrumb" id="breadcrumb"></div>
+                    <div class="article__nav-btns">
+                        <button class="article__nav-btn" id="prevChapter" aria-label="Previous chapter">← Previous</button>
+                        <button class="article__nav-btn" id="nextChapter" aria-label="Next chapter">Next →</button>
+                    </div>
+                </div>
+                <div class="article__body" id="articleBody">
+                    <div class="markdown-heading"><h1 class="heading-element">Chapter 18: AWS RDS for PostgreSQL</h1><a id="user-content-chapter-18-aws-rds-for-postgresql" class="anchor" aria-label="Permalink: Chapter 18: AWS RDS for PostgreSQL" href="#chapter-18-aws-rds-for-postgresql"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<hr>
+<p><strong>PostgreSQL DBA Complete Guide</strong>
+<em>Author: Samson J — <a href="https://www.linkedin.com/in/samson-j-997403234" rel="nofollow">LinkedIn Profile</a></em></p>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">18.1 Introduction to Amazon RDS</h2><a id="user-content-181-introduction-to-amazon-rds" class="anchor" aria-label="Permalink: 18.1 Introduction to Amazon RDS" href="#181-introduction-to-amazon-rds"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Amazon Relational Database Service (RDS) is a fully managed database service. AWS handles the OS, patching, backups, and high availability, allowing the DBA to focus on schema design, query tuning, and application performance.</p>
+<div class="markdown-heading"><h3 class="heading-element">RDS vs. Self-Hosted (EC2/On-Prem)</h3><a id="user-content-rds-vs-self-hosted-ec2on-prem" class="anchor" aria-label="Permalink: RDS vs. Self-Hosted (EC2/On-Prem)" href="#rds-vs-self-hosted-ec2on-prem"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>RDS for PostgreSQL</th>
+<th>Self-Hosted PostgreSQL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>OS Access (SSH/Root)</strong></td>
+<td>❌ No</td>
+<td>✅ Yes</td>
+</tr>
+<tr>
+<td><strong>Backups</strong></td>
+<td>✅ Automated (Snapshots)</td>
+<td><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji> Manual (pgBackRest/pg_dump)</td>
+</tr>
+<tr>
+<td><strong>High Availability</strong></td>
+<td>✅ Multi-AZ (1-click)</td>
+<td><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji> Manual (Patroni, Streaming Rep)</td>
+</tr>
+<tr>
+<td><strong>Extensions</strong></td>
+<td><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji> Only AWS-approved list</td>
+<td>✅ Any extension allowed</td>
+</tr>
+<tr>
+<td><strong>File System Access</strong></td>
+<td>❌ No (<code>pg_wal</code> is hidden)</td>
+<td>✅ Yes</td>
+</tr>
+<tr>
+<td><strong>Superuser Privileges</strong></td>
+<td><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji> <code>rds_superuser</code> (Limited)</td>
+<td>✅ True <code>postgres</code> superuser</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>💡 Oracle DBA Tip:</strong> Working in RDS is similar to working with an Oracle PDB (Pluggable Database) in a multi-tenant environment where you don't control the CDB or the host OS. You cannot use tools like <code>strace</code>, <code>perf</code>, or edit <code>postgresql.conf</code> directly on the server.</p>
+</blockquote>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">18.2 RDS Architecture</h2><a id="user-content-182-rds-architecture" class="anchor" aria-label="Permalink: 18.2 RDS Architecture" href="#182-rds-architecture"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 class="heading-element">Storage Types</h3><a id="user-content-storage-types" class="anchor" aria-label="Permalink: Storage Types" href="#storage-types"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ol>
+<li>
+<strong>General Purpose (gp3):</strong> Baseline performance with scalable IOPS/throughput. Best for most workloads.</li>
+<li>
+<strong>Provisioned IOPS (io2 Block Express):</strong> For mission-critical, high-I/O workloads demanding microsecond latency.</li>
+<li>
+<strong>Magnetic:</strong> Legacy, avoid.</li>
+</ol>
+<div class="markdown-heading"><h3 class="heading-element">Multi-AZ Deployments</h3><a id="user-content-multi-az-deployments" class="anchor" aria-label="Permalink: Multi-AZ Deployments" href="#multi-az-deployments"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ul>
+<li>When enabled, AWS synchronously replicates the data to a standby instance in a different Availability Zone (AZ).</li>
+<li>If the primary fails, AWS automatically updates the DNS endpoint to point to the standby. Failover usually takes 60-120 seconds.</li>
+<li>Multi-AZ standbys cannot be used for read operations!</li>
+</ul>
+<div class="markdown-heading"><h3 class="heading-element">Read Replicas</h3><a id="user-content-read-replicas" class="anchor" aria-label="Permalink: Read Replicas" href="#read-replicas"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ul>
+<li>Read replicas use asynchronous streaming replication.</li>
+<li>You can create up to 15 read replicas (Standard) or more (Aurora).</li>
+<li>Unlike the Multi-AZ standby, read replicas <strong>can</strong> serve SELECT traffic.</li>
+</ul>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">18.3 Managing RDS Configuration (Parameter Groups)</h2><a id="user-content-183-managing-rds-configuration-parameter-groups" class="anchor" aria-label="Permalink: 18.3 Managing RDS Configuration (Parameter Groups)" href="#183-managing-rds-configuration-parameter-groups"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>You cannot SSH into an RDS instance to edit <code>postgresql.conf</code> or <code>pg_hba.conf</code>. AWS uses <strong>Parameter Groups</strong> instead.</p>
+<div class="markdown-heading"><h3 class="heading-element">Navigating Parameter Groups</h3><a id="user-content-navigating-parameter-groups" class="anchor" aria-label="Permalink: Navigating Parameter Groups" href="#navigating-parameter-groups"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ol>
+<li>Open the AWS RDS Console.</li>
+<li>Go to <strong>Parameter groups</strong>.</li>
+<li>Create a custom parameter group (e.g., <code>pg17-production</code>).</li>
+<li>Modify parameters (e.g., set <code>shared_buffers</code>, <code>work_mem</code>).</li>
+<li>Attach the group to the RDS instance and reboot.</li>
+</ol>
+<div class="markdown-heading"><h3 class="heading-element">Key RDS-Specific Parameters</h3><a id="user-content-key-rds-specific-parameters" class="anchor" aria-label="Permalink: Key RDS-Specific Parameters" href="#key-rds-specific-parameters"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ul>
+<li>
+<code>rds.logical_replication</code>: Set to <code>1</code> to enable logical replication (changes <code>wal_level</code> to <code>logical</code>). Requires a reboot.</li>
+<li>
+<code>rds.force_autovacuum_logging_level</code>: Logs autovacuum activities.</li>
+</ul>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">18.4 Connecting and Administration</h2><a id="user-content-184-connecting-and-administration" class="anchor" aria-label="Permalink: 18.4 Connecting and Administration" href="#184-connecting-and-administration"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Since you don't have SSH access, all administration must be done via SQL connections (<code>psql</code>, pgAdmin, or DBeaver).</p>
+<div class="markdown-heading"><h3 class="heading-element">The rds_superuser Role</h3><a id="user-content-the-rds_superuser-role" class="anchor" aria-label="Permalink: The rds_superuser Role" href="#the-rds_superuser-role"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>When you create an RDS instance, the master user is granted the <code>rds_superuser</code> role. This is the highest privilege available, but it is <strong>not</strong> a true PostgreSQL superuser.
+For example, <code>rds_superuser</code> cannot:</p>
+<ul>
+<li>Read files outside the database directory.</li>
+<li>Run C-language functions directly.</li>
+<li>Modify certain system catalogs.</li>
+</ul>
+<div class="markdown-heading"><h3 class="heading-element">Killing Connections in RDS</h3><a id="user-content-killing-connections-in-rds" class="anchor" aria-label="Permalink: Killing Connections in RDS" href="#killing-connections-in-rds"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Since you can't use <code>kill -9</code> on the OS level, you use SQL:</p>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> View active queries</span>
+<span class="pl-k">SELECT</span> pid, usename, state, query 
+<span class="pl-k">FROM</span> pg_stat_activity 
+<span class="pl-k">WHERE</span> state <span class="pl-k">!=</span> <span class="pl-s"><span class="pl-pds">'</span>idle<span class="pl-pds">'</span></span>;
+
+<span class="pl-c"><span class="pl-c">--</span> Cancel a query gracefully</span>
+<span class="pl-k">SELECT</span> pg_cancel_backend(<span class="pl-c1">12345</span>);
+
+<span class="pl-c"><span class="pl-c">--</span> Terminate the connection brutally</span>
+<span class="pl-k">SELECT</span> pg_terminate_backend(<span class="pl-c1">12345</span>);</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Viewing Logs</h3><a id="user-content-viewing-logs" class="anchor" aria-label="Permalink: Viewing Logs" href="#viewing-logs"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Logs (<code>postgresql.log</code>) are accessed via the AWS Console, AWS CLI, or CloudWatch Logs.</p>
+<div class="highlight highlight-source-shell"><pre><span class="pl-c"><span class="pl-c">#</span> AWS CLI example to tail the current log</span>
+aws rds download-db-log-file-portion \
+    --db-instance-identifier my-prod-db \
+    --log-file-name error/postgresql.log.2024-06-15-10 \
+    --tail</pre></div>
+<p>To enable extensive logging in your Parameter Group:</p>
+<div class="highlight highlight-source-ini"><pre><span class="pl-k">log_min_duration_statement</span> = 1000
+<span class="pl-k">log_statement</span> = <span class="pl-s"><span class="pl-pds">'</span>ddl<span class="pl-pds">'</span></span>
+<span class="pl-k">log_lock_waits</span> = 1</pre></div>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">18.5 Monitoring with Performance Insights</h2><a id="user-content-185-monitoring-with-performance-insights" class="anchor" aria-label="Permalink: 18.5 Monitoring with Performance Insights" href="#185-monitoring-with-performance-insights"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Database monitoring is crucial in RDS because OS tools aren't available.</p>
+<ol>
+<li>
+<strong>CloudWatch Metrics:</strong> Shows OS-level stats (CPU, Freeable Memory, Read/Write IOPS, Network Throughput).</li>
+<li>
+<strong>Performance Insights (PI):</strong> The primary tool for query tuning.
+<ul>
+<li>Shows "Average Active Sessions" (AAS).</li>
+<li>Identifies the top SQL statements consuming database load.</li>
+<li>Shows wait events (e.g., <code>IO:DataFileRead</code>, <code>LWLock:buffer_mapping</code>).</li>
+</ul>
+</li>
+</ol>
+<blockquote>
+<p><strong>💡 Oracle DBA Tip:</strong> Performance Insights is the AWS RDS equivalent of Oracle's AWR (Automatic Workload Repository) and Active Session History (ASH).</p>
+</blockquote>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">18.6 Extensions in RDS</h2><a id="user-content-186-extensions-in-rds" class="anchor" aria-label="Permalink: 18.6 Extensions in RDS" href="#186-extensions-in-rds"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>RDS supports over 80 extensions, but they must be approved by AWS.</p>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> View allowed extensions</span>
+SHOW <span class="pl-c1">rds</span>.<span class="pl-c1">extensions</span>;
+
+<span class="pl-c"><span class="pl-c">--</span> Install the pg_stat_statements extension (Requires Parameter Group modification first)</span>
+CREATE EXTENSION pg_stat_statements;
+
+<span class="pl-c"><span class="pl-c">--</span> Install PostGIS</span>
+CREATE EXTENSION postgis;
+CREATE EXTENSION fuzzystrmatch;
+CREATE EXTENSION postgis_tiger_geocoder;
+CREATE EXTENSION postgis_topology;</pre></div>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">18.7 Backups and Restores</h2><a id="user-content-187-backups-and-restores" class="anchor" aria-label="Permalink: 18.7 Backups and Restores" href="#187-backups-and-restores"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>RDS handles physical backups automatically using snapshots.</p>
+<div class="markdown-heading"><h3 class="heading-element">Automated Backups</h3><a id="user-content-automated-backups" class="anchor" aria-label="Permalink: Automated Backups" href="#automated-backups"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ul>
+<li>Stored in S3 (highly durable).</li>
+<li>Retention period: 0 to 35 days.</li>
+<li>Continuous WAL archiving allows Point-In-Time Recovery (PITR) to any second within the retention window.</li>
+</ul>
+<div class="markdown-heading"><h3 class="heading-element">Manual Snapshots</h3><a id="user-content-manual-snapshots" class="anchor" aria-label="Permalink: Manual Snapshots" href="#manual-snapshots"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ul>
+<li>Can be taken at any time and kept forever until manually deleted.</li>
+</ul>
+<div class="markdown-heading"><h3 class="heading-element">Restoring (The Catch)</h3><a id="user-content-restoring-the-catch" class="anchor" aria-label="Permalink: Restoring (The Catch)" href="#restoring-the-catch"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>When you perform a PITR or restore a snapshot, <strong>RDS creates a completely new instance with a new endpoint URL.</strong> You cannot restore data "in-place" over the existing instance. You must wait for the new instance to spin up, and then switch your application's connection string to the new URL.</p>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">18.8 Chapter Summary</h2><a id="user-content-188-chapter-summary" class="anchor" aria-label="Permalink: 18.8 Chapter Summary" href="#188-chapter-summary"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>RDS Feature</th>
+<th>Description</th>
+<th>Difference from Self-Hosted</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Configuration</td>
+<td>Parameter Groups</td>
+<td>No <code>postgresql.conf</code> access</td>
+</tr>
+<tr>
+<td>High Availability</td>
+<td>Multi-AZ (Sync)</td>
+<td>Managed by AWS</td>
+</tr>
+<tr>
+<td>Read Scalability</td>
+<td>Read Replicas (Async)</td>
+<td>Easy 1-click creation</td>
+</tr>
+<tr>
+<td>Tuning</td>
+<td>Performance Insights</td>
+<td>AWR/ASH equivalent</td>
+</tr>
+<tr>
+<td>Recovery</td>
+<td>Snapshots / PITR</td>
+<td>Always creates a <em>new</em> instance</td>
+</tr>
+<tr>
+<td>File Access</td>
+<td>None</td>
+<td>Can't load extensions manually</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<p><em>Next Chapter: <a href="./Chapter-19-PostgreSQL-DBA-Tools.md">Chapter 19 — PostgreSQL DBA Tools</a></em></p>
+
+                </div>
+                <div class="article__footer">
+                    <button class="article__nav-btn" id="prevChapter2" aria-label="Previous chapter">← Previous Chapter</button>
+                    <button class="article__nav-btn article__nav-btn--primary" id="nextChapter2" aria-label="Next chapter">Next Chapter →</button>
+                </div>
+            </article>
+        </main>
+
+        <!-- Right-side TOC -->
+        <aside class="toc" id="tocPanel">
+            <div class="toc__header">On This Page</div>
+            <ul class="toc__list" id="tocList"></ul>
+        </aside>
+    </div>
+
+    <!-- Back to top -->
+    <button class="back-to-top" id="backToTop" aria-label="Back to top">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>
+    </button>
+
+    <script src="../js/main.js"></script>
+</body>
+</html>

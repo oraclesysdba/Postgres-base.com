@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 04: Performance Tuning Basics | PostgreSQL DBA Guide</title>
+    <meta name="description" content="PostgreSQL uses a cost-based query optimizer to determine the most efficient execution plan for every SQL query. The planner estimates the cost of differen...">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐘</text></svg>">
+    
+    <link rel="canonical" href="https://your-domain.com/guide/chapter-04.html">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Chapter 04: Performance Tuning Basics | PostgreSQL DBA Guide">
+    <meta property="og:description" content="PostgreSQL uses a cost-based query optimizer to determine the most efficient execution plan for every SQL query. The planner estimates the cost of differen...">
+    <meta property="og:url" content="https://your-domain.com/guide/chapter-04.html">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Chapter 04: Performance Tuning Basics | PostgreSQL DBA Guide">
+    <meta name="twitter:description" content="PostgreSQL uses a cost-based query optimizer to determine the most efficient execution plan for every SQL query. The planner estimates the cost of differen...">
+    <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Chapter 04: Performance Tuning Basics | PostgreSQL DBA Guide",
+  "description": "PostgreSQL uses a cost-based query optimizer to determine the most efficient execution plan for every SQL query. The planner estimates the cost of differen...",
+  "url": "https://your-domain.com/guide/chapter-04.html",
+  "datePublished": "2024-01-01",
+  "author": {
+    "@type": "Person",
+    "name": "Samson J"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "PostgreSQL DBA Guide"
+  }
+}</script>
+</head>
+<body>
+    <!-- Top Header Bar -->
+    <header class="topbar" id="topbar">
+        <div class="topbar__left">
+            <button class="topbar__menu" id="sidebarToggle" aria-label="Toggle sidebar">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+            <a href="../index.html" class="topbar__brand" id="homeLink">
+                <span class="topbar__logo">🐘</span>
+                <span class="topbar__title">PostgreSQL DBA Guide</span>
+            </a>
+        </div>
+        <div class="topbar__search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="searchInput" placeholder="Search chapters..." autocomplete="off" aria-label="Search">
+            <kbd class="topbar__kbd">Ctrl+K</kbd>
+            <div class="search-results" id="searchResults"></div>
+        </div>
+        <div class="topbar__right">
+            <a href="https://github.com/oraclesysdba/PostgreSQL-DBA-Complete-Guide" class="topbar__link" target="_blank" rel="noopener" aria-label="GitHub">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+            </a>
+        </div>
+    </header>
+
+    <!-- Layout Container -->
+    <div class="layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <nav class="sidebar__nav" id="sidebarNav" aria-label="Chapter navigation">
+                <!-- Populated by JS -->
+            </nav>
+        </aside>
+
+        <!-- Sidebar Overlay (mobile) -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <!-- Main Content -->
+        <main class="content" id="content">
+            <!-- Welcome screen (shown initially) -->
+            <div class="welcome" id="welcomeScreen" style="display:none">
+                <div class="welcome__hero">
+                    <div class="welcome__icon">🐘</div>
+                    <h1 class="welcome__title">PostgreSQL DBA Complete Guide</h1>
+                    <p class="welcome__subtitle">A comprehensive 19-chapter reference for PostgreSQL database administrators. From fundamentals to production operations.</p>
+                    <p class="welcome__author">Author: <strong>Samson J</strong></p>
+                </div>
+                <div class="welcome__grid" id="welcomeGrid">
+                    <!-- Section cards populated by JS -->
+                </div>
+            </div>
+
+            <!-- Article view (shown when chapter selected) -->
+            <article class="article" id="articleView">
+                <div class="article__header">
+                    <div class="article__breadcrumb" id="breadcrumb"></div>
+                    <div class="article__nav-btns">
+                        <button class="article__nav-btn" id="prevChapter" aria-label="Previous chapter">← Previous</button>
+                        <button class="article__nav-btn" id="nextChapter" aria-label="Next chapter">Next →</button>
+                    </div>
+                </div>
+                <div class="article__body" id="articleBody">
+                    <div class="markdown-heading"><h1 class="heading-element">Chapter 4: Performance Tuning Basics</h1><a id="user-content-chapter-4-performance-tuning-basics" class="anchor" aria-label="Permalink: Chapter 4: Performance Tuning Basics" href="#chapter-4-performance-tuning-basics"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<hr>
+<p><strong>PostgreSQL DBA Complete Guide</strong>
+<em>Author: Samson J — <a href="https://www.linkedin.com/in/samson-j-997403234" rel="nofollow">LinkedIn Profile</a></em></p>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">4.1 Understanding the PostgreSQL Query Planner</h2><a id="user-content-41-understanding-the-postgresql-query-planner" class="anchor" aria-label="Permalink: 4.1 Understanding the PostgreSQL Query Planner" href="#41-understanding-the-postgresql-query-planner"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>PostgreSQL uses a <strong>cost-based query optimizer</strong> to determine the most efficient execution plan for every SQL query. The planner estimates the cost of different strategies and chooses the plan with the lowest estimated total cost.</p>
+<div class="markdown-heading"><h3 class="heading-element">How the Query Planner Works</h3><a id="user-content-how-the-query-planner-works" class="anchor" aria-label="Permalink: How the Query Planner Works" href="#how-the-query-planner-works"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<pre><code>┌────────────────────────────────────────────────────────┐
+│                   SQL Query                             │
+│            SELECT * FROM employees                      │
+│            WHERE salary &gt; 80000;                        │
+└──────────────────────┬─────────────────────────────────┘
+                       ▼
+┌──────────────────────────────────────────────────────────┐
+│  1. PARSER           → SQL → Parse Tree                  │
+├──────────────────────────────────────────────────────────┤
+│  2. REWRITER         → Apply Rules &amp; Views               │
+├──────────────────────────────────────────────────────────┤
+│  3. PLANNER/OPTIMIZER                                    │
+│     ┌───────────────────────────────────────────────┐    │
+│     │  • Generate possible plans                    │    │
+│     │  • Estimate costs using statistics            │    │
+│     │  • Choose lowest-cost plan                    │    │
+│     │                                               │    │
+│     │  Strategies Considered:                       │    │
+│     │  ├── Sequential Scan (full table scan)        │    │
+│     │  ├── Index Scan (B-tree lookup)               │    │
+│     │  ├── Bitmap Heap Scan (combined indexes)      │    │
+│     │  ├── Index Only Scan (covers all columns)     │    │
+│     │  └── Parallel Seq Scan (multi-core)           │    │
+│     └───────────────────────────────────────────────┘    │
+├──────────────────────────────────────────────────────────┤
+│  4. EXECUTOR         → Execute the chosen plan           │
+└──────────────────────────────────────────────────────────┘
+</code></pre>
+<div class="markdown-heading"><h3 class="heading-element">Key Cost Parameters</h3><a id="user-content-key-cost-parameters" class="anchor" aria-label="Permalink: Key Cost Parameters" href="#key-cost-parameters"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>seq_page_cost</code></td>
+<td>1.0</td>
+<td>Cost of a sequential disk page read</td>
+</tr>
+<tr>
+<td><code>random_page_cost</code></td>
+<td>4.0</td>
+<td>Cost of a random disk page read</td>
+</tr>
+<tr>
+<td><code>cpu_tuple_cost</code></td>
+<td>0.01</td>
+<td>Cost of processing each row</td>
+</tr>
+<tr>
+<td><code>cpu_index_tuple_cost</code></td>
+<td>0.005</td>
+<td>Cost of processing each index entry</td>
+</tr>
+<tr>
+<td><code>cpu_operator_cost</code></td>
+<td>0.0025</td>
+<td>Cost of each operator or function call</td>
+</tr>
+<tr>
+<td><code>effective_cache_size</code></td>
+<td>4GB</td>
+<td>Planner's estimate of cache available for a query</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>💡 Oracle DBA Tip:</strong> PostgreSQL's planner is analogous to Oracle's Cost-Based Optimizer (CBO). The cost units are arbitrary (not in seconds/milliseconds) — they represent relative costs. Oracle uses <code>optimizer_mode</code> and <code>db_file_multiblock_read_count</code>; PostgreSQL uses <code>random_page_cost</code> and <code>effective_cache_size</code>.</p>
+</blockquote>
+<div class="markdown-heading"><h3 class="heading-element">Statistics: The Foundation of Good Plans</h3><a id="user-content-statistics-the-foundation-of-good-plans" class="anchor" aria-label="Permalink: Statistics: The Foundation of Good Plans" href="#statistics-the-foundation-of-good-plans"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>The planner relies on <strong>table statistics</strong> stored in <code>pg_statistic</code> (accessed via <code>pg_stats</code> view):</p>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> View statistics for a table</span>
+<span class="pl-k">SELECT</span>
+    attname <span class="pl-k">AS</span> column_name,
+    n_distinct,
+    most_common_vals,
+    most_common_freqs,
+    correlation
+<span class="pl-k">FROM</span> pg_stats
+<span class="pl-k">WHERE</span> tablename <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">'</span>employees<span class="pl-pds">'</span></span>;
+
+<span class="pl-c"><span class="pl-c">--</span> Check table statistics</span>
+<span class="pl-k">SELECT</span>
+    relname,
+    reltuples <span class="pl-k">AS</span> estimated_rows,
+    relpages <span class="pl-k">AS</span> pages,
+    pg_size_pretty(pg_relation_size(<span class="pl-k">oid</span>)) <span class="pl-k">AS</span> size
+<span class="pl-k">FROM</span> pg_class
+<span class="pl-k">WHERE</span> relname <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">'</span>employees<span class="pl-pds">'</span></span>;
+
+<span class="pl-c"><span class="pl-c">--</span> Manually update statistics</span>
+ANALYZE employees;
+ANALYZE employees(salary, department_id);  <span class="pl-c"><span class="pl-c">--</span> Specific columns</span></pre></div>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">4.2 Using EXPLAIN and EXPLAIN ANALYZE</h2><a id="user-content-42-using-explain-and-explain-analyze" class="anchor" aria-label="Permalink: 4.2 Using EXPLAIN and EXPLAIN ANALYZE" href="#42-using-explain-and-explain-analyze"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 class="heading-element">EXPLAIN — Show the Planned Execution Plan</h3><a id="user-content-explain--show-the-planned-execution-plan" class="anchor" aria-label="Permalink: EXPLAIN — Show the Planned Execution Plan" href="#explain--show-the-planned-execution-plan"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Basic EXPLAIN</span>
+EXPLAIN <span class="pl-k">SELECT</span> <span class="pl-k">*</span> <span class="pl-k">FROM</span> employees <span class="pl-k">WHERE</span> salary <span class="pl-k">&gt;</span> <span class="pl-c1">80000</span>;</pre></div>
+<p>Output:</p>
+<pre><code>Seq Scan on employees  (cost=0.00..1.12 rows=3 width=140)
+  Filter: (salary &gt; 80000::numeric)
+</code></pre>
+<div class="markdown-heading"><h3 class="heading-element">EXPLAIN ANALYZE — Show Actual Execution Plan</h3><a id="user-content-explain-analyze--show-actual-execution-plan" class="anchor" aria-label="Permalink: EXPLAIN ANALYZE — Show Actual Execution Plan" href="#explain-analyze--show-actual-execution-plan"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> EXPLAIN ANALYZE (actually runs the query!)</span>
+EXPLAIN ANALYZE <span class="pl-k">SELECT</span> <span class="pl-k">*</span> <span class="pl-k">FROM</span> employees <span class="pl-k">WHERE</span> salary <span class="pl-k">&gt;</span> <span class="pl-c1">80000</span>;</pre></div>
+<p>Output:</p>
+<pre><code>Seq Scan on employees  (cost=0.00..1.12 rows=3 width=140)
+                       (actual time=0.015..0.020 rows=5 loops=1)
+  Filter: (salary &gt; 80000::numeric)
+  Rows Removed by Filter: 5
+Planning Time: 0.085 ms
+Execution Time: 0.042 ms
+</code></pre>
+<div class="markdown-heading"><h3 class="heading-element">EXPLAIN Options</h3><a id="user-content-explain-options" class="anchor" aria-label="Permalink: EXPLAIN Options" href="#explain-options"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> All options combined</span>
+EXPLAIN (ANALYZE, BUFFERS, VERBOSE, FORMAT <span class="pl-k">TEXT</span>)
+<span class="pl-k">SELECT</span> <span class="pl-k">*</span> <span class="pl-k">FROM</span> employees <span class="pl-k">WHERE</span> salary <span class="pl-k">&gt;</span> <span class="pl-c1">80000</span>;
+
+<span class="pl-c"><span class="pl-c">--</span> JSON format (useful for tools)</span>
+EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)
+<span class="pl-k">SELECT</span> e.<span class="pl-k">*</span>, <span class="pl-c1">d</span>.<span class="pl-c1">dept_name</span>
+<span class="pl-k">FROM</span> employees e
+<span class="pl-k">JOIN</span> departments d <span class="pl-k">ON</span> <span class="pl-c1">e</span>.<span class="pl-c1">department_id</span> <span class="pl-k">=</span> <span class="pl-c1">d</span>.<span class="pl-c1">dept_id</span>
+<span class="pl-k">WHERE</span> <span class="pl-c1">e</span>.<span class="pl-c1">salary</span> <span class="pl-k">&gt;</span> <span class="pl-c1">80000</span>;
+
+<span class="pl-c"><span class="pl-c">--</span> BUFFERS — shows buffer usage (very important for tuning)</span>
+EXPLAIN (ANALYZE, BUFFERS)
+<span class="pl-k">SELECT</span> <span class="pl-k">*</span> <span class="pl-k">FROM</span> employees <span class="pl-k">WHERE</span> emp_id <span class="pl-k">=</span> <span class="pl-c1">5</span>;</pre></div>
+<table>
+<thead>
+<tr>
+<th>EXPLAIN Option</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ANALYZE</code></td>
+<td>Actually executes the query and shows actual times</td>
+</tr>
+<tr>
+<td><code>BUFFERS</code></td>
+<td>Shows buffer hit/miss information</td>
+</tr>
+<tr>
+<td><code>VERBOSE</code></td>
+<td>Shows additional detail (schema names, output columns)</td>
+</tr>
+<tr>
+<td><code>COSTS</code></td>
+<td>Shows estimated costs (default: on)</td>
+</tr>
+<tr>
+<td><code>TIMING</code></td>
+<td>Shows actual timing (default: on with ANALYZE)</td>
+</tr>
+<tr>
+<td><code>FORMAT</code></td>
+<td>Output format: TEXT (default), JSON, XML, YAML</td>
+</tr>
+<tr>
+<td><code>WAL</code></td>
+<td>Shows WAL usage information (PG 13+)</td>
+</tr>
+<tr>
+<td><code>SETTINGS</code></td>
+<td>Shows modified configuration parameters (PG 12+)</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji> Warning:</strong> <code>EXPLAIN ANALYZE</code> actually executes the query! For INSERT/UPDATE/DELETE, wrap in a transaction and rollback:</p>
+<div class="highlight highlight-source-sql"><pre><span class="pl-k">BEGIN</span>;
+EXPLAIN ANALYZE <span class="pl-k">DELETE</span> <span class="pl-k">FROM</span> employees <span class="pl-k">WHERE</span> is_active <span class="pl-k">=</span> false;
+<span class="pl-k">ROLLBACK</span>;</pre></div>
+</blockquote>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">4.3 Reading Query Execution Plans</h2><a id="user-content-43-reading-query-execution-plans" class="anchor" aria-label="Permalink: 4.3 Reading Query Execution Plans" href="#43-reading-query-execution-plans"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 class="heading-element">Scan Types</h3><a id="user-content-scan-types" class="anchor" aria-label="Permalink: Scan Types" href="#scan-types"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>Scan Type</th>
+<th>Description</th>
+<th>When Used</th>
+<th>Oracle Equivalent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Seq Scan</strong></td>
+<td>Full table scan, reads all pages</td>
+<td>Small tables or non-selective filter</td>
+<td>TABLE ACCESS FULL</td>
+</tr>
+<tr>
+<td><strong>Index Scan</strong></td>
+<td>Uses B-tree index, fetches rows from heap</td>
+<td>Selective queries with index</td>
+<td>INDEX RANGE SCAN</td>
+</tr>
+<tr>
+<td><strong>Index Only Scan</strong></td>
+<td>Reads data from index only (no heap access)</td>
+<td>All requested columns in index</td>
+<td>INDEX FAST FULL SCAN</td>
+</tr>
+<tr>
+<td><strong>Bitmap Index Scan</strong></td>
+<td>Scans index, builds bitmap of pages, then fetches</td>
+<td>Multiple indexes combined or moderate selectivity</td>
+<td>— (no Oracle equivalent)</td>
+</tr>
+<tr>
+<td><strong>Bitmap Heap Scan</strong></td>
+<td>Fetches pages identified by Bitmap Index Scan</td>
+<td>Used with Bitmap Index Scan</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<div class="markdown-heading"><h3 class="heading-element">Join Types</h3><a id="user-content-join-types" class="anchor" aria-label="Permalink: Join Types" href="#join-types"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>Join Method</th>
+<th>Description</th>
+<th>When Used</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Nested Loop</strong></td>
+<td>For each row in outer, scan inner</td>
+<td>Small result sets, indexed inner table</td>
+</tr>
+<tr>
+<td><strong>Hash Join</strong></td>
+<td>Build hash table on smaller set, probe with larger</td>
+<td>Equality joins, medium-to-large data</td>
+</tr>
+<tr>
+<td><strong>Merge Join</strong></td>
+<td>Merge two pre-sorted inputs</td>
+<td>Both inputs sorted (or can be cheaply sorted)</td>
+</tr>
+</tbody>
+</table>
+<div class="markdown-heading"><h3 class="heading-element">Understanding Plan Output</h3><a id="user-content-understanding-plan-output" class="anchor" aria-label="Permalink: Understanding Plan Output" href="#understanding-plan-output"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre>EXPLAIN (ANALYZE, BUFFERS)
+<span class="pl-k">SELECT</span> <span class="pl-c1">e</span>.<span class="pl-c1">first_name</span>, <span class="pl-c1">e</span>.<span class="pl-c1">salary</span>, <span class="pl-c1">d</span>.<span class="pl-c1">dept_name</span>
+<span class="pl-k">FROM</span> employees e
+<span class="pl-k">JOIN</span> departments d <span class="pl-k">ON</span> <span class="pl-c1">e</span>.<span class="pl-c1">department_id</span> <span class="pl-k">=</span> <span class="pl-c1">d</span>.<span class="pl-c1">dept_id</span>
+<span class="pl-k">WHERE</span> <span class="pl-c1">e</span>.<span class="pl-c1">salary</span> <span class="pl-k">&gt;</span> <span class="pl-c1">80000</span>
+<span class="pl-k">ORDER BY</span> <span class="pl-c1">e</span>.<span class="pl-c1">salary</span> <span class="pl-k">DESC</span>;</pre></div>
+<pre><code>Sort  (cost=2.44..2.45 rows=3 width=39)
+      (actual time=0.065..0.067 rows=5 loops=1)
+  Sort Key: e.salary DESC
+  Sort Method: quicksort  Memory: 25kB
+  -&gt;  Hash Join  (cost=1.09..2.41 rows=3 width=39)
+                 (actual time=0.035..0.048 rows=5 loops=1)
+        Hash Cond: (e.department_id = d.dept_id)
+        -&gt;  Seq Scan on employees e  (cost=0.00..1.12 rows=3 width=26)
+                                     (actual time=0.009..0.014 rows=5 loops=1)
+              Filter: (salary &gt; 80000::numeric)
+              Rows Removed by Filter: 5
+        -&gt;  Hash  (cost=1.04..1.04 rows=4 width=21)
+                  (actual time=0.010..0.010 rows=4 loops=1)
+              Buckets: 1024  Batches: 1  Memory Usage: 9kB
+              -&gt;  Seq Scan on departments d  (cost=0.00..1.04 rows=4 width=21)
+                                              (actual time=0.004..0.005 rows=4 loops=1)
+Planning Time: 0.250 ms
+Execution Time: 0.095 ms
+Buffers: shared hit=3
+</code></pre>
+<div class="markdown-heading"><h3 class="heading-element">Key Metrics to Analyze</h3><a id="user-content-key-metrics-to-analyze" class="anchor" aria-label="Permalink: Key Metrics to Analyze" href="#key-metrics-to-analyze"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<pre><code>cost=startup_cost..total_cost
+     ↑                ↑
+     Cost before      Cost to produce
+     first row        all rows
+
+actual time=start_time..end_time rows=N loops=M
+             ↑            ↑       ↑       ↑
+             Time to      Time    Actual  Number of
+             first row    to all  rows    iterations
+</code></pre>
+<div class="markdown-heading"><h3 class="heading-element">Red Flags in Execution Plans</h3><a id="user-content-red-flags-in-execution-plans" class="anchor" aria-label="Permalink: Red Flags in Execution Plans" href="#red-flags-in-execution-plans"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>Red Flag</th>
+<th>Symptom</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Seq Scan on large table</strong></td>
+<td>High row count with filter removing most rows</td>
+<td>Add an index</td>
+</tr>
+<tr>
+<td><strong>Estimated vs actual rows differ greatly</strong></td>
+<td>
+<code>rows=1000</code> estimated but <code>rows=500000</code> actual</td>
+<td>Run <code>ANALYZE</code>
+</td>
+</tr>
+<tr>
+<td><strong>Nested Loop on large tables</strong></td>
+<td>Very slow execution</td>
+<td>May need index or different join strategy</td>
+</tr>
+<tr>
+<td><strong>Sort using disk</strong></td>
+<td><code>Sort Method: external merge Disk: XkB</code></td>
+<td>Increase <code>work_mem</code>
+</td>
+</tr>
+<tr>
+<td><strong>Buffers: shared read (many)</strong></td>
+<td>High disk reads, low cache hits</td>
+<td>Check <code>shared_buffers</code>, consider index</td>
+</tr>
+<tr>
+<td><strong>Rows Removed by Filter (many)</strong></td>
+<td>Scanning many rows but returning few</td>
+<td>Add more selective index</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">4.4 Query Optimization Techniques</h2><a id="user-content-44-query-optimization-techniques" class="anchor" aria-label="Permalink: 4.4 Query Optimization Techniques" href="#44-query-optimization-techniques"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 class="heading-element">Technique 1: Add Appropriate Indexes</h3><a id="user-content-technique-1-add-appropriate-indexes" class="anchor" aria-label="Permalink: Technique 1: Add Appropriate Indexes" href="#technique-1-add-appropriate-indexes"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Before: Seq Scan (slow on large tables)</span>
+EXPLAIN ANALYZE <span class="pl-k">SELECT</span> <span class="pl-k">*</span> <span class="pl-k">FROM</span> employees <span class="pl-k">WHERE</span> email <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">'</span>john@co.com<span class="pl-pds">'</span></span>;
+<span class="pl-c"><span class="pl-c">--</span>  Seq Scan on employees  (cost=0.00..1000.00 rows=1 ...)</span>
+
+<span class="pl-c"><span class="pl-c">--</span> Solution: Create index</span>
+<span class="pl-k">CREATE</span> <span class="pl-k">INDEX</span> <span class="pl-en">idx_emp_email</span> <span class="pl-k">ON</span> employees(email);
+
+<span class="pl-c"><span class="pl-c">--</span> After: Index Scan (fast)</span>
+EXPLAIN ANALYZE <span class="pl-k">SELECT</span> <span class="pl-k">*</span> <span class="pl-k">FROM</span> employees <span class="pl-k">WHERE</span> email <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">'</span>john@co.com<span class="pl-pds">'</span></span>;
+<span class="pl-c"><span class="pl-c">--</span>  Index Scan using idx_emp_email on employees  (cost=0.28..8.29 rows=1 ...)</span></pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Technique 2: Use Covering Indexes</h3><a id="user-content-technique-2-use-covering-indexes" class="anchor" aria-label="Permalink: Technique 2: Use Covering Indexes" href="#technique-2-use-covering-indexes"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Query that reads from heap after index scan</span>
+EXPLAIN ANALYZE
+<span class="pl-k">SELECT</span> first_name, last_name, salary <span class="pl-k">FROM</span> employees <span class="pl-k">WHERE</span> department_id <span class="pl-k">=</span> <span class="pl-c1">1</span>;
+
+<span class="pl-c"><span class="pl-c">--</span> Create covering index (INCLUDE columns that are in SELECT)</span>
+<span class="pl-k">CREATE</span> <span class="pl-k">INDEX</span> <span class="pl-en">idx_emp_dept_cover</span> <span class="pl-k">ON</span> employees(department_id)
+INCLUDE (first_name, last_name, salary);
+
+<span class="pl-c"><span class="pl-c">--</span> Now: Index Only Scan (no heap access!)</span>
+EXPLAIN ANALYZE
+<span class="pl-k">SELECT</span> first_name, last_name, salary <span class="pl-k">FROM</span> employees <span class="pl-k">WHERE</span> department_id <span class="pl-k">=</span> <span class="pl-c1">1</span>;</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Technique 3: Optimize JOINs</h3><a id="user-content-technique-3-optimize-joins" class="anchor" aria-label="Permalink: Technique 3: Optimize JOINs" href="#technique-3-optimize-joins"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Ensure join columns are indexed</span>
+<span class="pl-k">CREATE</span> <span class="pl-k">INDEX</span> <span class="pl-en">idx_emp_dept_id</span> <span class="pl-k">ON</span> employees(department_id);
+
+<span class="pl-c"><span class="pl-c">--</span> Use INNER JOIN instead of WHERE clause joins</span>
+<span class="pl-c"><span class="pl-c">--</span> Preferred:</span>
+<span class="pl-k">SELECT</span> e.<span class="pl-k">*</span>, <span class="pl-c1">d</span>.<span class="pl-c1">dept_name</span>
+<span class="pl-k">FROM</span> employees e
+<span class="pl-k">INNER JOIN</span> departments d <span class="pl-k">ON</span> <span class="pl-c1">e</span>.<span class="pl-c1">department_id</span> <span class="pl-k">=</span> <span class="pl-c1">d</span>.<span class="pl-c1">dept_id</span>;
+
+<span class="pl-c"><span class="pl-c">--</span> Avoid Cartesian joins (unintentional CROSS JOIN)</span></pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Technique 4: Optimize Subqueries</h3><a id="user-content-technique-4-optimize-subqueries" class="anchor" aria-label="Permalink: Technique 4: Optimize Subqueries" href="#technique-4-optimize-subqueries"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Slow: Correlated subquery (runs for each row)</span>
+<span class="pl-k">SELECT</span> <span class="pl-c1">e</span>.<span class="pl-c1">first_name</span>, <span class="pl-c1">e</span>.<span class="pl-c1">salary</span>
+<span class="pl-k">FROM</span> employees e
+<span class="pl-k">WHERE</span> <span class="pl-c1">e</span>.<span class="pl-c1">salary</span> <span class="pl-k">&gt;</span> (
+    <span class="pl-k">SELECT</span> <span class="pl-c1">AVG</span>(salary) <span class="pl-k">FROM</span> employees <span class="pl-k">WHERE</span> department_id <span class="pl-k">=</span> <span class="pl-c1">e</span>.<span class="pl-c1">department_id</span>
+);
+
+<span class="pl-c"><span class="pl-c">--</span> Fast: Rewrite with JOIN</span>
+<span class="pl-k">SELECT</span> <span class="pl-c1">e</span>.<span class="pl-c1">first_name</span>, <span class="pl-c1">e</span>.<span class="pl-c1">salary</span>
+<span class="pl-k">FROM</span> employees e
+<span class="pl-k">JOIN</span> (
+    <span class="pl-k">SELECT</span> department_id, <span class="pl-c1">AVG</span>(salary) <span class="pl-k">AS</span> avg_sal
+    <span class="pl-k">FROM</span> employees
+    <span class="pl-k">GROUP BY</span> department_id
+) dept_avg <span class="pl-k">ON</span> <span class="pl-c1">e</span>.<span class="pl-c1">department_id</span> <span class="pl-k">=</span> <span class="pl-c1">dept_avg</span>.<span class="pl-c1">department_id</span>
+<span class="pl-k">WHERE</span> <span class="pl-c1">e</span>.<span class="pl-c1">salary</span> <span class="pl-k">&gt;</span> <span class="pl-c1">dept_avg</span>.<span class="pl-c1">avg_sal</span>;</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Technique 5: Use EXISTS Instead of IN</h3><a id="user-content-technique-5-use-exists-instead-of-in" class="anchor" aria-label="Permalink: Technique 5: Use EXISTS Instead of IN" href="#technique-5-use-exists-instead-of-in"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Slower with IN (especially for large subquery results)</span>
+<span class="pl-k">SELECT</span> <span class="pl-k">*</span> <span class="pl-k">FROM</span> employees
+<span class="pl-k">WHERE</span> department_id <span class="pl-k">IN</span> (
+    <span class="pl-k">SELECT</span> dept_id <span class="pl-k">FROM</span> departments <span class="pl-k">WHERE</span> location <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">'</span>Building A<span class="pl-pds">'</span></span>
+);
+
+<span class="pl-c"><span class="pl-c">--</span> Faster with EXISTS</span>
+<span class="pl-k">SELECT</span> <span class="pl-k">*</span> <span class="pl-k">FROM</span> employees e
+<span class="pl-k">WHERE</span> EXISTS (
+    <span class="pl-k">SELECT</span> <span class="pl-c1">1</span> <span class="pl-k">FROM</span> departments d
+    <span class="pl-k">WHERE</span> <span class="pl-c1">d</span>.<span class="pl-c1">dept_id</span> <span class="pl-k">=</span> <span class="pl-c1">e</span>.<span class="pl-c1">department_id</span> <span class="pl-k">AND</span> <span class="pl-c1">d</span>.<span class="pl-c1">location</span> <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">'</span>Building A<span class="pl-pds">'</span></span>
+);</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Technique 6: Adjust Memory Parameters</h3><a id="user-content-technique-6-adjust-memory-parameters" class="anchor" aria-label="Permalink: Technique 6: Adjust Memory Parameters" href="#technique-6-adjust-memory-parameters"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Increase work_mem for complex sorts/joins (per-operation)</span>
+<span class="pl-k">SET</span> work_mem <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">'</span>256MB<span class="pl-pds">'</span></span>;
+
+<span class="pl-c"><span class="pl-c">--</span> For specific sessions working on large queries</span>
+<span class="pl-k">SET</span> LOCAL work_mem <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">'</span>512MB<span class="pl-pds">'</span></span>;  <span class="pl-c"><span class="pl-c">--</span> Only within the current transaction</span>
+
+<span class="pl-c"><span class="pl-c">--</span> Check current value</span>
+SHOW work_mem;
+
+<span class="pl-c"><span class="pl-c">--</span> For maintenance operations (VACUUM, CREATE INDEX)</span>
+<span class="pl-k">SET</span> maintenance_work_mem <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">'</span>1GB<span class="pl-pds">'</span></span>;</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Technique 7: Parallel Query Optimization</h3><a id="user-content-technique-7-parallel-query-optimization" class="anchor" aria-label="Permalink: Technique 7: Parallel Query Optimization" href="#technique-7-parallel-query-optimization"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Check if parallel query is enabled</span>
+SHOW max_parallel_workers_per_gather;  <span class="pl-c"><span class="pl-c">--</span> Default: 2</span>
+SHOW parallel_tuple_cost;
+SHOW parallel_setup_cost;
+SHOW min_parallel_table_scan_size;
+
+<span class="pl-c"><span class="pl-c">--</span> Force parallel query for testing</span>
+<span class="pl-k">SET</span> max_parallel_workers_per_gather <span class="pl-k">=</span> <span class="pl-c1">4</span>;
+<span class="pl-k">SET</span> parallel_tuple_cost <span class="pl-k">=</span> <span class="pl-c1">0</span>;
+<span class="pl-k">SET</span> parallel_setup_cost <span class="pl-k">=</span> <span class="pl-c1">0</span>;
+
+<span class="pl-c"><span class="pl-c">--</span> Check parallel plan</span>
+EXPLAIN ANALYZE <span class="pl-k">SELECT</span> <span class="pl-c1">COUNT</span>(<span class="pl-k">*</span>) <span class="pl-k">FROM</span> large_table <span class="pl-k">WHERE</span> status <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">'</span>active<span class="pl-pds">'</span></span>;
+<span class="pl-c"><span class="pl-c">--</span> Gather  (cost=... rows=...)</span>
+<span class="pl-c"><span class="pl-c">--</span>   Workers Planned: 4</span>
+<span class="pl-c"><span class="pl-c">--</span>   Workers Launched: 4</span>
+<span class="pl-c"><span class="pl-c">--</span>   -&gt;  Parallel Seq Scan on large_table  (cost=... rows=...)</span></pre></div>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">4.5 Index Optimization Strategies</h2><a id="user-content-45-index-optimization-strategies" class="anchor" aria-label="Permalink: 4.5 Index Optimization Strategies" href="#45-index-optimization-strategies"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 class="heading-element">Strategy 1: Identify Missing Indexes</h3><a id="user-content-strategy-1-identify-missing-indexes" class="anchor" aria-label="Permalink: Strategy 1: Identify Missing Indexes" href="#strategy-1-identify-missing-indexes"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Find sequential scans that could benefit from indexes</span>
+<span class="pl-k">SELECT</span>
+    schemaname,
+    relname <span class="pl-k">AS</span> table_name,
+    seq_scan <span class="pl-k">AS</span> sequential_scans,
+    seq_tup_read <span class="pl-k">AS</span> rows_seq_scanned,
+    idx_scan <span class="pl-k">AS</span> index_scans,
+    n_live_tup <span class="pl-k">AS</span> live_rows
+<span class="pl-k">FROM</span> pg_stat_user_tables
+<span class="pl-k">WHERE</span> seq_scan <span class="pl-k">&gt;</span> <span class="pl-c1">100</span>
+  <span class="pl-k">AND</span> n_live_tup <span class="pl-k">&gt;</span> <span class="pl-c1">10000</span>
+  <span class="pl-k">AND</span> idx_scan <span class="pl-k">&lt;</span> seq_scan
+<span class="pl-k">ORDER BY</span> seq_tup_read <span class="pl-k">DESC</span>
+<span class="pl-k">LIMIT</span> <span class="pl-c1">20</span>;</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Strategy 2: Find Unused Indexes</h3><a id="user-content-strategy-2-find-unused-indexes" class="anchor" aria-label="Permalink: Strategy 2: Find Unused Indexes" href="#strategy-2-find-unused-indexes"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Indexes that are never used (candidates for removal)</span>
+<span class="pl-k">SELECT</span>
+    schemaname <span class="pl-k">||</span> <span class="pl-s"><span class="pl-pds">'</span>.<span class="pl-pds">'</span></span> <span class="pl-k">||</span> relname <span class="pl-k">AS</span> table,
+    indexrelname <span class="pl-k">AS</span> index_name,
+    idx_scan <span class="pl-k">AS</span> times_used,
+    pg_size_pretty(pg_relation_size(indexrelid)) <span class="pl-k">AS</span> index_size
+<span class="pl-k">FROM</span> pg_stat_user_indexes
+<span class="pl-k">WHERE</span> idx_scan <span class="pl-k">=</span> <span class="pl-c1">0</span>
+  <span class="pl-k">AND</span> indexrelname NOT <span class="pl-k">LIKE</span> <span class="pl-s"><span class="pl-pds">'</span>%_pkey<span class="pl-pds">'</span></span>
+  <span class="pl-k">AND</span> schemaname <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">'</span>public<span class="pl-pds">'</span></span>
+<span class="pl-k">ORDER BY</span> pg_relation_size(indexrelid) <span class="pl-k">DESC</span>;</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Strategy 3: Multi-Column Index Ordering</h3><a id="user-content-strategy-3-multi-column-index-ordering" class="anchor" aria-label="Permalink: Strategy 3: Multi-Column Index Ordering" href="#strategy-3-multi-column-index-ordering"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Most selective column first (higher cardinality first)</span>
+<span class="pl-c"><span class="pl-c">--</span> If queries filter by status AND department:</span>
+
+<span class="pl-c"><span class="pl-c">--</span> Check cardinality</span>
+<span class="pl-k">SELECT</span>
+    <span class="pl-c1">COUNT</span>(DISTINCT status) <span class="pl-k">AS</span> status_cardinality,
+    <span class="pl-c1">COUNT</span>(DISTINCT department_id) <span class="pl-k">AS</span> dept_cardinality
+<span class="pl-k">FROM</span> employees;
+
+<span class="pl-c"><span class="pl-c">--</span> If department_id has higher cardinality, put it first</span>
+<span class="pl-k">CREATE</span> <span class="pl-k">INDEX</span> <span class="pl-en">idx_emp_dept_status</span> <span class="pl-k">ON</span> employees(department_id, status);</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Strategy 4: Partial Indexes for Common Filters</h3><a id="user-content-strategy-4-partial-indexes-for-common-filters" class="anchor" aria-label="Permalink: Strategy 4: Partial Indexes for Common Filters" href="#strategy-4-partial-indexes-for-common-filters"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> If most queries filter WHERE is_active = true</span>
+<span class="pl-k">CREATE</span> <span class="pl-k">INDEX</span> <span class="pl-en">idx_active_emp</span> <span class="pl-k">ON</span> employees(last_name, first_name)
+<span class="pl-k">WHERE</span> is_active <span class="pl-k">=</span> true;
+
+<span class="pl-c"><span class="pl-c">--</span> This index is much smaller and faster than a full index</span></pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Strategy 5: Monitor Index Health</h3><a id="user-content-strategy-5-monitor-index-health" class="anchor" aria-label="Permalink: Strategy 5: Monitor Index Health" href="#strategy-5-monitor-index-health"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Index bloat estimation</span>
+<span class="pl-k">SELECT</span>
+    nspname <span class="pl-k">||</span> <span class="pl-s"><span class="pl-pds">'</span>.<span class="pl-pds">'</span></span> <span class="pl-k">||</span> relname <span class="pl-k">AS</span> table_name,
+    indexrelname <span class="pl-k">AS</span> index_name,
+    pg_size_pretty(pg_relation_size(indexrelid)) <span class="pl-k">AS</span> index_size,
+    idx_scan <span class="pl-k">AS</span> index_scans,
+    round(<span class="pl-c1">100</span>.<span class="pl-c1">0</span> <span class="pl-k">*</span> idx_scan <span class="pl-k">/</span> GREATEST(seq_scan <span class="pl-k">+</span> idx_scan, <span class="pl-c1">1</span>), <span class="pl-c1">1</span>) <span class="pl-k">AS</span> index_use_pct
+<span class="pl-k">FROM</span> pg_stat_user_indexes
+<span class="pl-k">JOIN</span> pg_class <span class="pl-k">ON</span> <span class="pl-c1">pg_class</span>.<span class="pl-c1">oid</span> <span class="pl-k">=</span> indexrelid
+<span class="pl-k">JOIN</span> pg_namespace <span class="pl-k">ON</span> <span class="pl-c1">pg_namespace</span>.<span class="pl-c1">oid</span> <span class="pl-k">=</span> <span class="pl-c1">pg_class</span>.<span class="pl-c1">relnamespace</span>
+<span class="pl-k">ORDER BY</span> pg_relation_size(indexrelid) <span class="pl-k">DESC</span>
+<span class="pl-k">LIMIT</span> <span class="pl-c1">20</span>;</pre></div>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">4.6 Performance Tuning Checklist</h2><a id="user-content-46-performance-tuning-checklist" class="anchor" aria-label="Permalink: 4.6 Performance Tuning Checklist" href="#46-performance-tuning-checklist"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Check</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Are statistics up to date?</td>
+<td>Run <code>ANALYZE</code> on tables with stale stats</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Are there sequential scans on large tables?</td>
+<td>Add indexes for frequently filtered columns</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Are estimated rows close to actual rows?</td>
+<td>Run <code>ANALYZE</code>, increase <code>default_statistics_target</code>
+</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Is <code>work_mem</code> sufficient?</td>
+<td>Check for disk sorts in <code>EXPLAIN ANALYZE</code>
+</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Are there unused indexes?</td>
+<td>Remove them to reduce write overhead</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Is <code>shared_buffers</code> properly sized?</td>
+<td>Set to 25% of RAM</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Is <code>effective_cache_size</code> correct?</td>
+<td>Set to 50-75% of total RAM</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Are queries using parallel execution?</td>
+<td>Check <code>max_parallel_workers_per_gather</code>
+</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Are there lock waits?</td>
+<td>Check <code>pg_stat_activity</code> for blocked queries</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Is autovacuum running efficiently?</td>
+<td>Check <code>pg_stat_user_tables.last_autovacuum</code>
+</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">4.7 Chapter Summary</h2><a id="user-content-47-chapter-summary" class="anchor" aria-label="Permalink: 4.7 Chapter Summary" href="#47-chapter-summary"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Key Takeaway</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Query Planner</td>
+<td>Cost-based optimizer using table statistics</td>
+</tr>
+<tr>
+<td>EXPLAIN</td>
+<td>Shows planned execution; EXPLAIN ANALYZE shows actual results</td>
+</tr>
+<tr>
+<td>Scan Types</td>
+<td>Seq Scan, Index Scan, Index Only Scan, Bitmap Scan</td>
+</tr>
+<tr>
+<td>Join Types</td>
+<td>Nested Loop, Hash Join, Merge Join</td>
+</tr>
+<tr>
+<td>Optimization</td>
+<td>Add indexes, use covering indexes, rewrite subqueries</td>
+</tr>
+<tr>
+<td>Memory</td>
+<td>
+<code>work_mem</code> for sorts/joins, <code>shared_buffers</code> for cache</td>
+</tr>
+<tr>
+<td>Parallel Query</td>
+<td>Enable multi-core execution for large scans</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<p><em>Next Chapter: <a href="./Chapter-05-Configuration-Management.md">Chapter 5 — Configuration Management</a></em></p>
+
+                </div>
+                <div class="article__footer">
+                    <button class="article__nav-btn" id="prevChapter2" aria-label="Previous chapter">← Previous Chapter</button>
+                    <button class="article__nav-btn article__nav-btn--primary" id="nextChapter2" aria-label="Next chapter">Next Chapter →</button>
+                </div>
+            </article>
+        </main>
+
+        <!-- Right-side TOC -->
+        <aside class="toc" id="tocPanel">
+            <div class="toc__header">On This Page</div>
+            <ul class="toc__list" id="tocList"></ul>
+        </aside>
+    </div>
+
+    <!-- Back to top -->
+    <button class="back-to-top" id="backToTop" aria-label="Back to top">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>
+    </button>
+
+    <script src="../js/main.js"></script>
+</body>
+</html>

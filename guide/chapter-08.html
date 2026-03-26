@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 08: User and Role Management | PostgreSQL DBA Guide</title>
+    <meta name="description" content="In PostgreSQL, there is no distinction between "users" and "groups" — they are all roles. A role with the LOGIN attribute is a user; a role without LOGIN i...">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐘</text></svg>">
+    
+    <link rel="canonical" href="https://your-domain.com/guide/chapter-08.html">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Chapter 08: User and Role Management | PostgreSQL DBA Guide">
+    <meta property="og:description" content="In PostgreSQL, there is no distinction between "users" and "groups" — they are all roles. A role with the LOGIN attribute is a user; a role without LOGIN i...">
+    <meta property="og:url" content="https://your-domain.com/guide/chapter-08.html">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Chapter 08: User and Role Management | PostgreSQL DBA Guide">
+    <meta name="twitter:description" content="In PostgreSQL, there is no distinction between "users" and "groups" — they are all roles. A role with the LOGIN attribute is a user; a role without LOGIN i...">
+    <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Chapter 08: User and Role Management | PostgreSQL DBA Guide",
+  "description": "In PostgreSQL, there is no distinction between \"users\" and \"groups\" \u2014 they are all roles. A role with the LOGIN attribute is a user; a role without LOGIN i...",
+  "url": "https://your-domain.com/guide/chapter-08.html",
+  "datePublished": "2024-01-01",
+  "author": {
+    "@type": "Person",
+    "name": "Samson J"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "PostgreSQL DBA Guide"
+  }
+}</script>
+</head>
+<body>
+    <!-- Top Header Bar -->
+    <header class="topbar" id="topbar">
+        <div class="topbar__left">
+            <button class="topbar__menu" id="sidebarToggle" aria-label="Toggle sidebar">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+            <a href="../index.html" class="topbar__brand" id="homeLink">
+                <span class="topbar__logo">🐘</span>
+                <span class="topbar__title">PostgreSQL DBA Guide</span>
+            </a>
+        </div>
+        <div class="topbar__search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="searchInput" placeholder="Search chapters..." autocomplete="off" aria-label="Search">
+            <kbd class="topbar__kbd">Ctrl+K</kbd>
+            <div class="search-results" id="searchResults"></div>
+        </div>
+        <div class="topbar__right">
+            <a href="https://github.com/oraclesysdba/PostgreSQL-DBA-Complete-Guide" class="topbar__link" target="_blank" rel="noopener" aria-label="GitHub">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+            </a>
+        </div>
+    </header>
+
+    <!-- Layout Container -->
+    <div class="layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <nav class="sidebar__nav" id="sidebarNav" aria-label="Chapter navigation">
+                <!-- Populated by JS -->
+            </nav>
+        </aside>
+
+        <!-- Sidebar Overlay (mobile) -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <!-- Main Content -->
+        <main class="content" id="content">
+            <!-- Welcome screen (shown initially) -->
+            <div class="welcome" id="welcomeScreen" style="display:none">
+                <div class="welcome__hero">
+                    <div class="welcome__icon">🐘</div>
+                    <h1 class="welcome__title">PostgreSQL DBA Complete Guide</h1>
+                    <p class="welcome__subtitle">A comprehensive 19-chapter reference for PostgreSQL database administrators. From fundamentals to production operations.</p>
+                    <p class="welcome__author">Author: <strong>Samson J</strong></p>
+                </div>
+                <div class="welcome__grid" id="welcomeGrid">
+                    <!-- Section cards populated by JS -->
+                </div>
+            </div>
+
+            <!-- Article view (shown when chapter selected) -->
+            <article class="article" id="articleView">
+                <div class="article__header">
+                    <div class="article__breadcrumb" id="breadcrumb"></div>
+                    <div class="article__nav-btns">
+                        <button class="article__nav-btn" id="prevChapter" aria-label="Previous chapter">← Previous</button>
+                        <button class="article__nav-btn" id="nextChapter" aria-label="Next chapter">Next →</button>
+                    </div>
+                </div>
+                <div class="article__body" id="articleBody">
+                    <div class="markdown-heading"><h1 class="heading-element">Chapter 8: User and Role Management</h1><a id="user-content-chapter-8-user-and-role-management" class="anchor" aria-label="Permalink: Chapter 8: User and Role Management" href="#chapter-8-user-and-role-management"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<hr>
+<p><strong>PostgreSQL DBA Complete Guide</strong>
+<em>Author: Samson J — <a href="https://www.linkedin.com/in/samson-j-997403234" rel="nofollow">LinkedIn Profile</a></em></p>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">8.1 Creating and Managing Roles</h2><a id="user-content-81-creating-and-managing-roles" class="anchor" aria-label="Permalink: 8.1 Creating and Managing Roles" href="#81-creating-and-managing-roles"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>In PostgreSQL, <strong>there is no distinction between "users" and "groups"</strong> — they are all <strong>roles</strong>. A role with the <code>LOGIN</code> attribute is a user; a role without <code>LOGIN</code> is a group.</p>
+<div class="markdown-heading"><h3 class="heading-element">Role Hierarchy Diagram</h3><a id="user-content-role-hierarchy-diagram" class="anchor" aria-label="Permalink: Role Hierarchy Diagram" href="#role-hierarchy-diagram"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<pre><code>┌─────────────────────────────────────────────────────────┐
+│                    PostgreSQL Roles                       │
+│                                                          │
+│  ┌──────────────┐     ┌──────────────┐                  │
+│  │   Superuser   │     │   Role with  │                  │
+│  │   (postgres)  │     │   LOGIN      │ ← "User"        │
+│  └──────────────┘     └──────────────┘                  │
+│                                                          │
+│  ┌──────────────┐     ┌──────────────┐                  │
+│  │   Role       │     │   Role with  │                  │
+│  │   (no LOGIN) │ ←   │   NOLOGIN    │ ← "Group"       │
+│  └──────────┬───┘     └──────────────┘                  │
+│             │                                            │
+│     Members inherit privileges:                          │
+│     GRANT role_name TO user_name;                       │
+└─────────────────────────────────────────────────────────┘
+</code></pre>
+<blockquote>
+<p><strong>💡 Oracle DBA Tip:</strong> Oracle has separate <code>CREATE USER</code> and <code>CREATE ROLE</code> commands. In PostgreSQL, <code>CREATE USER</code> is just an alias for <code>CREATE ROLE ... WITH LOGIN</code>. PostgreSQL roles work similarly to Oracle roles for privilege grouping.</p>
+</blockquote>
+<div class="markdown-heading"><h3 class="heading-element">Creating Roles (Users)</h3><a id="user-content-creating-roles-users" class="anchor" aria-label="Permalink: Creating Roles (Users)" href="#creating-roles-users"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Create a basic user (role with login)</span>
+CREATE ROLE app_user WITH LOGIN PASSWORD <span class="pl-s"><span class="pl-pds">'</span>SecureP@ss123<span class="pl-pds">'</span></span>;
+
+<span class="pl-c"><span class="pl-c">--</span> Equivalent (CREATE USER is an alias)</span>
+<span class="pl-k">CREATE</span> <span class="pl-k">USER</span> <span class="pl-en">app_user</span> WITH PASSWORD <span class="pl-s"><span class="pl-pds">'</span>SecureP@ss123<span class="pl-pds">'</span></span>;
+
+<span class="pl-c"><span class="pl-c">--</span> Create user with full options</span>
+CREATE ROLE dba_admin WITH
+    LOGIN
+    PASSWORD <span class="pl-s"><span class="pl-pds">'</span>DBA_Str0ng!<span class="pl-pds">'</span></span>
+    SUPERUSER
+    CREATEDB
+    CREATEROLE
+    REPLICATION
+    VALID UNTIL <span class="pl-s"><span class="pl-pds">'</span>2026-12-31<span class="pl-pds">'</span></span>
+    CONNECTION <span class="pl-k">LIMIT</span> <span class="pl-c1">5</span>;
+
+<span class="pl-c"><span class="pl-c">--</span> Create application user (limited privileges)</span>
+CREATE ROLE web_app WITH
+    LOGIN
+    PASSWORD <span class="pl-s"><span class="pl-pds">'</span>WebApp2024!<span class="pl-pds">'</span></span>
+    NOSUPERUSER
+    NOCREATEDB
+    NOCREATEROLE
+    CONNECTION <span class="pl-k">LIMIT</span> <span class="pl-c1">50</span>
+    VALID UNTIL <span class="pl-s"><span class="pl-pds">'</span>2025-06-30<span class="pl-pds">'</span></span>;
+
+<span class="pl-c"><span class="pl-c">--</span> Create read-only role (group — no login)</span>
+CREATE ROLE readonly NOLOGIN;
+
+<span class="pl-c"><span class="pl-c">--</span> Create read-write role (group — no login)</span>
+CREATE ROLE readwrite NOLOGIN;</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Role Attributes</h3><a id="user-content-role-attributes" class="anchor" aria-label="Permalink: Role Attributes" href="#role-attributes"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+<code>LOGIN</code> / <code>NOLOGIN</code>
+</td>
+<td>Can log in</td>
+<td>NOLOGIN</td>
+</tr>
+<tr>
+<td>
+<code>SUPERUSER</code> / <code>NOSUPERUSER</code>
+</td>
+<td>Full privileges</td>
+<td>NOSUPERUSER</td>
+</tr>
+<tr>
+<td>
+<code>CREATEDB</code> / <code>NOCREATEDB</code>
+</td>
+<td>Can create databases</td>
+<td>NOCREATEDB</td>
+</tr>
+<tr>
+<td>
+<code>CREATEROLE</code> / <code>NOCREATEROLE</code>
+</td>
+<td>Can create other roles</td>
+<td>NOCREATEROLE</td>
+</tr>
+<tr>
+<td>
+<code>REPLICATION</code> / <code>NOREPLICATION</code>
+</td>
+<td>Can initiate streaming replication</td>
+<td>NOREPLICATION</td>
+</tr>
+<tr>
+<td>
+<code>INHERIT</code> / <code>NOINHERIT</code>
+</td>
+<td>Inherits granted role privileges</td>
+<td>INHERIT</td>
+</tr>
+<tr>
+<td><code>PASSWORD 'xxx'</code></td>
+<td>Set password</td>
+<td>None</td>
+</tr>
+<tr>
+<td><code>VALID UNTIL 'date'</code></td>
+<td>Password expiry</td>
+<td>None (no expiry)</td>
+</tr>
+<tr>
+<td><code>CONNECTION LIMIT n</code></td>
+<td>Max concurrent connections</td>
+<td>-1 (unlimited)</td>
+</tr>
+<tr>
+<td>
+<code>BYPASSRLS</code> / <code>NOBYPASSRLS</code>
+</td>
+<td>Bypass Row Level Security</td>
+<td>NOBYPASSRLS</td>
+</tr>
+</tbody>
+</table>
+<div class="markdown-heading"><h3 class="heading-element">Managing Roles</h3><a id="user-content-managing-roles" class="anchor" aria-label="Permalink: Managing Roles" href="#managing-roles"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Alter a role</span>
+ALTER ROLE app_user WITH PASSWORD <span class="pl-s"><span class="pl-pds">'</span>NewP@ss456<span class="pl-pds">'</span></span>;
+ALTER ROLE app_user VALID UNTIL <span class="pl-s"><span class="pl-pds">'</span>2025-12-31<span class="pl-pds">'</span></span>;
+ALTER ROLE app_user CONNECTION <span class="pl-k">LIMIT</span> <span class="pl-c1">100</span>;
+ALTER ROLE app_user <span class="pl-k">SET</span> work_mem <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">'</span>128MB<span class="pl-pds">'</span></span>;    <span class="pl-c"><span class="pl-c">--</span> Per-role setting</span>
+
+<span class="pl-c"><span class="pl-c">--</span> Rename a role</span>
+ALTER ROLE old_name RENAME TO new_name;
+
+<span class="pl-c"><span class="pl-c">--</span> Drop a role</span>
+DROP ROLE app_user;  <span class="pl-c"><span class="pl-c">--</span> Fails if role owns objects</span>
+
+<span class="pl-c"><span class="pl-c">--</span> Reassign owned objects before dropping</span>
+REASSIGN OWNED BY app_user TO postgres;
+DROP OWNED BY app_user;
+DROP ROLE app_user;
+
+<span class="pl-c"><span class="pl-c">--</span> List all roles</span>
+\du
+<span class="pl-k">SELECT</span> rolname, rolsuper, rolinherit, rolcreatedb, rolcreaterole, rolcanlogin, rolconnlimit
+<span class="pl-k">FROM</span> pg_roles <span class="pl-k">ORDER BY</span> rolname;</pre></div>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">8.2 Privileges and Permission Management</h2><a id="user-content-82-privileges-and-permission-management" class="anchor" aria-label="Permalink: 8.2 Privileges and Permission Management" href="#82-privileges-and-permission-management"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 class="heading-element">PostgreSQL Privilege Types</h3><a id="user-content-postgresql-privilege-types" class="anchor" aria-label="Permalink: PostgreSQL Privilege Types" href="#postgresql-privilege-types"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>Privilege</th>
+<th>Applicable To</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SELECT</code></td>
+<td>Tables, Views, Sequences</td>
+<td>Read data</td>
+</tr>
+<tr>
+<td><code>INSERT</code></td>
+<td>Tables</td>
+<td>Insert data</td>
+</tr>
+<tr>
+<td><code>UPDATE</code></td>
+<td>Tables, Sequences</td>
+<td>Modify data</td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td>Tables</td>
+<td>Delete data</td>
+</tr>
+<tr>
+<td><code>TRUNCATE</code></td>
+<td>Tables</td>
+<td>Truncate table</td>
+</tr>
+<tr>
+<td><code>REFERENCES</code></td>
+<td>Tables</td>
+<td>Create foreign key</td>
+</tr>
+<tr>
+<td><code>TRIGGER</code></td>
+<td>Tables</td>
+<td>Create trigger</td>
+</tr>
+<tr>
+<td><code>CREATE</code></td>
+<td>Databases, Schemas</td>
+<td>Create objects</td>
+</tr>
+<tr>
+<td><code>CONNECT</code></td>
+<td>Databases</td>
+<td>Connect to database</td>
+</tr>
+<tr>
+<td><code>TEMPORARY</code></td>
+<td>Databases</td>
+<td>Create temp tables</td>
+</tr>
+<tr>
+<td><code>EXECUTE</code></td>
+<td>Functions, Procedures</td>
+<td>Execute functions</td>
+</tr>
+<tr>
+<td><code>USAGE</code></td>
+<td>Schemas, Sequences, Types</td>
+<td>Access objects in schema</td>
+</tr>
+<tr>
+<td><code>ALL PRIVILEGES</code></td>
+<td>All</td>
+<td>Grant all applicable privileges</td>
+</tr>
+</tbody>
+</table>
+<div class="markdown-heading"><h3 class="heading-element">Granting Privileges</h3><a id="user-content-granting-privileges" class="anchor" aria-label="Permalink: Granting Privileges" href="#granting-privileges"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> GRANT on tables</span>
+<span class="pl-k">GRANT</span> <span class="pl-k">SELECT</span> <span class="pl-k">ON</span> employees TO readonly;
+<span class="pl-k">GRANT</span> <span class="pl-k">SELECT</span>, INSERT, <span class="pl-k">UPDATE</span>, <span class="pl-k">DELETE</span> <span class="pl-k">ON</span> employees TO readwrite;
+<span class="pl-k">GRANT</span> ALL PRIVILEGES <span class="pl-k">ON</span> employees TO dba_admin;
+
+<span class="pl-c"><span class="pl-c">--</span> GRANT on all tables in a schema</span>
+<span class="pl-k">GRANT</span> <span class="pl-k">SELECT</span> <span class="pl-k">ON</span> ALL TABLES <span class="pl-k">IN</span> SCHEMA public TO readonly;
+<span class="pl-k">GRANT</span> <span class="pl-k">SELECT</span>, INSERT, <span class="pl-k">UPDATE</span>, <span class="pl-k">DELETE</span> <span class="pl-k">ON</span> ALL TABLES <span class="pl-k">IN</span> SCHEMA public TO readwrite;
+
+<span class="pl-c"><span class="pl-c">--</span> GRANT on schemas (required to access objects in a schema!)</span>
+<span class="pl-k">GRANT</span> USAGE <span class="pl-k">ON</span> SCHEMA hr TO app_user;
+<span class="pl-k">GRANT</span> CREATE <span class="pl-k">ON</span> SCHEMA hr TO developer;
+<span class="pl-k">GRANT</span> ALL <span class="pl-k">ON</span> SCHEMA hr TO dba_admin;
+
+<span class="pl-c"><span class="pl-c">--</span> GRANT on sequences</span>
+<span class="pl-k">GRANT</span> USAGE, <span class="pl-k">SELECT</span> <span class="pl-k">ON</span> ALL SEQUENCES <span class="pl-k">IN</span> SCHEMA public TO readwrite;
+
+<span class="pl-c"><span class="pl-c">--</span> GRANT on databases</span>
+<span class="pl-k">GRANT</span> CONNECT <span class="pl-k">ON</span> DATABASE production_db TO app_user;
+<span class="pl-k">GRANT</span> CREATE <span class="pl-k">ON</span> DATABASE production_db TO developer;
+
+<span class="pl-c"><span class="pl-c">--</span> GRANT on functions</span>
+<span class="pl-k">GRANT</span> EXECUTE <span class="pl-k">ON</span> FUNCTION calculate_salary(<span class="pl-k">INTEGER</span>) TO app_user;
+<span class="pl-k">GRANT</span> EXECUTE <span class="pl-k">ON</span> ALL FUNCTIONS <span class="pl-k">IN</span> SCHEMA public TO readwrite;
+
+<span class="pl-c"><span class="pl-c">--</span> GRANT role membership (role-based access control)</span>
+<span class="pl-k">GRANT</span> readonly TO report_user;     <span class="pl-c"><span class="pl-c">--</span> report_user inherits readonly privileges</span>
+<span class="pl-k">GRANT</span> readwrite TO app_user;       <span class="pl-c"><span class="pl-c">--</span> app_user inherits readwrite privileges</span>
+<span class="pl-k">GRANT</span> readwrite TO developer;
+
+<span class="pl-c"><span class="pl-c">--</span> GRANT with GRANT OPTION (can re-grant to others)</span>
+<span class="pl-k">GRANT</span> <span class="pl-k">SELECT</span> <span class="pl-k">ON</span> employees TO team_lead WITH <span class="pl-k">GRANT</span> OPTION;</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Revoking Privileges</h3><a id="user-content-revoking-privileges" class="anchor" aria-label="Permalink: Revoking Privileges" href="#revoking-privileges"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> REVOKE specific privilege</span>
+<span class="pl-k">REVOKE</span> INSERT <span class="pl-k">ON</span> employees <span class="pl-k">FROM</span> app_user;
+
+<span class="pl-c"><span class="pl-c">--</span> REVOKE all privileges</span>
+<span class="pl-k">REVOKE</span> ALL PRIVILEGES <span class="pl-k">ON</span> employees <span class="pl-k">FROM</span> app_user;
+
+<span class="pl-c"><span class="pl-c">--</span> REVOKE role membership</span>
+<span class="pl-k">REVOKE</span> readwrite <span class="pl-k">FROM</span> app_user;
+
+<span class="pl-c"><span class="pl-c">--</span> REVOKE from public (important for security!)</span>
+<span class="pl-k">REVOKE</span> CREATE <span class="pl-k">ON</span> SCHEMA public <span class="pl-k">FROM</span> PUBLIC;
+<span class="pl-k">REVOKE</span> ALL <span class="pl-k">ON</span> DATABASE production_db <span class="pl-k">FROM</span> PUBLIC;</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Viewing Privileges</h3><a id="user-content-viewing-privileges" class="anchor" aria-label="Permalink: Viewing Privileges" href="#viewing-privileges"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> View table privileges</span>
+\dp employees
+<span class="pl-c"><span class="pl-c">--</span> Or</span>
+<span class="pl-k">SELECT</span> grantee, privilege_type, is_grantable
+<span class="pl-k">FROM</span> <span class="pl-c1">information_schema</span>.<span class="pl-c1">table_privileges</span>
+<span class="pl-k">WHERE</span> table_name <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">'</span>employees<span class="pl-pds">'</span></span>;
+
+<span class="pl-c"><span class="pl-c">--</span> View role memberships</span>
+<span class="pl-k">SELECT</span>
+    <span class="pl-c1">r</span>.<span class="pl-c1">rolname</span> <span class="pl-k">AS</span> role,
+    <span class="pl-c1">m</span>.<span class="pl-c1">rolname</span> <span class="pl-k">AS</span> member,
+    <span class="pl-c1">g</span>.<span class="pl-c1">rolname</span> <span class="pl-k">AS</span> grantor,
+    admin_option
+<span class="pl-k">FROM</span> pg_auth_members am
+<span class="pl-k">JOIN</span> pg_roles r <span class="pl-k">ON</span> <span class="pl-c1">r</span>.<span class="pl-c1">oid</span> <span class="pl-k">=</span> <span class="pl-c1">am</span>.<span class="pl-c1">roleid</span>
+<span class="pl-k">JOIN</span> pg_roles m <span class="pl-k">ON</span> <span class="pl-c1">m</span>.<span class="pl-c1">oid</span> <span class="pl-k">=</span> <span class="pl-c1">am</span>.<span class="pl-c1">member</span>
+<span class="pl-k">JOIN</span> pg_roles g <span class="pl-k">ON</span> <span class="pl-c1">g</span>.<span class="pl-c1">oid</span> <span class="pl-k">=</span> <span class="pl-c1">am</span>.<span class="pl-c1">grantor</span>;</pre></div>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">8.3 Default Privileges</h2><a id="user-content-83-default-privileges" class="anchor" aria-label="Permalink: 8.3 Default Privileges" href="#83-default-privileges"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Default privileges apply to <strong>future objects</strong> created in a schema:</p>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Future tables created by app_owner will automatically grant SELECT to readonly</span>
+ALTER DEFAULT PRIVILEGES FOR ROLE app_owner <span class="pl-k">IN</span> SCHEMA public
+<span class="pl-k">GRANT</span> <span class="pl-k">SELECT</span> <span class="pl-k">ON</span> TABLES TO readonly;
+
+<span class="pl-c"><span class="pl-c">--</span> Future tables auto-grant CRUD to readwrite</span>
+ALTER DEFAULT PRIVILEGES FOR ROLE app_owner <span class="pl-k">IN</span> SCHEMA public
+<span class="pl-k">GRANT</span> <span class="pl-k">SELECT</span>, INSERT, <span class="pl-k">UPDATE</span>, <span class="pl-k">DELETE</span> <span class="pl-k">ON</span> TABLES TO readwrite;
+
+<span class="pl-c"><span class="pl-c">--</span> Future sequences auto-grant usage</span>
+ALTER DEFAULT PRIVILEGES FOR ROLE app_owner <span class="pl-k">IN</span> SCHEMA public
+<span class="pl-k">GRANT</span> USAGE, <span class="pl-k">SELECT</span> <span class="pl-k">ON</span> SEQUENCES TO readwrite;
+
+<span class="pl-c"><span class="pl-c">--</span> Future functions auto-grant execute</span>
+ALTER DEFAULT PRIVILEGES FOR ROLE app_owner <span class="pl-k">IN</span> SCHEMA public
+<span class="pl-k">GRANT</span> EXECUTE <span class="pl-k">ON</span> FUNCTIONS TO readwrite;
+
+<span class="pl-c"><span class="pl-c">--</span> View default privileges</span>
+\ddp
+<span class="pl-c"><span class="pl-c">--</span> Or</span>
+<span class="pl-k">SELECT</span> <span class="pl-k">*</span> <span class="pl-k">FROM</span> pg_default_acl;</pre></div>
+<blockquote>
+<p><strong>💡 Oracle DBA Tip:</strong> Oracle doesn't have default privileges. In Oracle, you typically grant privileges through roles. PostgreSQL's default privileges eliminate the need to manually grant permissions every time a new table is created.</p>
+</blockquote>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">8.4 Security Best Practices</h2><a id="user-content-84-security-best-practices" class="anchor" aria-label="Permalink: 8.4 Security Best Practices" href="#84-security-best-practices"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 class="heading-element">1. Principle of Least Privilege</h3><a id="user-content-1-principle-of-least-privilege" class="anchor" aria-label="Permalink: 1. Principle of Least Privilege" href="#1-principle-of-least-privilege"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Create application roles with minimal privileges</span>
+CREATE ROLE app_readonly NOLOGIN;
+<span class="pl-k">GRANT</span> CONNECT <span class="pl-k">ON</span> DATABASE production TO app_readonly;
+<span class="pl-k">GRANT</span> USAGE <span class="pl-k">ON</span> SCHEMA public TO app_readonly;
+<span class="pl-k">GRANT</span> <span class="pl-k">SELECT</span> <span class="pl-k">ON</span> ALL TABLES <span class="pl-k">IN</span> SCHEMA public TO app_readonly;
+
+CREATE ROLE app_readwrite NOLOGIN;
+<span class="pl-k">GRANT</span> CONNECT <span class="pl-k">ON</span> DATABASE production TO app_readwrite;
+<span class="pl-k">GRANT</span> USAGE <span class="pl-k">ON</span> SCHEMA public TO app_readwrite;
+<span class="pl-k">GRANT</span> <span class="pl-k">SELECT</span>, INSERT, <span class="pl-k">UPDATE</span>, <span class="pl-k">DELETE</span> <span class="pl-k">ON</span> ALL TABLES <span class="pl-k">IN</span> SCHEMA public TO app_readwrite;
+<span class="pl-k">GRANT</span> USAGE <span class="pl-k">ON</span> ALL SEQUENCES <span class="pl-k">IN</span> SCHEMA public TO app_readwrite;
+
+<span class="pl-c"><span class="pl-c">--</span> Assign users to roles</span>
+<span class="pl-k">CREATE</span> <span class="pl-k">USER</span> <span class="pl-en">report_user</span> WITH LOGIN PASSWORD <span class="pl-s"><span class="pl-pds">'</span>SecurePass123<span class="pl-pds">'</span></span>;
+<span class="pl-k">GRANT</span> app_readonly TO report_user;
+
+<span class="pl-k">CREATE</span> <span class="pl-k">USER</span> <span class="pl-en">web_app</span> WITH LOGIN PASSWORD <span class="pl-s"><span class="pl-pds">'</span>SecurePass456<span class="pl-pds">'</span></span>;
+<span class="pl-k">GRANT</span> app_readwrite TO web_app;</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">2. Restrict Public Schema</h3><a id="user-content-2-restrict-public-schema" class="anchor" aria-label="Permalink: 2. Restrict Public Schema" href="#2-restrict-public-schema"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> PostgreSQL 15+ changed defaults: public schema no longer grants CREATE to PUBLIC</span>
+<span class="pl-c"><span class="pl-c">--</span> For older versions, restrict manually:</span>
+<span class="pl-k">REVOKE</span> CREATE <span class="pl-k">ON</span> SCHEMA public <span class="pl-k">FROM</span> PUBLIC;
+<span class="pl-k">REVOKE</span> ALL <span class="pl-k">ON</span> DATABASE production <span class="pl-k">FROM</span> PUBLIC;</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">3. Password Management</h3><a id="user-content-3-password-management" class="anchor" aria-label="Permalink: 3. Password Management" href="#3-password-management"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Use scram-sha-256 authentication</span>
+ALTER SYSTEM <span class="pl-k">SET</span> password_encryption <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">'</span>scram-sha-256<span class="pl-pds">'</span></span>;
+<span class="pl-k">SELECT</span> pg_reload_conf();
+
+<span class="pl-c"><span class="pl-c">--</span> Set password expiry</span>
+ALTER ROLE app_user VALID UNTIL <span class="pl-s"><span class="pl-pds">'</span>2025-12-31<span class="pl-pds">'</span></span>;
+
+<span class="pl-c"><span class="pl-c">--</span> Check password expiry</span>
+<span class="pl-k">SELECT</span> rolname, rolvaliduntil <span class="pl-k">FROM</span> pg_roles <span class="pl-k">WHERE</span> rolcanlogin <span class="pl-k">=</span> true;
+
+<span class="pl-c"><span class="pl-c">--</span> Use .pgpass file instead of storing passwords in scripts</span>
+<span class="pl-c"><span class="pl-c">--</span> ~/.pgpass format: hostname:port:database:username:password</span></pre></div>
+<div class="markdown-heading"><h3 class="heading-element">4. Separate Superuser and Application Accounts</h3><a id="user-content-4-separate-superuser-and-application-accounts" class="anchor" aria-label="Permalink: 4. Separate Superuser and Application Accounts" href="#4-separate-superuser-and-application-accounts"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> NEVER use postgres superuser for applications</span>
+<span class="pl-c"><span class="pl-c">--</span> Create a dedicated DBA account instead of using postgres</span>
+CREATE ROLE dba_user WITH LOGIN PASSWORD <span class="pl-s"><span class="pl-pds">'</span>DBA_Pass!<span class="pl-pds">'</span></span> SUPERUSER;
+
+<span class="pl-c"><span class="pl-c">--</span> Application should use non-superuser accounts</span>
+CREATE ROLE application WITH LOGIN PASSWORD <span class="pl-s"><span class="pl-pds">'</span>App_Pass!<span class="pl-pds">'</span></span> NOSUPERUSER;</pre></div>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">8.5 Object-Level Privileges</h2><a id="user-content-85-object-level-privileges" class="anchor" aria-label="Permalink: 8.5 Object-Level Privileges" href="#85-object-level-privileges"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 class="heading-element">Column-Level Privileges</h3><a id="user-content-column-level-privileges" class="anchor" aria-label="Permalink: Column-Level Privileges" href="#column-level-privileges"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Grant SELECT on specific columns only</span>
+<span class="pl-k">GRANT</span> <span class="pl-k">SELECT</span> (emp_id, first_name, last_name, department_id) <span class="pl-k">ON</span> employees TO hr_viewer;
+
+<span class="pl-c"><span class="pl-c">--</span> Deny salary column access</span>
+<span class="pl-c"><span class="pl-c">--</span> (Grant everything except salary)</span>
+<span class="pl-k">GRANT</span> <span class="pl-k">SELECT</span> (emp_id, first_name, last_name, email, hire_date, department_id)
+<span class="pl-k">ON</span> employees TO hr_viewer;</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Row-Level Security (RLS)</h3><a id="user-content-row-level-security-rls" class="anchor" aria-label="Permalink: Row-Level Security (RLS)" href="#row-level-security-rls"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Enable RLS</span>
+<span class="pl-k">ALTER</span> <span class="pl-k">TABLE</span> employees ENABLE ROW LEVEL SECURITY;
+
+<span class="pl-c"><span class="pl-c">--</span> Policy: Each department manager sees only their department</span>
+CREATE POLICY dept_policy <span class="pl-k">ON</span> employees
+    FOR ALL
+    USING (department_id <span class="pl-k">=</span> current_setting(<span class="pl-s"><span class="pl-pds">'</span>app.dept_id<span class="pl-pds">'</span></span>)::<span class="pl-k">int</span>);
+
+<span class="pl-c"><span class="pl-c">--</span> Policy: Users can only see active employees</span>
+CREATE POLICY active_only <span class="pl-k">ON</span> employees
+    FOR <span class="pl-k">SELECT</span>
+    USING (is_active <span class="pl-k">=</span> true);
+
+<span class="pl-c"><span class="pl-c">--</span> Check policies</span>
+\d employees
+<span class="pl-k">SELECT</span> <span class="pl-k">*</span> <span class="pl-k">FROM</span> pg_policies <span class="pl-k">WHERE</span> tablename <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">'</span>employees<span class="pl-pds">'</span></span>;</pre></div>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">8.6 Managing Access to Tables, Views, Sequences, Functions</h2><a id="user-content-86-managing-access-to-tables-views-sequences-functions" class="anchor" aria-label="Permalink: 8.6 Managing Access to Tables, Views, Sequences, Functions" href="#86-managing-access-to-tables-views-sequences-functions"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 class="heading-element">Complete RBAC Setup Example</h3><a id="user-content-complete-rbac-setup-example" class="anchor" aria-label="Permalink: Complete RBAC Setup Example" href="#complete-rbac-setup-example"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> ============================================================</span>
+<span class="pl-c"><span class="pl-c">--</span> Enterprise RBAC Setup for PostgreSQL</span>
+<span class="pl-c"><span class="pl-c">--</span> ============================================================</span>
+
+<span class="pl-c"><span class="pl-c">--</span> 1. Create Roles (Groups)</span>
+CREATE ROLE app_admin NOLOGIN;         <span class="pl-c"><span class="pl-c">--</span> Full access</span>
+CREATE ROLE app_readwrite NOLOGIN;     <span class="pl-c"><span class="pl-c">--</span> Read/Write</span>
+CREATE ROLE app_readonly NOLOGIN;      <span class="pl-c"><span class="pl-c">--</span> Read only</span>
+CREATE ROLE app_reporting NOLOGIN;     <span class="pl-c"><span class="pl-c">--</span> Reporting access</span>
+
+<span class="pl-c"><span class="pl-c">--</span> 2. Create Schema</span>
+<span class="pl-k">CREATE</span> <span class="pl-k">SCHEMA</span> <span class="pl-en">IF</span> NOT EXISTS app;
+
+<span class="pl-c"><span class="pl-c">--</span> 3. Grant Schema Access</span>
+<span class="pl-k">GRANT</span> USAGE <span class="pl-k">ON</span> SCHEMA app TO app_admin, app_readwrite, app_readonly, app_reporting;
+<span class="pl-k">GRANT</span> CREATE <span class="pl-k">ON</span> SCHEMA app TO app_admin;
+
+<span class="pl-c"><span class="pl-c">--</span> 4. Grant Table Privileges</span>
+<span class="pl-k">GRANT</span> ALL PRIVILEGES <span class="pl-k">ON</span> ALL TABLES <span class="pl-k">IN</span> SCHEMA app TO app_admin;
+<span class="pl-k">GRANT</span> <span class="pl-k">SELECT</span>, INSERT, <span class="pl-k">UPDATE</span>, <span class="pl-k">DELETE</span> <span class="pl-k">ON</span> ALL TABLES <span class="pl-k">IN</span> SCHEMA app TO app_readwrite;
+<span class="pl-k">GRANT</span> <span class="pl-k">SELECT</span> <span class="pl-k">ON</span> ALL TABLES <span class="pl-k">IN</span> SCHEMA app TO app_readonly;
+<span class="pl-k">GRANT</span> <span class="pl-k">SELECT</span> <span class="pl-k">ON</span> ALL TABLES <span class="pl-k">IN</span> SCHEMA app TO app_reporting;
+
+<span class="pl-c"><span class="pl-c">--</span> 5. Grant Sequence Privileges</span>
+<span class="pl-k">GRANT</span> ALL PRIVILEGES <span class="pl-k">ON</span> ALL SEQUENCES <span class="pl-k">IN</span> SCHEMA app TO app_admin;
+<span class="pl-k">GRANT</span> USAGE, <span class="pl-k">SELECT</span> <span class="pl-k">ON</span> ALL SEQUENCES <span class="pl-k">IN</span> SCHEMA app TO app_readwrite;
+
+<span class="pl-c"><span class="pl-c">--</span> 6. Grant Function Execute Privileges</span>
+<span class="pl-k">GRANT</span> EXECUTE <span class="pl-k">ON</span> ALL FUNCTIONS <span class="pl-k">IN</span> SCHEMA app TO app_admin;
+<span class="pl-k">GRANT</span> EXECUTE <span class="pl-k">ON</span> ALL FUNCTIONS <span class="pl-k">IN</span> SCHEMA app TO app_readwrite;
+
+<span class="pl-c"><span class="pl-c">--</span> 7. Set Default Privileges for Future Objects</span>
+ALTER DEFAULT PRIVILEGES <span class="pl-k">IN</span> SCHEMA app
+<span class="pl-k">GRANT</span> ALL <span class="pl-k">ON</span> TABLES TO app_admin;
+
+ALTER DEFAULT PRIVILEGES <span class="pl-k">IN</span> SCHEMA app
+<span class="pl-k">GRANT</span> <span class="pl-k">SELECT</span>, INSERT, <span class="pl-k">UPDATE</span>, <span class="pl-k">DELETE</span> <span class="pl-k">ON</span> TABLES TO app_readwrite;
+
+ALTER DEFAULT PRIVILEGES <span class="pl-k">IN</span> SCHEMA app
+<span class="pl-k">GRANT</span> <span class="pl-k">SELECT</span> <span class="pl-k">ON</span> TABLES TO app_readonly;
+
+ALTER DEFAULT PRIVILEGES <span class="pl-k">IN</span> SCHEMA app
+<span class="pl-k">GRANT</span> USAGE, <span class="pl-k">SELECT</span> <span class="pl-k">ON</span> SEQUENCES TO app_readwrite;
+
+ALTER DEFAULT PRIVILEGES <span class="pl-k">IN</span> SCHEMA app
+<span class="pl-k">GRANT</span> EXECUTE <span class="pl-k">ON</span> FUNCTIONS TO app_readwrite;
+
+<span class="pl-c"><span class="pl-c">--</span> 8. Create Users and Assign Roles</span>
+<span class="pl-k">CREATE</span> <span class="pl-k">USER</span> <span class="pl-en">admin_samson</span> WITH LOGIN PASSWORD <span class="pl-s"><span class="pl-pds">'</span>Admin_Pass1!<span class="pl-pds">'</span></span>;
+<span class="pl-k">GRANT</span> app_admin TO admin_samson;
+
+<span class="pl-k">CREATE</span> <span class="pl-k">USER</span> <span class="pl-en">app_service</span> WITH LOGIN PASSWORD <span class="pl-s"><span class="pl-pds">'</span>App_Pass1!<span class="pl-pds">'</span></span>;
+<span class="pl-k">GRANT</span> app_readwrite TO app_service;
+
+<span class="pl-k">CREATE</span> <span class="pl-k">USER</span> <span class="pl-en">report_user</span> WITH LOGIN PASSWORD <span class="pl-s"><span class="pl-pds">'</span>Report_Pass1!<span class="pl-pds">'</span></span>;
+<span class="pl-k">GRANT</span> app_readonly TO report_user;
+
+<span class="pl-c"><span class="pl-c">--</span> 9. Verify</span>
+\du
+\dp app.<span class="pl-k">*</span></pre></div>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">8.7 Chapter Summary</h2><a id="user-content-87-chapter-summary" class="anchor" aria-label="Permalink: 8.7 Chapter Summary" href="#87-chapter-summary"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>Concept</th>
+<th>PostgreSQL</th>
+<th>Oracle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Users</td>
+<td><code>CREATE ROLE ... WITH LOGIN</code></td>
+<td><code>CREATE USER</code></td>
+</tr>
+<tr>
+<td>Groups/Roles</td>
+<td><code>CREATE ROLE ... NOLOGIN</code></td>
+<td><code>CREATE ROLE</code></td>
+</tr>
+<tr>
+<td>Grant Privileges</td>
+<td><code>GRANT ... ON ... TO role</code></td>
+<td>Same syntax</td>
+</tr>
+<tr>
+<td>Default Privileges</td>
+<td><code>ALTER DEFAULT PRIVILEGES</code></td>
+<td>Not available</td>
+</tr>
+<tr>
+<td>Row-Level Security</td>
+<td>Native RLS with policies</td>
+<td>VPD (Virtual Private Database)</td>
+</tr>
+<tr>
+<td>Password Encryption</td>
+<td>scram-sha-256</td>
+<td>Profile + Password Verify Function</td>
+</tr>
+<tr>
+<td>Privilege Inheritance</td>
+<td>
+<code>INHERIT</code> attribute</td>
+<td><code>SET ROLE</code></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<p><em>Next Chapter: <a href="./Chapter-09-Backup-and-Recovery.md">Chapter 9 — Backup &amp; Recovery Techniques</a></em></p>
+
+                </div>
+                <div class="article__footer">
+                    <button class="article__nav-btn" id="prevChapter2" aria-label="Previous chapter">← Previous Chapter</button>
+                    <button class="article__nav-btn article__nav-btn--primary" id="nextChapter2" aria-label="Next chapter">Next Chapter →</button>
+                </div>
+            </article>
+        </main>
+
+        <!-- Right-side TOC -->
+        <aside class="toc" id="tocPanel">
+            <div class="toc__header">On This Page</div>
+            <ul class="toc__list" id="tocList"></ul>
+        </aside>
+    </div>
+
+    <!-- Back to top -->
+    <button class="back-to-top" id="backToTop" aria-label="Back to top">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>
+    </button>
+
+    <script src="../js/main.js"></script>
+</body>
+</html>

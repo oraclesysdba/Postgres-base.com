@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 16: Migration | PostgreSQL DBA Guide</title>
+    <meta name="description" content="Migrating to PostgreSQL from another RDBMS (Relational Database Management System) like Oracle, SQL Server, or MySQL involves much more than just moving da...">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐘</text></svg>">
+    
+    <link rel="canonical" href="https://your-domain.com/guide/chapter-16.html">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Chapter 16: Migration | PostgreSQL DBA Guide">
+    <meta property="og:description" content="Migrating to PostgreSQL from another RDBMS (Relational Database Management System) like Oracle, SQL Server, or MySQL involves much more than just moving da...">
+    <meta property="og:url" content="https://your-domain.com/guide/chapter-16.html">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Chapter 16: Migration | PostgreSQL DBA Guide">
+    <meta name="twitter:description" content="Migrating to PostgreSQL from another RDBMS (Relational Database Management System) like Oracle, SQL Server, or MySQL involves much more than just moving da...">
+    <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Chapter 16: Migration | PostgreSQL DBA Guide",
+  "description": "Migrating to PostgreSQL from another RDBMS (Relational Database Management System) like Oracle, SQL Server, or MySQL involves much more than just moving da...",
+  "url": "https://your-domain.com/guide/chapter-16.html",
+  "datePublished": "2024-01-01",
+  "author": {
+    "@type": "Person",
+    "name": "Samson J"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "PostgreSQL DBA Guide"
+  }
+}</script>
+</head>
+<body>
+    <!-- Top Header Bar -->
+    <header class="topbar" id="topbar">
+        <div class="topbar__left">
+            <button class="topbar__menu" id="sidebarToggle" aria-label="Toggle sidebar">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+            <a href="../index.html" class="topbar__brand" id="homeLink">
+                <span class="topbar__logo">🐘</span>
+                <span class="topbar__title">PostgreSQL DBA Guide</span>
+            </a>
+        </div>
+        <div class="topbar__search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="searchInput" placeholder="Search chapters..." autocomplete="off" aria-label="Search">
+            <kbd class="topbar__kbd">Ctrl+K</kbd>
+            <div class="search-results" id="searchResults"></div>
+        </div>
+        <div class="topbar__right">
+            <a href="https://github.com/oraclesysdba/PostgreSQL-DBA-Complete-Guide" class="topbar__link" target="_blank" rel="noopener" aria-label="GitHub">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+            </a>
+        </div>
+    </header>
+
+    <!-- Layout Container -->
+    <div class="layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <nav class="sidebar__nav" id="sidebarNav" aria-label="Chapter navigation">
+                <!-- Populated by JS -->
+            </nav>
+        </aside>
+
+        <!-- Sidebar Overlay (mobile) -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <!-- Main Content -->
+        <main class="content" id="content">
+            <!-- Welcome screen (shown initially) -->
+            <div class="welcome" id="welcomeScreen" style="display:none">
+                <div class="welcome__hero">
+                    <div class="welcome__icon">🐘</div>
+                    <h1 class="welcome__title">PostgreSQL DBA Complete Guide</h1>
+                    <p class="welcome__subtitle">A comprehensive 19-chapter reference for PostgreSQL database administrators. From fundamentals to production operations.</p>
+                    <p class="welcome__author">Author: <strong>Samson J</strong></p>
+                </div>
+                <div class="welcome__grid" id="welcomeGrid">
+                    <!-- Section cards populated by JS -->
+                </div>
+            </div>
+
+            <!-- Article view (shown when chapter selected) -->
+            <article class="article" id="articleView">
+                <div class="article__header">
+                    <div class="article__breadcrumb" id="breadcrumb"></div>
+                    <div class="article__nav-btns">
+                        <button class="article__nav-btn" id="prevChapter" aria-label="Previous chapter">← Previous</button>
+                        <button class="article__nav-btn" id="nextChapter" aria-label="Next chapter">Next →</button>
+                    </div>
+                </div>
+                <div class="article__body" id="articleBody">
+                    <div class="markdown-heading"><h1 class="heading-element">Chapter 16: Migration</h1><a id="user-content-chapter-16-migration" class="anchor" aria-label="Permalink: Chapter 16: Migration" href="#chapter-16-migration"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<hr>
+<p><strong>PostgreSQL DBA Complete Guide</strong>
+<em>Author: Samson J — <a href="https://www.linkedin.com/in/samson-j-997403234" rel="nofollow">LinkedIn Profile</a></em></p>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">16.1 Overview of Database Migrations</h2><a id="user-content-161-overview-of-database-migrations" class="anchor" aria-label="Permalink: 16.1 Overview of Database Migrations" href="#161-overview-of-database-migrations"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Migrating to PostgreSQL from another RDBMS (Relational Database Management System) like Oracle, SQL Server, or MySQL involves much more than just moving data. It involves converting schema definitions, translating procedural code (PL/SQL to PL/pgSQL), and adapting applications.</p>
+<div class="markdown-heading"><h3 class="heading-element">The Migration Lifecycle</h3><a id="user-content-the-migration-lifecycle" class="anchor" aria-label="Permalink: The Migration Lifecycle" href="#the-migration-lifecycle"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ol>
+<li>
+<strong>Assessment:</strong> Analyze the source database. Count tables, rows, stored procedures, triggers, and proprietary features used.</li>
+<li>
+<strong>Schema Conversion:</strong> Convert DDL from the source dialect to standard PostgreSQL.</li>
+<li>
+<strong>Data Migration:</strong> Extract data from the source and load it into PostgreSQL.</li>
+<li>
+<strong>Code Conversion:</strong> Rewrite stored procedures, functions, and triggers into PL/pgSQL.</li>
+<li>
+<strong>Testing/Tuning:</strong> Verify data integrity. Tune queries (Oracle optimizer behaves differently than PostgreSQL planner).</li>
+<li>
+<strong>Cutover Strategy:</strong> Perform the final sync (using logical replication or downtime window) and switch the application.</li>
+</ol>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">16.2 Major Migration Challenges</h2><a id="user-content-162-major-migration-challenges" class="anchor" aria-label="Permalink: 16.2 Major Migration Challenges" href="#162-major-migration-challenges"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>When moving to PostgreSQL, you will encounter structural and behavioral differences:</p>
+<div class="markdown-heading"><h3 class="heading-element">1. Data Types</h3><a id="user-content-1-data-types" class="anchor" aria-label="Permalink: 1. Data Types" href="#1-data-types"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>Oracle/SQL Server</th>
+<th>PostgreSQL</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>VARCHAR2(n)</code></td>
+<td>
+<code>VARCHAR(n)</code> or <code>TEXT</code>
+</td>
+<td>
+<code>TEXT</code> has no length limit and is perfectly performant in PG.</td>
+</tr>
+<tr>
+<td><code>NUMBER(p, s)</code></td>
+<td><code>NUMERIC(p, s)</code></td>
+<td>Equivalent precision.</td>
+</tr>
+<tr>
+<td>
+<code>DATE</code> (Oracle)</td>
+<td><code>TIMESTAMP</code></td>
+<td>Oracle's DATE includes time. PG's <code>DATE</code> is date-only! Use <code>TIMESTAMP</code> instead.</td>
+</tr>
+<tr>
+<td><code>CLOB</code></td>
+<td><code>TEXT</code></td>
+<td>Both store large character objects.</td>
+</tr>
+<tr>
+<td><code>BLOB</code></td>
+<td><code>BYTEA</code></td>
+<td>PostgreSQL uses byte array for binary objects.</td>
+</tr>
+</tbody>
+</table>
+<div class="markdown-heading"><h3 class="heading-element">2. Case Sensitivity</h3><a id="user-content-2-case-sensitivity" class="anchor" aria-label="Permalink: 2. Case Sensitivity" href="#2-case-sensitivity"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ul>
+<li>
+<strong>Oracle:</strong> Unquoted identifiers default to <code>UPPERCASE</code> (<code>SELECT * FROM table</code> = <code>TABLE</code>). String comparison is generally case-sensitive unless altered by NLS settings.</li>
+<li>
+<strong>PostgreSQL:</strong> Unquoted identifiers default to <code>lowercase</code> (<code>SELECT * FROM table</code> = <code>table</code>). String comparison is strictly case-sensitive. Use <code>ILIKE</code> or the <code>citext</code> extension for case-insensitive matches.</li>
+</ul>
+<div class="markdown-heading"><h3 class="heading-element">3. Nulls and Empty Strings</h3><a id="user-content-3-nulls-and-empty-strings" class="anchor" aria-label="Permalink: 3. Nulls and Empty Strings" href="#3-nulls-and-empty-strings"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ul>
+<li>
+<strong>Oracle:</strong> Treats <code>''</code> (empty string) exactly the same as <code>NULL</code>.</li>
+<li>
+<strong>PostgreSQL:</strong> <code>''</code> is an empty string, <code>NULL</code> is absence of value. They are completely different. This requires significant code review during migration.</li>
+</ul>
+<div class="markdown-heading"><h3 class="heading-element">4. Transactions and Locks</h3><a id="user-content-4-transactions-and-locks" class="anchor" aria-label="Permalink: 4. Transactions and Locks" href="#4-transactions-and-locks"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ul>
+<li>
+<strong>Oracle:</strong> Readers don't block writers, writers don't block readers (Undo segments).</li>
+<li>
+<strong>PostgreSQL:</strong> Readers don't block writers (MVCC). However, a single error anywhere inside a <code>BEGIN ... COMMIT</code> block invalidates the <em>entire</em> transaction, requiring a <code>ROLLBACK</code>. Oracle allows proceeding after an error.</li>
+</ul>
+<div class="markdown-heading"><h3 class="heading-element">5. Procedural Code (PL/SQL vs PL/pgSQL)</h3><a id="user-content-5-procedural-code-plsql-vs-plpgsql" class="anchor" aria-label="Permalink: 5. Procedural Code (PL/SQL vs PL/pgSQL)" href="#5-procedural-code-plsql-vs-plpgsql"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ul>
+<li>PL/pgSQL was heavily inspired by Oracle's PL/SQL, making conversion easier than from T-SQL (SQL Server).</li>
+<li>
+<strong>Packages:</strong> PostgreSQL does not have package structures. Oracle packages must be converted to individual schemas grouping related functions.</li>
+</ul>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">16.3 Common Migration Strategies</h2><a id="user-content-163-common-migration-strategies" class="anchor" aria-label="Permalink: 16.3 Common Migration Strategies" href="#163-common-migration-strategies"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 class="heading-element">Strategy A: Big Bang (Export/Import)</h3><a id="user-content-strategy-a-big-bang-exportimport" class="anchor" aria-label="Permalink: Strategy A: Big Bang (Export/Import)" href="#strategy-a-big-bang-exportimport"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>For smaller databases or applications that can tolerate downtime.</p>
+<ol>
+<li>Stop Application.</li>
+<li>Export data from source to CSV/Dump.</li>
+<li>Import to PostgreSQL using <code>COPY</code> or <code>pg_restore</code>.</li>
+<li>Point application to PostgreSQL.</li>
+<li>Start Application.</li>
+</ol>
+<div class="markdown-heading"><h3 class="heading-element">Strategy B: Logical Replication (Zero Downtime)</h3><a id="user-content-strategy-b-logical-replication-zero-downtime" class="anchor" aria-label="Permalink: Strategy B: Logical Replication (Zero Downtime)" href="#strategy-b-logical-replication-zero-downtime"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>For critical, large databases where downtime must be kept under 5 minutes.</p>
+<ol>
+<li>Convert schema and apply to PostgreSQL.</li>
+<li>Setup a replication tool (e.g., AWS DMS, Debezium, Informatic, Striim) to capture changes (CDC) from the source DB.</li>
+<li>Let the tool sync initial data (Full Load) while source is active.</li>
+<li>Let the tool stream ongoing changes (CDC).</li>
+<li>Stop Application.</li>
+<li>Wait for replication delay to hit 0.</li>
+<li>Switch application to PostgreSQL.</li>
+</ol>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">16.4 Essential Migration Tools</h2><a id="user-content-164-essential-migration-tools" class="anchor" aria-label="Permalink: 16.4 Essential Migration Tools" href="#164-essential-migration-tools"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 class="heading-element">1. Ora2Pg (Oracle to PostgreSQL)</h3><a id="user-content-1-ora2pg-oracle-to-postgresql" class="anchor" aria-label="Permalink: 1. Ora2Pg (Oracle to PostgreSQL)" href="#1-ora2pg-oracle-to-postgresql"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>An incredible, free, open-source Perl script that extracts schemas, data, and converts PL/SQL to PL/pgSQL. (Covered extensively in Chapter 17).</p>
+<div class="markdown-heading"><h3 class="heading-element">2. AWS SCT (Schema Conversion Tool)</h3><a id="user-content-2-aws-sct-schema-conversion-tool" class="anchor" aria-label="Permalink: 2. AWS SCT (Schema Conversion Tool)" href="#2-aws-sct-schema-conversion-tool"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>A free UI tool by Amazon that analyzes Oracle, SQL Server, and other databases. It generates a comprehensive "Assessment Report" showing exactly how much can be automatically converted versus what needs manual rewrite. It also converts the schema and code.</p>
+<div class="markdown-heading"><h3 class="heading-element">3. AWS DMS (Database Migration Service)</h3><a id="user-content-3-aws-dms-database-migration-service" class="anchor" aria-label="Permalink: 3. AWS DMS (Database Migration Service)" href="#3-aws-dms-database-migration-service"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>A managed replication tool that handles the data movement (Full Load + CDC). It reads from Oracle LogMiner or SQL Server CDC and writes to PostgreSQL logically.</p>
+<div class="markdown-heading"><h3 class="heading-element">4. pgloader</h3><a id="user-content-4-pgloader" class="anchor" aria-label="Permalink: 4. pgloader" href="#4-pgloader"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>An open-source tool that migrates MySQL, SQLite, and SQL Server to PostgreSQL in one command. It is incredibly fast and handles data type conversion automatically.</p>
+<div class="markdown-heading"><h4 class="heading-element">pgloader Example (MySQL to PostgreSQL)</h4><a id="user-content-pgloader-example-mysql-to-postgresql" class="anchor" aria-label="Permalink: pgloader Example (MySQL to PostgreSQL)" href="#pgloader-example-mysql-to-postgresql"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-shell"><pre><span class="pl-c"><span class="pl-c">#</span> Install pgloader</span>
+sudo apt-get install pgloader
+
+<span class="pl-c"><span class="pl-c">#</span> Migrate an entire MySQL database to PostgreSQL in one line:</span>
+pgloader mysql://root:pass@localhost/sakila postgresql://postgres:pass@localhost/sakila_pg</pre></div>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">16.5 Migration Best Practices</h2><a id="user-content-165-migration-best-practices" class="anchor" aria-label="Permalink: 16.5 Migration Best Practices" href="#165-migration-best-practices"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 class="heading-element">1. Remove Unused Objects Before Migrating</h3><a id="user-content-1-remove-unused-objects-before-migrating" class="anchor" aria-label="Permalink: 1. Remove Unused Objects Before Migrating" href="#1-remove-unused-objects-before-migrating"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Do not migrate 10 years of garbage. Run queries on the source database to find unused tables, indexes, and stored procedures, and omit them from the migration scope.</p>
+<div class="markdown-heading"><h3 class="heading-element">2. Drop Foreign Keys and Indexes During Data Load</h3><a id="user-content-2-drop-foreign-keys-and-indexes-during-data-load" class="anchor" aria-label="Permalink: 2. Drop Foreign Keys and Indexes During Data Load" href="#2-drop-foreign-keys-and-indexes-during-data-load"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>If you are doing a batch load of millions of rows, <code>INSERT</code> speed is paramount.</p>
+<ol>
+<li>Create table structure.</li>
+<li>Drop all Indexes and Foreign Keys.</li>
+<li>Load the data using the <code>COPY</code> command.</li>
+<li>Recreate Indexes (use multiple parallel sessions).</li>
+<li>Add Foreign Keys back.</li>
+</ol>
+<div class="markdown-heading"><h3 class="heading-element">3. Adjust postgresql.conf for Bulk Loading</h3><a id="user-content-3-adjust-postgresqlconf-for-bulk-loading" class="anchor" aria-label="Permalink: 3. Adjust postgresql.conf for Bulk Loading" href="#3-adjust-postgresqlconf-for-bulk-loading"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>A production tuning is terrible for bulk loading. Temporarily change these settings during the data migration phase:</p>
+<div class="highlight highlight-source-ini"><pre><span class="pl-c"><span class="pl-c">#</span> Temporary settings for massive data load ONLY</span>
+<span class="pl-k">shared_buffers</span> = <span class="pl-s"><span class="pl-pds">'</span>25% of RAM<span class="pl-pds">'</span></span>
+<span class="pl-k">maintenance_work_mem</span> = <span class="pl-s"><span class="pl-pds">'</span>4GB<span class="pl-pds">'</span></span>      <span class="pl-c"><span class="pl-c">#</span> Speeds up index creation massively</span>
+<span class="pl-k">wal_level</span> = minimal               <span class="pl-c"><span class="pl-c">#</span> Eliminates replication overhead</span>
+<span class="pl-k">max_wal_senders</span> = 0               <span class="pl-c"><span class="pl-c">#</span> Disables replication</span>
+<span class="pl-k">wal_buffers</span> = <span class="pl-s"><span class="pl-pds">'</span>64MB<span class="pl-pds">'</span></span>              
+<span class="pl-k">checkpoint_timeout</span> = <span class="pl-s"><span class="pl-pds">'</span>1h<span class="pl-pds">'</span></span>         <span class="pl-c"><span class="pl-c">#</span> Reduce checkpoints</span>
+<span class="pl-k">max_wal_size</span> = <span class="pl-s"><span class="pl-pds">'</span>20GB<span class="pl-pds">'</span></span>             <span class="pl-c"><span class="pl-c">#</span> Let WAL grow</span>
+<span class="pl-k">autovacuum</span> = off                  <span class="pl-c"><span class="pl-c">#</span> Do not vacuum during load</span></pre></div>
+<p><em>(Remember to revert to normal production settings and restart after the load is complete!)</em></p>
+<div class="markdown-heading"><h3 class="heading-element">4. Post-Migration <code>VACUUM ANALYZE</code>
+</h3><a id="user-content-4-post-migration-vacuum-analyze" class="anchor" aria-label="Permalink: 4. Post-Migration VACUUM ANALYZE" href="#4-post-migration-vacuum-analyze"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>After data is loaded, PostgreSQL has absolutely no statistics about the new data. Every query will use a sequential scan because the planner assumes the tables are empty.</p>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Must run this across the entire database before running any application queries!</span>
+VACUUM (VERBOSE, ANALYZE);</pre></div>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">16.6 Chapter Summary</h2><a id="user-content-166-chapter-summary" class="anchor" aria-label="Permalink: 16.6 Chapter Summary" href="#166-chapter-summary"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>Source RDBMS</th>
+<th>Recommended Converter</th>
+<th>Recommended Data Sync</th>
+<th>Complexity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Oracle</td>
+<td>Ora2Pg / AWS SCT</td>
+<td>AWS DMS / Ora2Pg</td>
+<td>High</td>
+</tr>
+<tr>
+<td>SQL Server</td>
+<td>AWS SCT / Babelfish</td>
+<td>AWS DMS / pgloader</td>
+<td>Very High</td>
+</tr>
+<tr>
+<td>MySQL</td>
+<td>pgloader</td>
+<td>pgloader</td>
+<td>Low</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<p><em>Next Chapter: <a href="./Chapter-17-Oracle-to-PostgreSQL-Migration.md">Chapter 17 — Oracle to PostgreSQL Migration with Ora2Pg</a></em></p>
+
+                </div>
+                <div class="article__footer">
+                    <button class="article__nav-btn" id="prevChapter2" aria-label="Previous chapter">← Previous Chapter</button>
+                    <button class="article__nav-btn article__nav-btn--primary" id="nextChapter2" aria-label="Next chapter">Next Chapter →</button>
+                </div>
+            </article>
+        </main>
+
+        <!-- Right-side TOC -->
+        <aside class="toc" id="tocPanel">
+            <div class="toc__header">On This Page</div>
+            <ul class="toc__list" id="tocList"></ul>
+        </aside>
+    </div>
+
+    <!-- Back to top -->
+    <button class="back-to-top" id="backToTop" aria-label="Back to top">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>
+    </button>
+
+    <script src="../js/main.js"></script>
+</body>
+</html>

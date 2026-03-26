@@ -1,0 +1,7 @@
+# .gitignore for PostgreSQL DBA Guide
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+Thumbs.db
+*.log

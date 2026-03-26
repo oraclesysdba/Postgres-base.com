@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PostgreSQL DBA Complete Guide — postgres-base</title>
+    <meta name="description" content="A comprehensive 19-chapter PostgreSQL DBA guide covering fundamentals, architecture, performance, backup, replication, migration, and more.">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐘</text></svg>">
+    <style>
+        .guide-hero { padding: 3rem 0 2rem; position: relative; }
+        .guide-hero::before { content:''; position:absolute; top:-40px; left:50%; transform:translateX(-50%); width:500px; height:250px; background:radial-gradient(ellipse,rgba(51,103,145,0.25) 0%,transparent 70%); pointer-events:none; }
+        .guide-hero__title { font-size: clamp(1.8rem,4vw,2.5rem); font-weight: 800; color: var(--text-heading); margin-bottom: 0.75rem; }
+        .guide-hero__title span { background: linear-gradient(135deg,var(--pg-blue-light),var(--accent-purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .guide-hero__desc { color: var(--text-secondary); font-size: 1.05rem; max-width: 700px; line-height: 1.7; margin-bottom: 1.5rem; }
+        .guide-hero__stats { display: flex; gap: 2rem; flex-wrap: wrap; margin-top: 1rem; }
+        .guide-hero__stat { text-align: center; }
+        .guide-hero__stat-val { font-size: 1.5rem; font-weight: 800; color: var(--text-accent); }
+        .guide-hero__stat-label { font-size: 0.8rem; color: var(--text-muted); }
+
+        .guide-section { margin-bottom: 2.5rem; }
+        .guide-section__header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; cursor: pointer; padding: 0.75rem 1rem; background: var(--bg-card); border: 1px solid var(--border-card); border-radius: var(--radius-md); transition: all 200ms ease; }
+        .guide-section__header:hover { border-color: var(--border-primary); background: var(--bg-card-hover); }
+        .guide-section__icon { width: 40px; height: 40px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; }
+        .guide-section__title { font-size: 1.1rem; font-weight: 700; color: var(--text-heading); flex: 1; }
+        .guide-section__count { font-size: 0.8rem; color: var(--text-muted); font-weight: 500; }
+        .guide-section__toggle { color: var(--text-muted); transition: transform 200ms ease; font-size: 1rem; }
+        .guide-section__toggle.open { transform: rotate(180deg); }
+
+        .guide-chapters { display: flex; flex-direction: column; gap: 0.5rem; padding-left: 0.5rem; margin-top: 0.5rem; }
+        .guide-chapter { display: flex; align-items: center; gap: 1rem; padding: 0.75rem 1.25rem; background: var(--bg-card); border: 1px solid var(--border-card); border-radius: var(--radius-sm); text-decoration: none; color: inherit; transition: all 200ms ease; }
+        .guide-chapter:hover { border-color: var(--border-primary); background: var(--bg-card-hover); transform: translateX(4px); color: inherit; }
+        .guide-chapter__num { width: 32px; height: 32px; border-radius: 50%; background: rgba(51,103,145,0.1); display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700; color: var(--text-accent); flex-shrink: 0; font-family: var(--font-mono); }
+        .guide-chapter__info { flex: 1; min-width: 0; }
+        .guide-chapter__title { font-size: 0.95rem; font-weight: 600; color: var(--text-heading); }
+        .guide-chapter__desc { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
+        .guide-chapter__arrow { color: var(--text-muted); transition: all 150ms ease; }
+        .guide-chapter:hover .guide-chapter__arrow { color: var(--text-accent); transform: translateX(4px); }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header" id="header">
+        <div class="container">
+            <div class="header__inner">
+                <a href="index.html" class="header__logo">
+                    <div class="header__logo-icon">🐘</div>
+                    postgres-base
+                </a>
+                <nav class="header__nav">
+                    <a href="index.html#categories" class="header__link">Categories</a>
+                    <a href="guide.html" class="header__link active">DBA Guide</a>
+                    <a href="category.html?cat=sql" class="header__link">SQL</a>
+                    <a href="category.html?cat=dba" class="header__link">DBA</a>
+                    <a href="category.html?cat=scripts" class="header__link">Scripts</a>
+                    <a href="category.html?cat=performance" class="header__link">Performance</a>
+                </nav>
+                <div class="header__search">
+                    <span>🔍</span>
+                    <input type="text" placeholder="Search articles..." id="searchInput">
+                    <span class="header__search-kbd">Ctrl+K</span>
+                </div>
+                <button class="header__menu-btn" id="menuBtn">☰</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mobile Nav -->
+    <div class="mobile-nav" id="mobileNav">
+        <button class="mobile-nav__close" id="mobileNavClose">✕</button>
+        <a href="index.html" class="mobile-nav__link">Home</a>
+        <a href="guide.html" class="mobile-nav__link">DBA Guide</a>
+        <a href="category.html?cat=sql" class="mobile-nav__link">SQL</a>
+        <a href="category.html?cat=dba" class="mobile-nav__link">DBA</a>
+        <a href="category.html?cat=scripts" class="mobile-nav__link">Scripts</a>
+        <a href="category.html?cat=performance" class="mobile-nav__link">Performance</a>
+    </div>
+
+    <!-- Guide Hero -->
+    <section class="guide-hero">
+        <div class="container">
+            <div class="article__breadcrumb">
+                <a href="index.html">Home</a>
+                <span>›</span>
+                <span>DBA Complete Guide</span>
+            </div>
+            <h1 class="guide-hero__title"><span>PostgreSQL DBA</span> Complete Guide</h1>
+            <p class="guide-hero__desc">
+                A comprehensive 19-chapter guide covering everything from PostgreSQL fundamentals to
+                production administration, performance tuning, replication, backup/recovery, migration, and cloud deployments.
+                Originally authored by <a href="https://github.com/oraclesysdba/PostgreSQL-DBA-Complete-Guide" target="_blank">oraclesysdba</a>.
+            </p>
+            <div class="guide-hero__stats">
+                <div class="guide-hero__stat">
+                    <div class="guide-hero__stat-val">19</div>
+                    <div class="guide-hero__stat-label">Chapters</div>
+                </div>
+                <div class="guide-hero__stat">
+                    <div class="guide-hero__stat-val">7</div>
+                    <div class="guide-hero__stat-label">Sections</div>
+                </div>
+                <div class="guide-hero__stat">
+                    <div class="guide-hero__stat-val">256KB</div>
+                    <div class="guide-hero__stat-label">Content</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Guide Sections -->
+    <section class="section">
+        <div class="container container--narrow">
+            <div id="guideSections"></div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer__inner">
+                <div class="footer__copyright">© 2026 postgres-base — A PostgreSQL DBA Reference</div>
+                <div class="footer__links">
+                    <a href="https://github.com/oraclesysdba/PostgreSQL-DBA-Complete-Guide" class="footer__link" target="_blank">Source on GitHub</a>
+                    <a href="https://www.postgresql.org/docs/" class="footer__link" target="_blank">PG Docs</a>
+                    <a href="#" class="footer__link">About</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/app.js"></script>
+    <script src="js/guide.js"></script>
+</body>
+</html>

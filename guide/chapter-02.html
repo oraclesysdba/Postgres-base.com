@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 02: Database Basics | PostgreSQL DBA Guide</title>
+    <meta name="description" content="In PostgreSQL, the term "cluster" does not refer to a multi-node cluster (as in Oracle RAC). Instead, it refers to a single PostgreSQL server instance that...">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐘</text></svg>">
+    
+    <link rel="canonical" href="https://your-domain.com/guide/chapter-02.html">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Chapter 02: Database Basics | PostgreSQL DBA Guide">
+    <meta property="og:description" content="In PostgreSQL, the term "cluster" does not refer to a multi-node cluster (as in Oracle RAC). Instead, it refers to a single PostgreSQL server instance that...">
+    <meta property="og:url" content="https://your-domain.com/guide/chapter-02.html">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Chapter 02: Database Basics | PostgreSQL DBA Guide">
+    <meta name="twitter:description" content="In PostgreSQL, the term "cluster" does not refer to a multi-node cluster (as in Oracle RAC). Instead, it refers to a single PostgreSQL server instance that...">
+    <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Chapter 02: Database Basics | PostgreSQL DBA Guide",
+  "description": "In PostgreSQL, the term \"cluster\" does not refer to a multi-node cluster (as in Oracle RAC). Instead, it refers to a single PostgreSQL server instance that...",
+  "url": "https://your-domain.com/guide/chapter-02.html",
+  "datePublished": "2024-01-01",
+  "author": {
+    "@type": "Person",
+    "name": "Samson J"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "PostgreSQL DBA Guide"
+  }
+}</script>
+</head>
+<body>
+    <!-- Top Header Bar -->
+    <header class="topbar" id="topbar">
+        <div class="topbar__left">
+            <button class="topbar__menu" id="sidebarToggle" aria-label="Toggle sidebar">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+            <a href="../index.html" class="topbar__brand" id="homeLink">
+                <span class="topbar__logo">🐘</span>
+                <span class="topbar__title">PostgreSQL DBA Guide</span>
+            </a>
+        </div>
+        <div class="topbar__search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="searchInput" placeholder="Search chapters..." autocomplete="off" aria-label="Search">
+            <kbd class="topbar__kbd">Ctrl+K</kbd>
+            <div class="search-results" id="searchResults"></div>
+        </div>
+        <div class="topbar__right">
+            <a href="https://github.com/oraclesysdba/PostgreSQL-DBA-Complete-Guide" class="topbar__link" target="_blank" rel="noopener" aria-label="GitHub">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+            </a>
+        </div>
+    </header>
+
+    <!-- Layout Container -->
+    <div class="layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <nav class="sidebar__nav" id="sidebarNav" aria-label="Chapter navigation">
+                <!-- Populated by JS -->
+            </nav>
+        </aside>
+
+        <!-- Sidebar Overlay (mobile) -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <!-- Main Content -->
+        <main class="content" id="content">
+            <!-- Welcome screen (shown initially) -->
+            <div class="welcome" id="welcomeScreen" style="display:none">
+                <div class="welcome__hero">
+                    <div class="welcome__icon">🐘</div>
+                    <h1 class="welcome__title">PostgreSQL DBA Complete Guide</h1>
+                    <p class="welcome__subtitle">A comprehensive 19-chapter reference for PostgreSQL database administrators. From fundamentals to production operations.</p>
+                    <p class="welcome__author">Author: <strong>Samson J</strong></p>
+                </div>
+                <div class="welcome__grid" id="welcomeGrid">
+                    <!-- Section cards populated by JS -->
+                </div>
+            </div>
+
+            <!-- Article view (shown when chapter selected) -->
+            <article class="article" id="articleView">
+                <div class="article__header">
+                    <div class="article__breadcrumb" id="breadcrumb"></div>
+                    <div class="article__nav-btns">
+                        <button class="article__nav-btn" id="prevChapter" aria-label="Previous chapter">← Previous</button>
+                        <button class="article__nav-btn" id="nextChapter" aria-label="Next chapter">Next →</button>
+                    </div>
+                </div>
+                <div class="article__body" id="articleBody">
+                    <div class="markdown-heading"><h1 class="heading-element">Chapter 2: Database Basics</h1><a id="user-content-chapter-2-database-basics" class="anchor" aria-label="Permalink: Chapter 2: Database Basics" href="#chapter-2-database-basics"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<hr>
+<p><strong>PostgreSQL DBA Complete Guide</strong>
+<em>Author: Samson J — <a href="https://www.linkedin.com/in/samson-j-997403234" rel="nofollow">LinkedIn Profile</a></em></p>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">2.1 Introduction to the PostgreSQL Cluster Architecture</h2><a id="user-content-21-introduction-to-the-postgresql-cluster-architecture" class="anchor" aria-label="Permalink: 2.1 Introduction to the PostgreSQL Cluster Architecture" href="#21-introduction-to-the-postgresql-cluster-architecture"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>In PostgreSQL, the term <strong>"cluster"</strong> does not refer to a multi-node cluster (as in Oracle RAC). Instead, it refers to a <strong>single PostgreSQL server instance</strong> that manages a collection of databases.</p>
+<div class="markdown-heading"><h3 class="heading-element">Cluster Architecture Diagram</h3><a id="user-content-cluster-architecture-diagram" class="anchor" aria-label="Permalink: Cluster Architecture Diagram" href="#cluster-architecture-diagram"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<pre><code>┌─────────────────────────────────────────────────────────────┐
+│                 PostgreSQL Cluster (Instance)                │
+│                                                              │
+│  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────┐    │
+│  │ postgres │  │  mydb    │  │  appdb   │  │template0 │    │
+│  │   (DB)   │  │   (DB)   │  │   (DB)   │  │   (DB)   │    │
+│  └──────────┘  └──────────┘  └──────────┘  └──────────┘    │
+│                                                              │
+│  Shared Resources:                                           │
+│  ┌──────────────────────────────────────────────────────┐   │
+│  │ • Shared Memory (shared_buffers)                     │   │
+│  │ • WAL (Write-Ahead Log)                              │   │
+│  │ • Background Processes                                │   │
+│  │ • Configuration (postgresql.conf, pg_hba.conf)       │   │
+│  │ • pg_wal/ directory                                   │   │
+│  │ • Global catalog (pg_authid, pg_database, etc.)      │   │
+│  └──────────────────────────────────────────────────────┘   │
+│                                                              │
+│  Data Directory ($PGDATA):  /var/lib/pgsql/17/data/         │
+└─────────────────────────────────────────────────────────────┘
+</code></pre>
+<blockquote>
+<p><strong>💡 Oracle DBA Tip:</strong></p>
+<ul>
+<li>Oracle: 1 instance = 1 database (with multiple schemas/users)</li>
+<li>PostgreSQL: 1 instance (cluster) = multiple databases (each with multiple schemas)</li>
+<li>Oracle's "schema" ≈ PostgreSQL's "schema" (both are namespaces for objects)</li>
+<li>Oracle's "instance" ≈ PostgreSQL's "cluster"</li>
+</ul>
+</blockquote>
+<div class="markdown-heading"><h3 class="heading-element">Template Databases</h3><a id="user-content-template-databases" class="anchor" aria-label="Permalink: Template Databases" href="#template-databases"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>PostgreSQL includes two special template databases:</p>
+<table>
+<thead>
+<tr>
+<th>Template</th>
+<th>Purpose</th>
+<th>Can Be Modified?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>template0</code></td>
+<td>Clean, unmodified template; used for restoring databases with different encoding</td>
+<td>No (should remain pristine)</td>
+</tr>
+<tr>
+<td><code>template1</code></td>
+<td>Default template for new databases; can be customized with extensions and objects</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Create a new database from template1 (default)</span>
+<span class="pl-k">CREATE</span> <span class="pl-k">DATABASE</span> <span class="pl-en">mydb</span>;
+
+<span class="pl-c"><span class="pl-c">--</span> Create a database from template0 (for specific encoding)</span>
+<span class="pl-k">CREATE</span> <span class="pl-k">DATABASE</span> <span class="pl-en">mydb_utf8</span>
+    TEMPLATE <span class="pl-k">=</span> template0
+    ENCODING <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">'</span>UTF8<span class="pl-pds">'</span></span>
+    LC_COLLATE <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">'</span>en_US.UTF-8<span class="pl-pds">'</span></span>
+    LC_CTYPE <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">'</span>en_US.UTF-8<span class="pl-pds">'</span></span>;</pre></div>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">2.2 Creating and Initializing a Cluster</h2><a id="user-content-22-creating-and-initializing-a-cluster" class="anchor" aria-label="Permalink: 2.2 Creating and Initializing a Cluster" href="#22-creating-and-initializing-a-cluster"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 class="heading-element">Using initdb</h3><a id="user-content-using-initdb" class="anchor" aria-label="Permalink: Using initdb" href="#using-initdb"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>The <code>initdb</code> command initializes a new PostgreSQL data directory (cluster):</p>
+<div class="highlight highlight-source-shell"><pre><span class="pl-c"><span class="pl-c">#</span> Basic initialization</span>
+initdb -D /var/lib/pgsql/17/data
+
+<span class="pl-c"><span class="pl-c">#</span> With specific encoding and locale</span>
+initdb -D /var/lib/pgsql/17/data \
+    --encoding=UTF8 \
+    --locale=en_US.UTF-8 \
+    --data-checksums
+
+<span class="pl-c"><span class="pl-c">#</span> With WAL directory on separate disk (for performance)</span>
+initdb -D /var/lib/pgsql/17/data \
+    --waldir=/wal_disk/pg_wal \
+    --data-checksums \
+    --encoding=UTF8</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">initdb Key Options</h3><a id="user-content-initdb-key-options" class="anchor" aria-label="Permalink: initdb Key Options" href="#initdb-key-options"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-D, --pgdata</code></td>
+<td>Location of the data directory</td>
+</tr>
+<tr>
+<td><code>--encoding</code></td>
+<td>Default encoding for new databases</td>
+</tr>
+<tr>
+<td><code>--locale</code></td>
+<td>Default locale</td>
+</tr>
+<tr>
+<td><code>--data-checksums</code></td>
+<td>Enable page checksums (recommended for production)</td>
+</tr>
+<tr>
+<td><code>--waldir</code></td>
+<td>Location for WAL files (separate disk recommended)</td>
+</tr>
+<tr>
+<td><code>-U, --username</code></td>
+<td>Name of the database superuser (default: OS user)</td>
+</tr>
+<tr>
+<td><code>-A, --auth</code></td>
+<td>Default authentication method for local connections</td>
+</tr>
+<tr>
+<td><code>--auth-host</code></td>
+<td>Authentication method for TCP/IP connections</td>
+</tr>
+<tr>
+<td><code>--auth-local</code></td>
+<td>Authentication method for local-socket connections</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji> Best Practice:</strong> Always use <code>--data-checksums</code> in production environments. This enables detection of data corruption. Once a cluster is created without checksums, you cannot enable them without recreating the cluster (or using <code>pg_checksums</code> in newer versions while the server is stopped).</p>
+</blockquote>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">2.3 Cluster Operations: START, STOP, RESTART, STATUS</h2><a id="user-content-23-cluster-operations-start-stop-restart-status" class="anchor" aria-label="Permalink: 2.3 Cluster Operations: START, STOP, RESTART, STATUS" href="#23-cluster-operations-start-stop-restart-status"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 class="heading-element">Using pg_ctl</h3><a id="user-content-using-pg_ctl" class="anchor" aria-label="Permalink: Using pg_ctl" href="#using-pg_ctl"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p><code>pg_ctl</code> is the primary utility for managing a PostgreSQL server:</p>
+<div class="markdown-heading"><h4 class="heading-element">START</h4><a id="user-content-start" class="anchor" aria-label="Permalink: START" href="#start"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-shell"><pre><span class="pl-c"><span class="pl-c">#</span> Basic start</span>
+pg_ctl -D /var/lib/pgsql/17/data start
+
+<span class="pl-c"><span class="pl-c">#</span> Start with specific log file</span>
+pg_ctl -D /var/lib/pgsql/17/data -l /var/log/postgresql/startup.log start
+
+<span class="pl-c"><span class="pl-c">#</span> Start with specific options</span>
+pg_ctl -D /var/lib/pgsql/17/data -o <span class="pl-s"><span class="pl-pds">"</span>-p 5433 -c shared_buffers=1GB<span class="pl-pds">"</span></span> start
+
+<span class="pl-c"><span class="pl-c">#</span> Start and wait for the server to be ready</span>
+pg_ctl -D /var/lib/pgsql/17/data -w start</pre></div>
+<div class="markdown-heading"><h4 class="heading-element">STOP</h4><a id="user-content-stop" class="anchor" aria-label="Permalink: STOP" href="#stop"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-shell"><pre><span class="pl-c"><span class="pl-c">#</span> Smart shutdown (waits for all clients to disconnect) — Default</span>
+pg_ctl -D /var/lib/pgsql/17/data stop -m smart
+
+<span class="pl-c"><span class="pl-c">#</span> Fast shutdown (disconnects all clients, clean shutdown) — Recommended</span>
+pg_ctl -D /var/lib/pgsql/17/data stop -m fast
+
+<span class="pl-c"><span class="pl-c">#</span> Immediate shutdown (abrupt, like kill -9, requires recovery on restart)</span>
+pg_ctl -D /var/lib/pgsql/17/data stop -m immediate</pre></div>
+<table>
+<thead>
+<tr>
+<th>Shutdown Mode</th>
+<th>Behavior</th>
+<th>Equivalent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>smart</strong></td>
+<td>Waits for all clients to disconnect, then shuts down</td>
+<td>Oracle: <code>SHUTDOWN NORMAL</code>
+</td>
+</tr>
+<tr>
+<td><strong>fast</strong></td>
+<td>Disconnects all clients, rolls back transactions, clean shutdown</td>
+<td>Oracle: <code>SHUTDOWN IMMEDIATE</code>
+</td>
+</tr>
+<tr>
+<td><strong>immediate</strong></td>
+<td>Abrupt shutdown, no clean shutdown, recovery needed on restart</td>
+<td>Oracle: <code>SHUTDOWN ABORT</code>
+</td>
+</tr>
+</tbody>
+</table>
+<div class="markdown-heading"><h4 class="heading-element">RESTART</h4><a id="user-content-restart" class="anchor" aria-label="Permalink: RESTART" href="#restart"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-shell"><pre><span class="pl-c"><span class="pl-c">#</span> Fast restart (recommended)</span>
+pg_ctl -D /var/lib/pgsql/17/data restart -m fast
+
+<span class="pl-c"><span class="pl-c">#</span> Restart with wait</span>
+pg_ctl -D /var/lib/pgsql/17/data -w restart</pre></div>
+<div class="markdown-heading"><h4 class="heading-element">STATUS</h4><a id="user-content-status" class="anchor" aria-label="Permalink: STATUS" href="#status"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-shell"><pre><span class="pl-c"><span class="pl-c">#</span> Check server status</span>
+pg_ctl -D /var/lib/pgsql/17/data status</pre></div>
+<p>Output example:</p>
+<pre><code>pg_ctl: server is running (PID: 12345)
+/usr/pgsql-17/bin/postgres "-D" "/var/lib/pgsql/17/data/"
+</code></pre>
+<div class="markdown-heading"><h4 class="heading-element">RELOAD (Apply configuration changes without restart)</h4><a id="user-content-reload-apply-configuration-changes-without-restart" class="anchor" aria-label="Permalink: RELOAD (Apply configuration changes without restart)" href="#reload-apply-configuration-changes-without-restart"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-shell"><pre><span class="pl-c"><span class="pl-c">#</span> Reload configuration</span>
+pg_ctl -D /var/lib/pgsql/17/data reload
+
+<span class="pl-c"><span class="pl-c">#</span> Or from psql</span>
+SELECT <span class="pl-en">pg_reload_conf</span>();</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Using systemctl (Linux)</h3><a id="user-content-using-systemctl-linux" class="anchor" aria-label="Permalink: Using systemctl (Linux)" href="#using-systemctl-linux"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-shell"><pre><span class="pl-c"><span class="pl-c">#</span> RHEL/Rocky Linux</span>
+sudo systemctl start postgresql-17
+sudo systemctl stop postgresql-17
+sudo systemctl restart postgresql-17
+sudo systemctl reload postgresql-17
+sudo systemctl status postgresql-17
+sudo systemctl <span class="pl-c1">enable</span> postgresql-17    <span class="pl-c"><span class="pl-c">#</span> Enable at boot</span>
+
+<span class="pl-c"><span class="pl-c">#</span> Debian/Ubuntu</span>
+sudo systemctl start postgresql
+sudo systemctl stop postgresql
+sudo systemctl restart postgresql
+sudo systemctl reload postgresql
+sudo systemctl status postgresql
+sudo systemctl <span class="pl-c1">enable</span> postgresql</pre></div>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">2.4 Understanding PostgreSQL Environment Variables</h2><a id="user-content-24-understanding-postgresql-environment-variables" class="anchor" aria-label="Permalink: 2.4 Understanding PostgreSQL Environment Variables" href="#24-understanding-postgresql-environment-variables"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Environment variables simplify PostgreSQL administration by eliminating the need to specify connection parameters repeatedly.</p>
+<div class="markdown-heading"><h3 class="heading-element">Core Environment Variables</h3><a id="user-content-core-environment-variables" class="anchor" aria-label="Permalink: Core Environment Variables" href="#core-environment-variables"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Description</th>
+<th>Default</th>
+<th>Oracle Equivalent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PGDATA</code></td>
+<td>Data directory path</td>
+<td>None</td>
+<td>
+<code>ORACLE_BASE</code>, <code>ORACLE_HOME</code>
+</td>
+</tr>
+<tr>
+<td><code>PGHOST</code></td>
+<td>Hostname of the server</td>
+<td>Local socket</td>
+<td>
+<code>ORACLE_SID</code> + <code>TNS</code>
+</td>
+</tr>
+<tr>
+<td><code>PGPORT</code></td>
+<td>Port number</td>
+<td>5432</td>
+<td><code>LISTENER PORT</code></td>
+</tr>
+<tr>
+<td><code>PGUSER</code></td>
+<td>Default username</td>
+<td>OS user</td>
+<td><code>ORACLE_USER</code></td>
+</tr>
+<tr>
+<td><code>PGPASSWORD</code></td>
+<td>Password (not recommended — use <code>.pgpass</code>)</td>
+<td>None</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>PGDATABASE</code></td>
+<td>Default database to connect to</td>
+<td>Same as <code>PGUSER</code>
+</td>
+<td><code>ORACLE_SID</code></td>
+</tr>
+</tbody>
+</table>
+<div class="markdown-heading"><h3 class="heading-element">Detailed Explanation</h3><a id="user-content-detailed-explanation" class="anchor" aria-label="Permalink: Detailed Explanation" href="#detailed-explanation"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h4 class="heading-element">PGDATA</h4><a id="user-content-pgdata" class="anchor" aria-label="Permalink: PGDATA" href="#pgdata"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Specifies the location of the PostgreSQL data directory:</p>
+<div class="highlight highlight-source-shell"><pre><span class="pl-c"><span class="pl-c">#</span> Set PGDATA</span>
+<span class="pl-k">export</span> PGDATA=/var/lib/pgsql/17/data
+
+<span class="pl-c"><span class="pl-c">#</span> Now pg_ctl can be used without -D flag</span>
+pg_ctl start      <span class="pl-c"><span class="pl-c">#</span> Automatically uses $PGDATA</span>
+pg_ctl status     <span class="pl-c"><span class="pl-c">#</span> Automatically uses $PGDATA</span>
+pg_ctl stop -m fast</pre></div>
+<div class="markdown-heading"><h4 class="heading-element">PGHOST</h4><a id="user-content-pghost" class="anchor" aria-label="Permalink: PGHOST" href="#pghost"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Specifies the server host:</p>
+<div class="highlight highlight-source-shell"><pre><span class="pl-c"><span class="pl-c">#</span> Connect to a remote server</span>
+<span class="pl-k">export</span> PGHOST=db-server-01.company.com
+
+<span class="pl-c"><span class="pl-c">#</span> Now psql connects to that host by default</span>
+psql -U myuser -d mydb
+<span class="pl-c"><span class="pl-c">#</span> Equivalent to: psql -h db-server-01.company.com -U myuser -d mydb</span></pre></div>
+<div class="markdown-heading"><h4 class="heading-element">PGPORT</h4><a id="user-content-pgport" class="anchor" aria-label="Permalink: PGPORT" href="#pgport"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Specifies the server port:</p>
+<div class="highlight highlight-source-shell"><pre><span class="pl-c"><span class="pl-c">#</span> If running PostgreSQL on a non-default port</span>
+<span class="pl-k">export</span> PGPORT=5433
+
+<span class="pl-c"><span class="pl-c">#</span> Now all tools connect to port 5433</span>
+psql -U postgres
+pg_dump mydb <span class="pl-k">&gt;</span> backup.sql</pre></div>
+<div class="markdown-heading"><h4 class="heading-element">PGUSER</h4><a id="user-content-pguser" class="anchor" aria-label="Permalink: PGUSER" href="#pguser"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Specifies the default username:</p>
+<div class="highlight highlight-source-shell"><pre><span class="pl-k">export</span> PGUSER=app_admin
+
+<span class="pl-c"><span class="pl-c">#</span> Now psql connects as app_admin by default</span>
+psql -d mydb
+<span class="pl-c"><span class="pl-c">#</span> Equivalent to: psql -U app_admin -d mydb</span></pre></div>
+<div class="markdown-heading"><h4 class="heading-element">PGPASSWORD</h4><a id="user-content-pgpassword" class="anchor" aria-label="Permalink: PGPASSWORD" href="#pgpassword"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Specifies the password (use with caution):</p>
+<div class="highlight highlight-source-shell"><pre><span class="pl-c"><span class="pl-c">#</span> Set password (NOT RECOMMENDED for interactive use)</span>
+<span class="pl-k">export</span> PGPASSWORD=mysecretpassword
+
+<span class="pl-c"><span class="pl-c">#</span> Better alternative: use .pgpass file</span>
+<span class="pl-c"><span class="pl-c">#</span> Create ~/.pgpass with format:</span>
+<span class="pl-c"><span class="pl-c">#</span> hostname:port:database:username:password</span>
+<span class="pl-c1">echo</span> <span class="pl-s"><span class="pl-pds">"</span>db-server:5432:mydb:app_user:s3cr3t<span class="pl-pds">"</span></span> <span class="pl-k">&gt;&gt;</span> <span class="pl-k">~</span>/.pgpass
+chmod 600 <span class="pl-k">~</span>/.pgpass</pre></div>
+<div class="markdown-heading"><h4 class="heading-element">PGDATABASE</h4><a id="user-content-pgdatabase" class="anchor" aria-label="Permalink: PGDATABASE" href="#pgdatabase"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Specifies the default database:</p>
+<div class="highlight highlight-source-shell"><pre><span class="pl-k">export</span> PGDATABASE=production_db
+
+<span class="pl-c"><span class="pl-c">#</span> Now psql connects to production_db by default</span>
+psql
+<span class="pl-c"><span class="pl-c">#</span> Equivalent to: psql -d production_db</span></pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Setting Environment Variables</h3><a id="user-content-setting-environment-variables" class="anchor" aria-label="Permalink: Setting Environment Variables" href="#setting-environment-variables"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h4 class="heading-element">Session Level (temporary)</h4><a id="user-content-session-level-temporary" class="anchor" aria-label="Permalink: Session Level (temporary)" href="#session-level-temporary"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-shell"><pre><span class="pl-c"><span class="pl-c">#</span> Set for the current session only</span>
+<span class="pl-k">export</span> PGDATA=/var/lib/pgsql/17/data
+<span class="pl-k">export</span> PGPORT=5432
+<span class="pl-k">export</span> PGDATABASE=mydb</pre></div>
+<div class="markdown-heading"><h4 class="heading-element">System Level (permanent)</h4><a id="user-content-system-level-permanent" class="anchor" aria-label="Permalink: System Level (permanent)" href="#system-level-permanent"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-shell"><pre><span class="pl-c"><span class="pl-c">#</span> Add to the postgres user's .bash_profile</span>
+cat <span class="pl-k">&gt;&gt;</span> <span class="pl-k">~</span>/.bash_profile <span class="pl-s"><span class="pl-k">&lt;&lt;</span> '<span class="pl-k">EOF</span>'</span>
+<span class="pl-s"># PostgreSQL Environment Variables</span>
+<span class="pl-s">export PGDATA=/var/lib/pgsql/17/data</span>
+<span class="pl-s">export PATH=/usr/pgsql-17/bin:$PATH</span>
+<span class="pl-s">export PGPORT=5432</span>
+<span class="pl-s">export PGDATABASE=postgres</span>
+<span class="pl-s">export LD_LIBRARY_PATH=/usr/pgsql-17/lib</span>
+<span class="pl-s"><span class="pl-k">EOF</span></span>
+
+<span class="pl-c"><span class="pl-c">#</span> Apply changes</span>
+<span class="pl-c1">source</span> <span class="pl-k">~</span>/.bash_profile</pre></div>
+<div class="markdown-heading"><h4 class="heading-element">For systemd services</h4><a id="user-content-for-systemd-services" class="anchor" aria-label="Permalink: For systemd services" href="#for-systemd-services"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-shell"><pre><span class="pl-c"><span class="pl-c">#</span> Create or edit /etc/systemd/system/postgresql-17.service.d/override.conf</span>
+sudo systemctl edit postgresql-17
+
+<span class="pl-c"><span class="pl-c">#</span> Add environment variables</span>
+[Service]
+Environment=PGDATA=/custom/data/path
+Environment=PGPORT=5433</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Benefits of Environment Variables in Automation Scripts</h3><a id="user-content-benefits-of-environment-variables-in-automation-scripts" class="anchor" aria-label="Permalink: Benefits of Environment Variables in Automation Scripts" href="#benefits-of-environment-variables-in-automation-scripts"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-shell"><pre><span class="pl-c"><span class="pl-c">#!</span>/bin/bash</span>
+<span class="pl-c"><span class="pl-c">#</span> Example: Automated backup script using environment variables</span>
+
+<span class="pl-k">export</span> PGHOST=prod-db-server
+<span class="pl-k">export</span> PGPORT=5432
+<span class="pl-k">export</span> PGUSER=backup_user
+<span class="pl-k">export</span> PGDATABASE=production
+
+<span class="pl-c"><span class="pl-c">#</span> No need to specify connection parameters in every command</span>
+BACKUP_DIR=<span class="pl-s"><span class="pl-pds">"</span>/backups/<span class="pl-s"><span class="pl-pds">$(</span>date +%Y%m%d<span class="pl-pds">)</span></span><span class="pl-pds">"</span></span>
+mkdir -p <span class="pl-s"><span class="pl-pds">"</span><span class="pl-smi">$BACKUP_DIR</span><span class="pl-pds">"</span></span>
+
+<span class="pl-c"><span class="pl-c">#</span> pg_dump automatically uses the environment variables</span>
+pg_dump -Fc <span class="pl-k">&gt;</span> <span class="pl-s"><span class="pl-pds">"</span><span class="pl-smi">$BACKUP_DIR</span>/production_<span class="pl-s"><span class="pl-pds">$(</span>date +%H%M%S<span class="pl-pds">)</span></span>.dump<span class="pl-pds">"</span></span>
+
+<span class="pl-c"><span class="pl-c">#</span> Verify</span>
+pg_restore --list <span class="pl-s"><span class="pl-pds">"</span><span class="pl-smi">$BACKUP_DIR</span>/production_*.dump<span class="pl-pds">"</span></span>
+
+<span class="pl-c1">echo</span> <span class="pl-s"><span class="pl-pds">"</span>Backup completed successfully at <span class="pl-s"><span class="pl-pds">$(</span>date<span class="pl-pds">)</span></span><span class="pl-pds">"</span></span></pre></div>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">2.5 Creating and Managing Databases</h2><a id="user-content-25-creating-and-managing-databases" class="anchor" aria-label="Permalink: 2.5 Creating and Managing Databases" href="#25-creating-and-managing-databases"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 class="heading-element">Creating Databases</h3><a id="user-content-creating-databases" class="anchor" aria-label="Permalink: Creating Databases" href="#creating-databases"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Basic database creation</span>
+<span class="pl-k">CREATE</span> <span class="pl-k">DATABASE</span> <span class="pl-en">myapp</span>;
+
+<span class="pl-c"><span class="pl-c">--</span> With full options</span>
+<span class="pl-k">CREATE</span> <span class="pl-k">DATABASE</span> <span class="pl-en">production_db</span>
+    OWNER <span class="pl-k">=</span> app_admin
+    ENCODING <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">'</span>UTF8<span class="pl-pds">'</span></span>
+    LC_COLLATE <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">'</span>en_US.UTF-8<span class="pl-pds">'</span></span>
+    LC_CTYPE <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">'</span>en_US.UTF-8<span class="pl-pds">'</span></span>
+    TABLESPACE <span class="pl-k">=</span> ts_production
+    CONNECTION <span class="pl-k">LIMIT</span> <span class="pl-k">=</span> <span class="pl-c1">100</span>
+    TEMPLATE <span class="pl-k">=</span> template0
+    IS_TEMPLATE <span class="pl-k">=</span> false;
+
+<span class="pl-c"><span class="pl-c">--</span> Create database with specific parameters</span>
+<span class="pl-k">CREATE</span> <span class="pl-k">DATABASE</span> <span class="pl-en">analytics_db</span>
+    OWNER <span class="pl-k">=</span> analyst
+    ENCODING <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">'</span>UTF8<span class="pl-pds">'</span></span>
+    TEMPLATE <span class="pl-k">=</span> template0;</pre></div>
+<div class="markdown-heading"><h4 class="heading-element">From Command Line</h4><a id="user-content-from-command-line" class="anchor" aria-label="Permalink: From Command Line" href="#from-command-line"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-shell"><pre><span class="pl-c"><span class="pl-c">#</span> Using createdb utility</span>
+createdb -U postgres -O app_admin myapp
+createdb -U postgres -E UTF8 -T template0 production_db</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Managing Databases</h3><a id="user-content-managing-databases" class="anchor" aria-label="Permalink: Managing Databases" href="#managing-databases"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> List all databases</span>
+\l                                    <span class="pl-c"><span class="pl-c">--</span> psql shortcut</span>
+<span class="pl-k">SELECT</span> datname, datdba, encoding, datcollate <span class="pl-k">FROM</span> pg_database;
+
+<span class="pl-c"><span class="pl-c">--</span> Rename a database</span>
+<span class="pl-k">ALTER</span> <span class="pl-k">DATABASE</span> myapp RENAME TO new_myapp;
+
+<span class="pl-c"><span class="pl-c">--</span> Change owner</span>
+<span class="pl-k">ALTER</span> <span class="pl-k">DATABASE</span> myapp OWNER TO new_owner;
+
+<span class="pl-c"><span class="pl-c">--</span> Set connection limit</span>
+<span class="pl-k">ALTER</span> <span class="pl-k">DATABASE</span> myapp CONNECTION <span class="pl-k">LIMIT</span> <span class="pl-c1">50</span>;
+
+<span class="pl-c"><span class="pl-c">--</span> Set database-level configuration</span>
+<span class="pl-k">ALTER</span> <span class="pl-k">DATABASE</span> myapp <span class="pl-k">SET</span> work_mem <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">'</span>128MB<span class="pl-pds">'</span></span>;
+<span class="pl-k">ALTER</span> <span class="pl-k">DATABASE</span> myapp <span class="pl-k">SET</span> timezone <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">'</span>UTC<span class="pl-pds">'</span></span>;
+
+<span class="pl-c"><span class="pl-c">--</span> Drop a database</span>
+<span class="pl-k">DROP</span> <span class="pl-k">DATABASE</span> IF EXISTS old_db;
+
+<span class="pl-c"><span class="pl-c">--</span> Drop with force (disconnect active sessions first — PG 13+)</span>
+<span class="pl-k">DROP</span> <span class="pl-k">DATABASE</span> old_db WITH (FORCE);</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Database Size Queries</h3><a id="user-content-database-size-queries" class="anchor" aria-label="Permalink: Database Size Queries" href="#database-size-queries"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Size of a specific database</span>
+<span class="pl-k">SELECT</span> pg_size_pretty(pg_database_size(<span class="pl-s"><span class="pl-pds">'</span>myapp<span class="pl-pds">'</span></span>));
+
+<span class="pl-c"><span class="pl-c">--</span> Size of all databases</span>
+<span class="pl-k">SELECT</span>
+    datname <span class="pl-k">AS</span> database_name,
+    pg_size_pretty(pg_database_size(datname)) <span class="pl-k">AS</span> size
+<span class="pl-k">FROM</span> pg_database
+<span class="pl-k">ORDER BY</span> pg_database_size(datname) <span class="pl-k">DESC</span>;</pre></div>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">2.6 Understanding Schemas</h2><a id="user-content-26-understanding-schemas" class="anchor" aria-label="Permalink: 2.6 Understanding Schemas" href="#26-understanding-schemas"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Schemas are <strong>namespaces</strong> within a database that organize database objects (tables, views, functions, etc.).</p>
+<div class="markdown-heading"><h3 class="heading-element">Schema Architecture</h3><a id="user-content-schema-architecture" class="anchor" aria-label="Permalink: Schema Architecture" href="#schema-architecture"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<pre><code>Database: myapp
+│
+├── Schema: public (default)
+│   ├── Table: users
+│   ├── Table: orders
+│   └── View: active_users
+│
+├── Schema: hr
+│   ├── Table: employees
+│   ├── Table: departments
+│   └── Function: get_salary()
+│
+├── Schema: finance
+│   ├── Table: transactions
+│   ├── Table: accounts
+│   └── View: monthly_report
+│
+└── Schema: audit
+    ├── Table: audit_log
+    └── Function: log_change()
+</code></pre>
+<div class="markdown-heading"><h3 class="heading-element">Managing Schemas</h3><a id="user-content-managing-schemas" class="anchor" aria-label="Permalink: Managing Schemas" href="#managing-schemas"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Create a schema</span>
+<span class="pl-k">CREATE</span> <span class="pl-k">SCHEMA</span> <span class="pl-en">hr</span>;
+
+<span class="pl-c"><span class="pl-c">--</span> Create schema with owner</span>
+<span class="pl-k">CREATE</span> <span class="pl-k">SCHEMA</span> <span class="pl-en">finance</span> AUTHORIZATION finance_admin;
+
+<span class="pl-c"><span class="pl-c">--</span> Create schema and objects in one statement</span>
+<span class="pl-k">CREATE</span> <span class="pl-k">SCHEMA</span> <span class="pl-en">sales</span>
+    <span class="pl-k">CREATE</span> <span class="pl-k">TABLE</span> <span class="pl-en">customers</span> (id <span class="pl-k">SERIAL</span> <span class="pl-k">PRIMARY KEY</span>, name <span class="pl-k">TEXT</span>)
+    <span class="pl-k">CREATE</span> <span class="pl-k">VIEW</span> <span class="pl-en">active_customers</span> <span class="pl-k">AS</span> <span class="pl-k">SELECT</span> <span class="pl-k">*</span> <span class="pl-k">FROM</span> customers;
+
+<span class="pl-c"><span class="pl-c">--</span> Set search_path (equivalent to Oracle's current schema)</span>
+<span class="pl-k">SET</span> search_path TO hr, public;
+
+<span class="pl-c"><span class="pl-c">--</span> Show current search_path</span>
+SHOW search_path;
+
+<span class="pl-c"><span class="pl-c">--</span> Set default search path for a user</span>
+<span class="pl-k">ALTER</span> <span class="pl-k">USER</span> app_user <span class="pl-k">SET</span> search_path TO app_schema, public;
+
+<span class="pl-c"><span class="pl-c">--</span> Drop schema</span>
+<span class="pl-k">DROP</span> <span class="pl-k">SCHEMA</span> hr;                    <span class="pl-c"><span class="pl-c">--</span> Fails if schema contains objects</span>
+<span class="pl-k">DROP</span> <span class="pl-k">SCHEMA</span> hr CASCADE;            <span class="pl-c"><span class="pl-c">--</span> Drops schema and all contained objects</span>
+
+<span class="pl-c"><span class="pl-c">--</span> List schemas</span>
+\dn                                <span class="pl-c"><span class="pl-c">--</span> psql shortcut</span>
+<span class="pl-k">SELECT</span> schema_name <span class="pl-k">FROM</span> <span class="pl-c1">information_schema</span>.<span class="pl-c1">schemata</span>;</pre></div>
+<blockquote>
+<p><strong>💡 Oracle DBA Tip:</strong> In Oracle, each user has their own schema automatically. In PostgreSQL, schemas must be explicitly created and assigned. The <code>public</code> schema is the default namespace.</p>
+</blockquote>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">2.7 Data Types and Table Creation</h2><a id="user-content-27-data-types-and-table-creation" class="anchor" aria-label="Permalink: 2.7 Data Types and Table Creation" href="#27-data-types-and-table-creation"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 class="heading-element">Common Data Types</h3><a id="user-content-common-data-types" class="anchor" aria-label="Permalink: Common Data Types" href="#common-data-types"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>PostgreSQL Type</th>
+<th>Oracle Equivalent</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Integer</strong></td>
+<td><code>SMALLINT</code></td>
+<td><code>NUMBER(5)</code></td>
+<td>2 bytes, -32768 to 32767</td>
+</tr>
+<tr>
+<td></td>
+<td>
+<code>INTEGER</code> / <code>INT</code>
+</td>
+<td><code>NUMBER(10)</code></td>
+<td>4 bytes, ±2 billion</td>
+</tr>
+<tr>
+<td></td>
+<td><code>BIGINT</code></td>
+<td><code>NUMBER(19)</code></td>
+<td>8 bytes, ±9.2 quintillion</td>
+</tr>
+<tr>
+<td></td>
+<td><code>SERIAL</code></td>
+<td><code>NUMBER + SEQUENCE</code></td>
+<td>Auto-incrementing integer</td>
+</tr>
+<tr>
+<td></td>
+<td><code>BIGSERIAL</code></td>
+<td><code>NUMBER + SEQUENCE</code></td>
+<td>Auto-incrementing bigint</td>
+</tr>
+<tr>
+<td><strong>Decimal</strong></td>
+<td><code>NUMERIC(p,s)</code></td>
+<td><code>NUMBER(p,s)</code></td>
+<td>Exact decimal</td>
+</tr>
+<tr>
+<td></td>
+<td><code>REAL</code></td>
+<td><code>BINARY_FLOAT</code></td>
+<td>4-byte floating point</td>
+</tr>
+<tr>
+<td></td>
+<td><code>DOUBLE PRECISION</code></td>
+<td><code>BINARY_DOUBLE</code></td>
+<td>8-byte floating point</td>
+</tr>
+<tr>
+<td><strong>String</strong></td>
+<td><code>VARCHAR(n)</code></td>
+<td><code>VARCHAR2(n)</code></td>
+<td>Variable-length string</td>
+</tr>
+<tr>
+<td></td>
+<td><code>CHAR(n)</code></td>
+<td><code>CHAR(n)</code></td>
+<td>Fixed-length string</td>
+</tr>
+<tr>
+<td></td>
+<td><code>TEXT</code></td>
+<td><code>CLOB</code></td>
+<td>Unlimited variable-length text</td>
+</tr>
+<tr>
+<td><strong>Date/Time</strong></td>
+<td><code>DATE</code></td>
+<td>
+<code>DATE</code> (includes time in Oracle!)</td>
+<td>Date only (no time in PG)</td>
+</tr>
+<tr>
+<td></td>
+<td><code>TIMESTAMP</code></td>
+<td><code>TIMESTAMP</code></td>
+<td>Date and time</td>
+</tr>
+<tr>
+<td></td>
+<td><code>TIMESTAMPTZ</code></td>
+<td><code>TIMESTAMP WITH TIME ZONE</code></td>
+<td>Timestamp with timezone</td>
+</tr>
+<tr>
+<td></td>
+<td><code>TIME</code></td>
+<td>—</td>
+<td>Time only</td>
+</tr>
+<tr>
+<td></td>
+<td><code>INTERVAL</code></td>
+<td><code>INTERVAL</code></td>
+<td>Time interval</td>
+</tr>
+<tr>
+<td><strong>Boolean</strong></td>
+<td><code>BOOLEAN</code></td>
+<td>
+<code>NUMBER(1)</code> or <code>CHAR(1)</code>
+</td>
+<td>true/false/null</td>
+</tr>
+<tr>
+<td><strong>Binary</strong></td>
+<td><code>BYTEA</code></td>
+<td>
+<code>BLOB</code> / <code>RAW</code>
+</td>
+<td>Binary data</td>
+</tr>
+<tr>
+<td><strong>JSON</strong></td>
+<td><code>JSON</code></td>
+<td>—</td>
+<td>JSON text</td>
+</tr>
+<tr>
+<td></td>
+<td><code>JSONB</code></td>
+<td>—</td>
+<td>Binary JSON (indexable)</td>
+</tr>
+<tr>
+<td><strong>UUID</strong></td>
+<td><code>UUID</code></td>
+<td><code>RAW(16)</code></td>
+<td>Universally unique identifier</td>
+</tr>
+<tr>
+<td><strong>Array</strong></td>
+<td><code>INTEGER[]</code></td>
+<td>—</td>
+<td>Array of any type</td>
+</tr>
+<tr>
+<td><strong>Network</strong></td>
+<td>
+<code>INET</code>, <code>CIDR</code>
+</td>
+<td>—</td>
+<td>IP addresses</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji> Important Difference:</strong> Oracle's <code>DATE</code> includes both date AND time, while PostgreSQL's <code>DATE</code> is date only. Use <code>TIMESTAMP</code> or <code>TIMESTAMPTZ</code> for date+time in PostgreSQL.</p>
+</blockquote>
+<div class="markdown-heading"><h3 class="heading-element">Creating Tables</h3><a id="user-content-creating-tables" class="anchor" aria-label="Permalink: Creating Tables" href="#creating-tables"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Basic table creation</span>
+<span class="pl-k">CREATE</span> <span class="pl-k">TABLE</span> <span class="pl-en">employees</span> (
+    emp_id          <span class="pl-k">SERIAL</span> <span class="pl-k">PRIMARY KEY</span>,
+    first_name      <span class="pl-k">VARCHAR</span>(<span class="pl-c1">50</span>) <span class="pl-k">NOT NULL</span>,
+    last_name       <span class="pl-k">VARCHAR</span>(<span class="pl-c1">50</span>) <span class="pl-k">NOT NULL</span>,
+    email           <span class="pl-k">VARCHAR</span>(<span class="pl-c1">100</span>) UNIQUE <span class="pl-k">NOT NULL</span>,
+    hire_date       <span class="pl-k">DATE</span> DEFAULT <span class="pl-c1">CURRENT_DATE</span>,
+    salary          <span class="pl-k">NUMERIC</span>(<span class="pl-c1">12</span>,<span class="pl-c1">2</span>) <span class="pl-k">CHECK</span> (salary <span class="pl-k">&gt;</span> <span class="pl-c1">0</span>),
+    department_id   <span class="pl-k">INTEGER</span> <span class="pl-k">REFERENCES</span> departments(dept_id),
+    is_active       <span class="pl-k">BOOLEAN</span> DEFAULT true,
+    created_at      <span class="pl-k">TIMESTAMPTZ</span> DEFAULT NOW(),
+    metadata        JSONB
+);
+
+<span class="pl-c"><span class="pl-c">--</span> Table with tablespace</span>
+<span class="pl-k">CREATE</span> <span class="pl-k">TABLE</span> <span class="pl-en">large_data</span> (
+    id          <span class="pl-k">BIGSERIAL</span> <span class="pl-k">PRIMARY KEY</span>,
+    data        <span class="pl-k">TEXT</span>,
+    created_at  <span class="pl-k">TIMESTAMPTZ</span> DEFAULT NOW()
+) TABLESPACE ts_large;
+
+<span class="pl-c"><span class="pl-c">--</span> Temporary table (session-scoped)</span>
+CREATE TEMPORARY TABLE temp_results (
+    id      <span class="pl-k">INTEGER</span>,
+    result  <span class="pl-k">TEXT</span>
+);
+
+<span class="pl-c"><span class="pl-c">--</span> Unlogged table (faster writes, not crash-safe, not replicated)</span>
+CREATE UNLOGGED TABLE staging_data (
+    id      <span class="pl-k">SERIAL</span>,
+    raw     JSONB
+);</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Table Management</h3><a id="user-content-table-management" class="anchor" aria-label="Permalink: Table Management" href="#table-management"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Add a column</span>
+<span class="pl-k">ALTER</span> <span class="pl-k">TABLE</span> employees ADD COLUMN phone <span class="pl-k">VARCHAR</span>(<span class="pl-c1">20</span>);
+
+<span class="pl-c"><span class="pl-c">--</span> Drop a column</span>
+<span class="pl-k">ALTER</span> <span class="pl-k">TABLE</span> employees DROP COLUMN phone;
+
+<span class="pl-c"><span class="pl-c">--</span> Rename a column</span>
+<span class="pl-k">ALTER</span> <span class="pl-k">TABLE</span> employees RENAME COLUMN first_name TO fname;
+
+<span class="pl-c"><span class="pl-c">--</span> Change data type</span>
+<span class="pl-k">ALTER</span> <span class="pl-k">TABLE</span> employees ALTER COLUMN salary TYPE <span class="pl-k">NUMERIC</span>(<span class="pl-c1">15</span>,<span class="pl-c1">2</span>);
+
+<span class="pl-c"><span class="pl-c">--</span> Add a constraint</span>
+<span class="pl-k">ALTER</span> <span class="pl-k">TABLE</span> employees ADD <span class="pl-k">CONSTRAINT</span> chk_email <span class="pl-k">CHECK</span> (email <span class="pl-k">LIKE</span> <span class="pl-s"><span class="pl-pds">'</span>%@%<span class="pl-pds">'</span></span>);
+
+<span class="pl-c"><span class="pl-c">--</span> Table information</span>
+\d employees            <span class="pl-c"><span class="pl-c">--</span> Describe table</span>
+\d<span class="pl-k">+</span> employees           <span class="pl-c"><span class="pl-c">--</span> Detailed table info</span>
+\dt                     <span class="pl-c"><span class="pl-c">--</span> List all tables</span>
+\dt<span class="pl-k">+</span> hr.<span class="pl-k">*</span>               <span class="pl-c"><span class="pl-c">--</span> List tables in hr schema with sizes</span>
+
+<span class="pl-c"><span class="pl-c">--</span> Table size</span>
+<span class="pl-k">SELECT</span> pg_size_pretty(pg_total_relation_size(<span class="pl-s"><span class="pl-pds">'</span>employees<span class="pl-pds">'</span></span>));</pre></div>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">2.8 SQL Language Basics</h2><a id="user-content-28-sql-language-basics" class="anchor" aria-label="Permalink: 2.8 SQL Language Basics" href="#28-sql-language-basics"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 class="heading-element">Connecting and Basic Navigation</h3><a id="user-content-connecting-and-basic-navigation" class="anchor" aria-label="Permalink: Connecting and Basic Navigation" href="#connecting-and-basic-navigation"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Connect to a database</span>
+\c mydb                         <span class="pl-c"><span class="pl-c">--</span> Connect to database mydb</span>
+\c mydb app_user                <span class="pl-c"><span class="pl-c">--</span> Connect as app_user to mydb</span>
+
+<span class="pl-c"><span class="pl-c">--</span> psql meta-commands</span>
+\l                              <span class="pl-c"><span class="pl-c">--</span> List databases</span>
+\dt                             <span class="pl-c"><span class="pl-c">--</span> List tables</span>
+\dv                             <span class="pl-c"><span class="pl-c">--</span> List views</span>
+\di                             <span class="pl-c"><span class="pl-c">--</span> List indexes</span>
+\ds                             <span class="pl-c"><span class="pl-c">--</span> List sequences</span>
+\df                             <span class="pl-c"><span class="pl-c">--</span> List functions</span>
+\dn                             <span class="pl-c"><span class="pl-c">--</span> List schemas</span>
+\du                             <span class="pl-c"><span class="pl-c">--</span> List roles/users</span>
+\dx                             <span class="pl-c"><span class="pl-c">--</span> List extensions</span>
+\dp                             <span class="pl-c"><span class="pl-c">--</span> Show access privileges</span>
+
+<span class="pl-c"><span class="pl-c">--</span> Help</span>
+\h CREATE TABLE                 <span class="pl-c"><span class="pl-c">--</span> SQL command help</span>
+\?                              <span class="pl-c"><span class="pl-c">--</span> psql command help</span>
+
+<span class="pl-c"><span class="pl-c">--</span> Output formatting</span>
+\x                              <span class="pl-c"><span class="pl-c">--</span> Toggle expanded display</span>
+\a                              <span class="pl-c"><span class="pl-c">--</span> Toggle aligned output</span>
+\pset format csv                <span class="pl-c"><span class="pl-c">--</span> CSV output</span>
+\timing                         <span class="pl-c"><span class="pl-c">--</span> Toggle query timing</span></pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Basic DML Operations</h3><a id="user-content-basic-dml-operations" class="anchor" aria-label="Permalink: Basic DML Operations" href="#basic-dml-operations"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> INSERT</span>
+<span class="pl-k">INSERT INTO</span> employees (first_name, last_name, email, salary, department_id)
+<span class="pl-k">VALUES</span> (<span class="pl-s"><span class="pl-pds">'</span>John<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>Smith<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>john.smith@company.com<span class="pl-pds">'</span></span>, <span class="pl-c1">75000</span>, <span class="pl-c1">1</span>);
+
+<span class="pl-c"><span class="pl-c">--</span> INSERT multiple rows</span>
+<span class="pl-k">INSERT INTO</span> employees (first_name, last_name, email, salary, department_id)
+<span class="pl-k">VALUES</span>
+    (<span class="pl-s"><span class="pl-pds">'</span>Jane<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>Doe<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>jane.doe@company.com<span class="pl-pds">'</span></span>, <span class="pl-c1">82000</span>, <span class="pl-c1">2</span>),
+    (<span class="pl-s"><span class="pl-pds">'</span>Mike<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>Brown<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>mike.brown@company.com<span class="pl-pds">'</span></span>, <span class="pl-c1">68000</span>, <span class="pl-c1">1</span>),
+    (<span class="pl-s"><span class="pl-pds">'</span>Sarah<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>Wilson<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>sarah.wilson@company.com<span class="pl-pds">'</span></span>, <span class="pl-c1">91000</span>, <span class="pl-c1">3</span>);
+
+<span class="pl-c"><span class="pl-c">--</span> INSERT with RETURNING (PostgreSQL specific — very useful!)</span>
+<span class="pl-k">INSERT INTO</span> employees (first_name, last_name, email, salary)
+<span class="pl-k">VALUES</span> (<span class="pl-s"><span class="pl-pds">'</span>Alex<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>Lee<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>alex.lee@company.com<span class="pl-pds">'</span></span>, <span class="pl-c1">70000</span>)
+RETURNING emp_id, first_name, last_name;
+
+<span class="pl-c"><span class="pl-c">--</span> UPDATE</span>
+<span class="pl-k">UPDATE</span> employees <span class="pl-k">SET</span> salary <span class="pl-k">=</span> salary <span class="pl-k">*</span> <span class="pl-c1">1</span>.<span class="pl-c1">10</span> <span class="pl-k">WHERE</span> department_id <span class="pl-k">=</span> <span class="pl-c1">1</span>;
+
+<span class="pl-c"><span class="pl-c">--</span> UPDATE with RETURNING</span>
+<span class="pl-k">UPDATE</span> employees <span class="pl-k">SET</span> salary <span class="pl-k">=</span> <span class="pl-c1">80000</span>
+<span class="pl-k">WHERE</span> emp_id <span class="pl-k">=</span> <span class="pl-c1">5</span>
+RETURNING emp_id, first_name, salary;
+
+<span class="pl-c"><span class="pl-c">--</span> DELETE</span>
+<span class="pl-k">DELETE</span> <span class="pl-k">FROM</span> employees <span class="pl-k">WHERE</span> is_active <span class="pl-k">=</span> false;
+
+<span class="pl-c"><span class="pl-c">--</span> DELETE with RETURNING</span>
+<span class="pl-k">DELETE</span> <span class="pl-k">FROM</span> employees <span class="pl-k">WHERE</span> emp_id <span class="pl-k">=</span> <span class="pl-c1">10</span> RETURNING <span class="pl-k">*</span>;
+
+<span class="pl-c"><span class="pl-c">--</span> UPSERT (INSERT ... ON CONFLICT — PostgreSQL 9.5+)</span>
+<span class="pl-k">INSERT INTO</span> employees (emp_id, first_name, last_name, email, salary)
+<span class="pl-k">VALUES</span> (<span class="pl-c1">1</span>, <span class="pl-s"><span class="pl-pds">'</span>John<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>Smith<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>john.smith@company.com<span class="pl-pds">'</span></span>, <span class="pl-c1">85000</span>)
+<span class="pl-k">ON</span> CONFLICT (emp_id)
+DO <span class="pl-k">UPDATE</span> <span class="pl-k">SET</span> salary <span class="pl-k">=</span> <span class="pl-c1">EXCLUDED</span>.<span class="pl-c1">salary</span>, first_name <span class="pl-k">=</span> <span class="pl-c1">EXCLUDED</span>.<span class="pl-c1">first_name</span>;</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Basic Queries</h3><a id="user-content-basic-queries" class="anchor" aria-label="Permalink: Basic Queries" href="#basic-queries"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> SELECT all</span>
+<span class="pl-k">SELECT</span> <span class="pl-k">*</span> <span class="pl-k">FROM</span> employees;
+
+<span class="pl-c"><span class="pl-c">--</span> SELECT specific columns with condition</span>
+<span class="pl-k">SELECT</span> first_name, last_name, salary
+<span class="pl-k">FROM</span> employees
+<span class="pl-k">WHERE</span> salary <span class="pl-k">&gt;</span> <span class="pl-c1">70000</span>
+<span class="pl-k">ORDER BY</span> salary <span class="pl-k">DESC</span>;
+
+<span class="pl-c"><span class="pl-c">--</span> Using LIMIT and OFFSET (Pagination)</span>
+<span class="pl-k">SELECT</span> <span class="pl-k">*</span> <span class="pl-k">FROM</span> employees
+<span class="pl-k">ORDER BY</span> emp_id
+<span class="pl-k">LIMIT</span> <span class="pl-c1">10</span> OFFSET <span class="pl-c1">20</span>;
+
+<span class="pl-c"><span class="pl-c">--</span> DISTINCT</span>
+<span class="pl-k">SELECT DISTINCT</span> department_id <span class="pl-k">FROM</span> employees;
+
+<span class="pl-c"><span class="pl-c">--</span> Using BETWEEN, IN, LIKE</span>
+<span class="pl-k">SELECT</span> <span class="pl-k">*</span> <span class="pl-k">FROM</span> employees <span class="pl-k">WHERE</span> salary BETWEEN <span class="pl-c1">50000</span> <span class="pl-k">AND</span> <span class="pl-c1">100000</span>;
+<span class="pl-k">SELECT</span> <span class="pl-k">*</span> <span class="pl-k">FROM</span> employees <span class="pl-k">WHERE</span> department_id <span class="pl-k">IN</span> (<span class="pl-c1">1</span>, <span class="pl-c1">2</span>, <span class="pl-c1">3</span>);
+<span class="pl-k">SELECT</span> <span class="pl-k">*</span> <span class="pl-k">FROM</span> employees <span class="pl-k">WHERE</span> email <span class="pl-k">LIKE</span> <span class="pl-s"><span class="pl-pds">'</span>%@company.com<span class="pl-pds">'</span></span>;
+<span class="pl-k">SELECT</span> <span class="pl-k">*</span> <span class="pl-k">FROM</span> employees <span class="pl-k">WHERE</span> first_name ILIKE <span class="pl-s"><span class="pl-pds">'</span>john%<span class="pl-pds">'</span></span>;  <span class="pl-c"><span class="pl-c">--</span> case-insensitive</span>
+
+<span class="pl-c"><span class="pl-c">--</span> NULL handling</span>
+<span class="pl-k">SELECT</span> <span class="pl-k">*</span> <span class="pl-k">FROM</span> employees <span class="pl-k">WHERE</span> phone IS <span class="pl-k">NULL</span>;
+<span class="pl-k">SELECT</span> COALESCE(phone, <span class="pl-s"><span class="pl-pds">'</span>N/A<span class="pl-pds">'</span></span>) <span class="pl-k">AS</span> phone <span class="pl-k">FROM</span> employees;</pre></div>
+<blockquote>
+<p><strong>💡 Oracle DBA Tip:</strong></p>
+<ul>
+<li>PostgreSQL uses <code>ILIKE</code> for case-insensitive LIKE (Oracle uses <code>UPPER()</code> or <code>NLS_COMP</code>)</li>
+<li>PostgreSQL supports <code>RETURNING</code> clause on INSERT/UPDATE/DELETE (Oracle uses <code>RETURNING INTO</code>)</li>
+<li>PostgreSQL uses <code>LIMIT/OFFSET</code> instead of Oracle's <code>ROWNUM</code> or <code>FETCH FIRST</code>
+</li>
+</ul>
+</blockquote>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">2.9 Chapter Summary</h2><a id="user-content-29-chapter-summary" class="anchor" aria-label="Permalink: 2.9 Chapter Summary" href="#29-chapter-summary"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Key Takeaway</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cluster</td>
+<td>A PostgreSQL cluster is one server instance managing multiple databases</td>
+</tr>
+<tr>
+<td>Templates</td>
+<td>
+<code>template0</code> (pristine) and <code>template1</code> (customizable) are base templates</td>
+</tr>
+<tr>
+<td>initdb</td>
+<td>Always use <code>--data-checksums</code> for production</td>
+</tr>
+<tr>
+<td>Start/Stop</td>
+<td>Use <code>pg_ctl</code> or <code>systemctl</code>, prefer <code>-m fast</code> for stopping</td>
+</tr>
+<tr>
+<td>Environment Variables</td>
+<td>
+<code>PGDATA</code>, <code>PGHOST</code>, <code>PGPORT</code>, <code>PGUSER</code>, <code>PGDATABASE</code> simplify automation</td>
+</tr>
+<tr>
+<td>Schemas</td>
+<td>Namespaces within a database to organize objects</td>
+</tr>
+<tr>
+<td>Data Types</td>
+<td>Key difference: PG <code>DATE</code> = date only, Oracle <code>DATE</code> = date + time</td>
+</tr>
+<tr>
+<td>RETURNING</td>
+<td>PostgreSQL's <code>RETURNING</code> clause is a powerful DML feature</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<p><em>Next Chapter: <a href="./Chapter-03-SQL-Fundamentals.md">Chapter 3 — SQL Fundamentals</a></em></p>
+
+                </div>
+                <div class="article__footer">
+                    <button class="article__nav-btn" id="prevChapter2" aria-label="Previous chapter">← Previous Chapter</button>
+                    <button class="article__nav-btn article__nav-btn--primary" id="nextChapter2" aria-label="Next chapter">Next Chapter →</button>
+                </div>
+            </article>
+        </main>
+
+        <!-- Right-side TOC -->
+        <aside class="toc" id="tocPanel">
+            <div class="toc__header">On This Page</div>
+            <ul class="toc__list" id="tocList"></ul>
+        </aside>
+    </div>
+
+    <!-- Back to top -->
+    <button class="back-to-top" id="backToTop" aria-label="Back to top">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>
+    </button>
+
+    <script src="../js/main.js"></script>
+</body>
+</html>

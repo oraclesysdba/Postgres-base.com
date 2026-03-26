@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 07: Database Maintenance Operations | PostgreSQL DBA Guide</title>
+    <meta name="description" content="PostgreSQL uses MVCC (Multi-Version Concurrency Control), which creates new tuple versions on UPDATE/DELETE rather than modifying tuples in-place. Dead tup...">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐘</text></svg>">
+    
+    <link rel="canonical" href="https://your-domain.com/guide/chapter-07.html">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Chapter 07: Database Maintenance Operations | PostgreSQL DBA Guide">
+    <meta property="og:description" content="PostgreSQL uses MVCC (Multi-Version Concurrency Control), which creates new tuple versions on UPDATE/DELETE rather than modifying tuples in-place. Dead tup...">
+    <meta property="og:url" content="https://your-domain.com/guide/chapter-07.html">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Chapter 07: Database Maintenance Operations | PostgreSQL DBA Guide">
+    <meta name="twitter:description" content="PostgreSQL uses MVCC (Multi-Version Concurrency Control), which creates new tuple versions on UPDATE/DELETE rather than modifying tuples in-place. Dead tup...">
+    <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Chapter 07: Database Maintenance Operations | PostgreSQL DBA Guide",
+  "description": "PostgreSQL uses MVCC (Multi-Version Concurrency Control), which creates new tuple versions on UPDATE/DELETE rather than modifying tuples in-place. Dead tup...",
+  "url": "https://your-domain.com/guide/chapter-07.html",
+  "datePublished": "2024-01-01",
+  "author": {
+    "@type": "Person",
+    "name": "Samson J"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "PostgreSQL DBA Guide"
+  }
+}</script>
+</head>
+<body>
+    <!-- Top Header Bar -->
+    <header class="topbar" id="topbar">
+        <div class="topbar__left">
+            <button class="topbar__menu" id="sidebarToggle" aria-label="Toggle sidebar">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+            <a href="../index.html" class="topbar__brand" id="homeLink">
+                <span class="topbar__logo">🐘</span>
+                <span class="topbar__title">PostgreSQL DBA Guide</span>
+            </a>
+        </div>
+        <div class="topbar__search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="searchInput" placeholder="Search chapters..." autocomplete="off" aria-label="Search">
+            <kbd class="topbar__kbd">Ctrl+K</kbd>
+            <div class="search-results" id="searchResults"></div>
+        </div>
+        <div class="topbar__right">
+            <a href="https://github.com/oraclesysdba/PostgreSQL-DBA-Complete-Guide" class="topbar__link" target="_blank" rel="noopener" aria-label="GitHub">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+            </a>
+        </div>
+    </header>
+
+    <!-- Layout Container -->
+    <div class="layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <nav class="sidebar__nav" id="sidebarNav" aria-label="Chapter navigation">
+                <!-- Populated by JS -->
+            </nav>
+        </aside>
+
+        <!-- Sidebar Overlay (mobile) -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <!-- Main Content -->
+        <main class="content" id="content">
+            <!-- Welcome screen (shown initially) -->
+            <div class="welcome" id="welcomeScreen" style="display:none">
+                <div class="welcome__hero">
+                    <div class="welcome__icon">🐘</div>
+                    <h1 class="welcome__title">PostgreSQL DBA Complete Guide</h1>
+                    <p class="welcome__subtitle">A comprehensive 19-chapter reference for PostgreSQL database administrators. From fundamentals to production operations.</p>
+                    <p class="welcome__author">Author: <strong>Samson J</strong></p>
+                </div>
+                <div class="welcome__grid" id="welcomeGrid">
+                    <!-- Section cards populated by JS -->
+                </div>
+            </div>
+
+            <!-- Article view (shown when chapter selected) -->
+            <article class="article" id="articleView">
+                <div class="article__header">
+                    <div class="article__breadcrumb" id="breadcrumb"></div>
+                    <div class="article__nav-btns">
+                        <button class="article__nav-btn" id="prevChapter" aria-label="Previous chapter">← Previous</button>
+                        <button class="article__nav-btn" id="nextChapter" aria-label="Next chapter">Next →</button>
+                    </div>
+                </div>
+                <div class="article__body" id="articleBody">
+                    <div class="markdown-heading"><h1 class="heading-element">Chapter 7: Database Maintenance Operations</h1><a id="user-content-chapter-7-database-maintenance-operations" class="anchor" aria-label="Permalink: Chapter 7: Database Maintenance Operations" href="#chapter-7-database-maintenance-operations"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<hr>
+<p><strong>PostgreSQL DBA Complete Guide</strong>
+<em>Author: Samson J — <a href="https://www.linkedin.com/in/samson-j-997403234" rel="nofollow">LinkedIn Profile</a></em></p>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">7.1 VACUUM</h2><a id="user-content-71-vacuum" class="anchor" aria-label="Permalink: 7.1 VACUUM" href="#71-vacuum"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>PostgreSQL uses <strong>MVCC</strong> (Multi-Version Concurrency Control), which creates new tuple versions on UPDATE/DELETE rather than modifying tuples in-place. Dead tuples accumulate and must be cleaned up by <strong>VACUUM</strong>.</p>
+<div class="markdown-heading"><h3 class="heading-element">Why VACUUM Is Necessary</h3><a id="user-content-why-vacuum-is-necessary" class="anchor" aria-label="Permalink: Why VACUUM Is Necessary" href="#why-vacuum-is-necessary"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<pre><code>Before UPDATE:
+┌──────────────────────────┐
+│ Tuple (id=1, name='John')│  ← Live tuple (xmin=100, xmax=0)
+└──────────────────────────┘
+
+After UPDATE name='Jane':
+┌──────────────────────────┐
+│ Tuple (id=1, name='John')│  ← DEAD tuple (xmin=100, xmax=200)
+├──────────────────────────┤
+│ Tuple (id=1, name='Jane')│  ← Live tuple (xmin=200, xmax=0)
+└──────────────────────────┘
+
+After VACUUM:
+┌──────────────────────────┐
+│      (free space)        │  ← Space reclaimed, available for reuse
+├──────────────────────────┤
+│ Tuple (id=1, name='Jane')│  ← Live tuple
+└──────────────────────────┘
+</code></pre>
+<div class="markdown-heading"><h3 class="heading-element">VACUUM Operations</h3><a id="user-content-vacuum-operations" class="anchor" aria-label="Permalink: VACUUM Operations" href="#vacuum-operations"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Basic VACUUM (marks dead tuples as reusable, does NOT shrink table)</span>
+VACUUM employees;
+
+<span class="pl-c"><span class="pl-c">--</span> VACUUM with verbose output</span>
+VACUUM VERBOSE employees;
+
+<span class="pl-c"><span class="pl-c">--</span> VACUUM specific columns (for statistics update)</span>
+VACUUM (VERBOSE) employees;
+
+<span class="pl-c"><span class="pl-c">--</span> VACUUM entire database</span>
+VACUUM;
+
+<span class="pl-c"><span class="pl-c">--</span> VACUUM with parallelism (PG 13+)</span>
+VACUUM (PARALLEL <span class="pl-c1">4</span>) employees;
+
+<span class="pl-c"><span class="pl-c">--</span> VACUUM and skip locked tables</span>
+VACUUM (SKIP_LOCKED) employees;
+
+<span class="pl-c"><span class="pl-c">--</span> Check when VACUUM last ran</span>
+<span class="pl-k">SELECT</span>
+    schemaname,
+    relname,
+    last_vacuum,
+    last_autovacuum,
+    vacuum_count,
+    autovacuum_count,
+    n_dead_tup,
+    n_live_tup,
+    ROUND(<span class="pl-c1">100</span>.<span class="pl-c1">0</span> <span class="pl-k">*</span> n_dead_tup <span class="pl-k">/</span> NULLIF(n_live_tup <span class="pl-k">+</span> n_dead_tup, <span class="pl-c1">0</span>), <span class="pl-c1">2</span>) <span class="pl-k">AS</span> dead_pct
+<span class="pl-k">FROM</span> pg_stat_user_tables
+<span class="pl-k">ORDER BY</span> n_dead_tup <span class="pl-k">DESC</span>;</pre></div>
+<blockquote>
+<p><strong>💡 Oracle DBA Tip:</strong> Oracle doesn't need VACUUM because it uses undo segments. When Oracle updates a row, the old version goes to an undo segment and is automatically cleaned up. PostgreSQL stores old and new versions in the same table, requiring VACUUM to clean up dead tuples.</p>
+</blockquote>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">7.2 ANALYZE</h2><a id="user-content-72-analyze" class="anchor" aria-label="Permalink: 7.2 ANALYZE" href="#72-analyze"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>ANALYZE collects <strong>statistics</strong> about table data distribution for the query planner.</p>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Analyze a specific table</span>
+ANALYZE employees;
+
+<span class="pl-c"><span class="pl-c">--</span> Analyze specific columns</span>
+ANALYZE employees(salary, department_id);
+
+<span class="pl-c"><span class="pl-c">--</span> Analyze entire database</span>
+ANALYZE;
+
+<span class="pl-c"><span class="pl-c">--</span> Verbose output</span>
+ANALYZE VERBOSE employees;
+
+<span class="pl-c"><span class="pl-c">--</span> Check statistics</span>
+<span class="pl-k">SELECT</span>
+    attname,
+    null_frac,
+    n_distinct,
+    most_common_vals,
+    most_common_freqs,
+    correlation
+<span class="pl-k">FROM</span> pg_stats
+<span class="pl-k">WHERE</span> tablename <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">'</span>employees<span class="pl-pds">'</span></span>
+<span class="pl-k">AND</span> attname <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">'</span>salary<span class="pl-pds">'</span></span>;
+
+<span class="pl-c"><span class="pl-c">--</span> Adjust statistics target for specific columns (more buckets = better plans)</span>
+<span class="pl-k">ALTER</span> <span class="pl-k">TABLE</span> employees ALTER COLUMN salary <span class="pl-k">SET</span> STATISTICS <span class="pl-c1">1000</span>;
+<span class="pl-c"><span class="pl-c">--</span> Default is 100; max is 10000</span>
+ANALYZE employees(salary);
+
+<span class="pl-c"><span class="pl-c">--</span> Global default</span>
+ALTER SYSTEM <span class="pl-k">SET</span> default_statistics_target <span class="pl-k">=</span> <span class="pl-c1">200</span>;</pre></div>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">7.3 VACUUM FULL</h2><a id="user-content-73-vacuum-full" class="anchor" aria-label="Permalink: 7.3 VACUUM FULL" href="#73-vacuum-full"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>VACUUM FULL rewrites the entire table, compacting it and returning free space to the OS. It acquires an <strong>exclusive lock</strong> (AccessExclusiveLock — blocks all reads and writes).</p>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> VACUUM FULL — rewrites the entire table (BLOCKS ALL ACCESS)</span>
+VACUUM FULL employees;
+
+<span class="pl-c"><span class="pl-c">--</span> VACUUM FULL with verbose</span>
+VACUUM FULL VERBOSE employees;</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">VACUUM vs VACUUM FULL</h3><a id="user-content-vacuum-vs-vacuum-full" class="anchor" aria-label="Permalink: VACUUM vs VACUUM FULL" href="#vacuum-vs-vacuum-full"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>VACUUM</th>
+<th>VACUUM FULL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lock</td>
+<td>ShareUpdateExclusiveLock (no blocking)</td>
+<td>AccessExclusiveLock (<strong>blocks everything</strong>)</td>
+</tr>
+<tr>
+<td>Space Reclamation</td>
+<td>Marks dead space for reuse (table doesn't shrink)</td>
+<td>Rewrites table on disk (table shrinks)</td>
+</tr>
+<tr>
+<td>Speed</td>
+<td>Fast</td>
+<td>Slow (rewrites entire table)</td>
+</tr>
+<tr>
+<td>Disk Space</td>
+<td>No extra space needed</td>
+<td>Needs extra disk space for rewrite</td>
+</tr>
+<tr>
+<td>Production Safety</td>
+<td>✅ Safe to run in production</td>
+<td><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji> <strong>Causes downtime</strong> — use <code>pg_repack</code> instead</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji> Warning:</strong> Avoid <code>VACUUM FULL</code> in production during business hours. Use <code>pg_repack</code> for zero-downtime table compaction.</p>
+</blockquote>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">7.4 REINDEX</h2><a id="user-content-74-reindex" class="anchor" aria-label="Permalink: 7.4 REINDEX" href="#74-reindex"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Rebuilds indexes to fix bloat or corruption:</p>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Reindex a specific index</span>
+REINDEX INDEX idx_emp_salary;
+
+<span class="pl-c"><span class="pl-c">--</span> Reindex all indexes on a table</span>
+REINDEX TABLE employees;
+
+<span class="pl-c"><span class="pl-c">--</span> Reindex an entire schema</span>
+REINDEX SCHEMA public;
+
+<span class="pl-c"><span class="pl-c">--</span> Reindex entire database</span>
+REINDEX DATABASE production_db;
+
+<span class="pl-c"><span class="pl-c">--</span> Reindex system catalogs</span>
+REINDEX SYSTEM production_db;</pre></div>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">7.5 REINDEX CONCURRENTLY</h2><a id="user-content-75-reindex-concurrently" class="anchor" aria-label="Permalink: 7.5 REINDEX CONCURRENTLY" href="#75-reindex-concurrently"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>PostgreSQL 12+ supports <code>REINDEX CONCURRENTLY</code>, which rebuilds indexes <strong>without locking the table</strong> for writes:</p>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Reindex concurrently (no write lock!)</span>
+REINDEX INDEX CONCURRENTLY idx_emp_salary;
+
+<span class="pl-c"><span class="pl-c">--</span> Reindex table concurrently</span>
+REINDEX TABLE CONCURRENTLY employees;
+
+<span class="pl-c"><span class="pl-c">--</span> Reindex entire database concurrently</span>
+REINDEX DATABASE CONCURRENTLY production_db;</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">REINDEX vs REINDEX CONCURRENTLY</h3><a id="user-content-reindex-vs-reindex-concurrently" class="anchor" aria-label="Permalink: REINDEX vs REINDEX CONCURRENTLY" href="#reindex-vs-reindex-concurrently"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>REINDEX</th>
+<th>REINDEX CONCURRENTLY</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lock</td>
+<td>AccessExclusiveLock</td>
+<td>ShareUpdateExclusiveLock (concurrent reads/writes OK)</td>
+</tr>
+<tr>
+<td>Speed</td>
+<td>Faster</td>
+<td>Slower (needs 2 passes)</td>
+</tr>
+<tr>
+<td>Disk Space</td>
+<td>Builds in-place</td>
+<td>Needs extra space for new index</td>
+</tr>
+<tr>
+<td>Production</td>
+<td><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji> Blocks writes</td>
+<td>✅ Safe for production</td>
+</tr>
+<tr>
+<td>Table</td>
+<td>One transaction</td>
+<td>Two-pass build</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">7.6 Autovacuum Mechanism</h2><a id="user-content-76-autovacuum-mechanism" class="anchor" aria-label="Permalink: 7.6 Autovacuum Mechanism" href="#76-autovacuum-mechanism"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Autovacuum is a background subsystem that automatically runs VACUUM and ANALYZE on tables when needed.</p>
+<div class="markdown-heading"><h3 class="heading-element">How Autovacuum Decides to Run</h3><a id="user-content-how-autovacuum-decides-to-run" class="anchor" aria-label="Permalink: How Autovacuum Decides to Run" href="#how-autovacuum-decides-to-run"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<pre><code>Autovacuum triggers when:
+
+Dead tuples &gt; autovacuum_vacuum_threshold + 
+              (autovacuum_vacuum_scale_factor × number_of_live_tuples)
+
+Default: Dead tuples &gt; 50 + (0.2 × live_tuples)
+
+For a 1,000,000 row table:
+  Triggers when dead tuples &gt; 50 + (0.2 × 1,000,000) = 200,050
+
+For ANALYZE:
+  Modified tuples &gt; autovacuum_analyze_threshold + 
+                    (autovacuum_analyze_scale_factor × live_tuples)
+  
+  Default: Modified &gt; 50 + (0.1 × live_tuples)
+</code></pre>
+<div class="markdown-heading"><h3 class="heading-element">Autovacuum Configuration</h3><a id="user-content-autovacuum-configuration" class="anchor" aria-label="Permalink: Autovacuum Configuration" href="#autovacuum-configuration"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-ini"><pre><span class="pl-c"><span class="pl-c">#</span> postgresql.conf — Autovacuum Settings</span>
+<span class="pl-k">autovacuum</span> = on                              <span class="pl-c"><span class="pl-c">#</span> Enable autovacuum</span>
+<span class="pl-k">autovacuum_max_workers</span> = 3                   <span class="pl-c"><span class="pl-c">#</span> Max concurrent autovacuum workers</span>
+<span class="pl-k">autovacuum_naptime</span> = <span class="pl-s"><span class="pl-pds">'</span>1min<span class="pl-pds">'</span></span>                  <span class="pl-c"><span class="pl-c">#</span> Time between autovacuum runs</span>
+
+<span class="pl-c"><span class="pl-c">#</span> Thresholds</span>
+<span class="pl-k">autovacuum_vacuum_threshold</span> = 50             <span class="pl-c"><span class="pl-c">#</span> Min dead tuples before vacuum</span>
+<span class="pl-k">autovacuum_vacuum_scale_factor</span> = 0.2         <span class="pl-c"><span class="pl-c">#</span> Fraction of table size</span>
+<span class="pl-k">autovacuum_analyze_threshold</span> = 50            <span class="pl-c"><span class="pl-c">#</span> Min changed tuples before analyze</span>
+<span class="pl-k">autovacuum_analyze_scale_factor</span> = 0.1        <span class="pl-c"><span class="pl-c">#</span> Fraction of table size</span>
+
+<span class="pl-c"><span class="pl-c">#</span> Cost-based throttling (prevents autovacuum from consuming too much I/O)</span>
+<span class="pl-k">autovacuum_vacuum_cost_delay</span> = <span class="pl-s"><span class="pl-pds">'</span>2ms<span class="pl-pds">'</span></span>         <span class="pl-c"><span class="pl-c">#</span> Pause after cost limit reached</span>
+<span class="pl-k">autovacuum_vacuum_cost_limit</span> = 200           <span class="pl-c"><span class="pl-c">#</span> Combined cost limit</span>
+<span class="pl-k">vacuum_cost_page_hit</span> = 1                     <span class="pl-c"><span class="pl-c">#</span> Cost of reading page from cache</span>
+<span class="pl-k">vacuum_cost_page_miss</span> = 2                    <span class="pl-c"><span class="pl-c">#</span> Cost of reading page from disk</span>
+<span class="pl-k">vacuum_cost_page_dirty</span> = 20                  <span class="pl-c"><span class="pl-c">#</span> Cost of dirtying a page</span></pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Per-Table Autovacuum Configuration</h3><a id="user-content-per-table-autovacuum-configuration" class="anchor" aria-label="Permalink: Per-Table Autovacuum Configuration" href="#per-table-autovacuum-configuration"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>For high-churn tables, tune autovacuum per-table:</p>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Very active table: vacuum more aggressively</span>
+<span class="pl-k">ALTER</span> <span class="pl-k">TABLE</span> high_churn_table <span class="pl-k">SET</span> (
+    autovacuum_vacuum_scale_factor <span class="pl-k">=</span> <span class="pl-c1">0</span>.<span class="pl-c1">01</span>,     <span class="pl-c"><span class="pl-c">--</span> 1% instead of 20%</span>
+    autovacuum_vacuum_threshold <span class="pl-k">=</span> <span class="pl-c1">100</span>,
+    autovacuum_analyze_scale_factor <span class="pl-k">=</span> <span class="pl-c1">0</span>.<span class="pl-c1">005</span>,
+    autovacuum_vacuum_cost_delay <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">'</span>0ms<span class="pl-pds">'</span></span>,       <span class="pl-c"><span class="pl-c">--</span> No throttling</span>
+    autovacuum_vacuum_cost_limit <span class="pl-k">=</span> <span class="pl-c1">1000</span>
+);
+
+<span class="pl-c"><span class="pl-c">--</span> Check table-specific settings</span>
+<span class="pl-k">SELECT</span>
+    relname,
+    reloptions
+<span class="pl-k">FROM</span> pg_class
+<span class="pl-k">WHERE</span> relname <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">'</span>high_churn_table<span class="pl-pds">'</span></span>;</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Monitoring Autovacuum</h3><a id="user-content-monitoring-autovacuum" class="anchor" aria-label="Permalink: Monitoring Autovacuum" href="#monitoring-autovacuum"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Check autovacuum activity</span>
+<span class="pl-k">SELECT</span>
+    schemaname,
+    relname,
+    last_autovacuum,
+    last_autoanalyze,
+    autovacuum_count,
+    autoanalyze_count,
+    n_dead_tup,
+    n_live_tup
+<span class="pl-k">FROM</span> pg_stat_user_tables
+<span class="pl-k">ORDER BY</span> n_dead_tup <span class="pl-k">DESC</span>;
+
+<span class="pl-c"><span class="pl-c">--</span> See currently running autovacuum workers</span>
+<span class="pl-k">SELECT</span>
+    pid,
+    query,
+    NOW() <span class="pl-k">-</span> query_start <span class="pl-k">AS</span> duration
+<span class="pl-k">FROM</span> pg_stat_activity
+<span class="pl-k">WHERE</span> query <span class="pl-k">LIKE</span> <span class="pl-s"><span class="pl-pds">'</span>autovacuum%<span class="pl-pds">'</span></span>;
+
+<span class="pl-c"><span class="pl-c">--</span> Tables that need vacuuming but autovacuum hasn't reached</span>
+<span class="pl-k">SELECT</span>
+    schemaname <span class="pl-k">||</span> <span class="pl-s"><span class="pl-pds">'</span>.<span class="pl-pds">'</span></span> <span class="pl-k">||</span> relname <span class="pl-k">AS</span> table_name,
+    n_dead_tup,
+    n_live_tup,
+    last_autovacuum,
+    last_autoanalyze
+<span class="pl-k">FROM</span> pg_stat_user_tables
+<span class="pl-k">WHERE</span> n_dead_tup <span class="pl-k">&gt;</span> <span class="pl-c1">10000</span>
+<span class="pl-k">ORDER BY</span> n_dead_tup <span class="pl-k">DESC</span>;</pre></div>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">7.7 Table Bloat and Index Bloat</h2><a id="user-content-77-table-bloat-and-index-bloat" class="anchor" aria-label="Permalink: 7.7 Table Bloat and Index Bloat" href="#77-table-bloat-and-index-bloat"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 class="heading-element">Understanding Bloat</h3><a id="user-content-understanding-bloat" class="anchor" aria-label="Permalink: Understanding Bloat" href="#understanding-bloat"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<pre><code>Normal Table:
+┌──────────────────────────────────────┐
+│ [Live][Live][Live][Live][Live][Live] │  ← 100% usable
+└──────────────────────────────────────┘
+
+Bloated Table (after many updates/deletes without VACUUM):
+┌──────────────────────────────────────┐
+│ [Dead][Live][Dead][Dead][Live][Dead] │  ← Only 33% usable!
+│ [Live][Dead][Dead][Live][Dead][Live] │
+│ [Dead][Dead][Dead][Dead][Dead][Dead] │  ← Entire page of dead tuples
+└──────────────────────────────────────┘
+</code></pre>
+<div class="markdown-heading"><h3 class="heading-element">Detecting Table Bloat</h3><a id="user-content-detecting-table-bloat" class="anchor" aria-label="Permalink: Detecting Table Bloat" href="#detecting-table-bloat"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Simple bloat estimation</span>
+<span class="pl-k">SELECT</span>
+    schemaname <span class="pl-k">||</span> <span class="pl-s"><span class="pl-pds">'</span>.<span class="pl-pds">'</span></span> <span class="pl-k">||</span> relname <span class="pl-k">AS</span> table_name,
+    pg_size_pretty(pg_total_relation_size(relid)) <span class="pl-k">AS</span> total_size,
+    pg_size_pretty(pg_table_size(relid)) <span class="pl-k">AS</span> table_size,
+    n_live_tup <span class="pl-k">AS</span> live_tuples,
+    n_dead_tup <span class="pl-k">AS</span> dead_tuples,
+    CASE WHEN n_live_tup <span class="pl-k">&gt;</span> <span class="pl-c1">0</span>
+        THEN ROUND(<span class="pl-c1">100</span>.<span class="pl-c1">0</span> <span class="pl-k">*</span> n_dead_tup <span class="pl-k">/</span> (n_live_tup <span class="pl-k">+</span> n_dead_tup), <span class="pl-c1">2</span>)
+        ELSE <span class="pl-c1">0</span>
+    END <span class="pl-k">AS</span> dead_pct
+<span class="pl-k">FROM</span> pg_stat_user_tables
+<span class="pl-k">ORDER BY</span> n_dead_tup <span class="pl-k">DESC</span>
+<span class="pl-k">LIMIT</span> <span class="pl-c1">20</span>;
+
+<span class="pl-c"><span class="pl-c">--</span> More detailed bloat estimation using pgstattuple extension</span>
+CREATE EXTENSION IF NOT EXISTS pgstattuple;
+
+<span class="pl-k">SELECT</span>
+    table_len <span class="pl-k">AS</span> total_bytes,
+    tuple_count <span class="pl-k">AS</span> live_tuples,
+    dead_tuple_count <span class="pl-k">AS</span> dead_tuples,
+    ROUND(<span class="pl-c1">100</span>.<span class="pl-c1">0</span> <span class="pl-k">*</span> dead_tuple_len <span class="pl-k">/</span> NULLIF(table_len, <span class="pl-c1">0</span>), <span class="pl-c1">2</span>) <span class="pl-k">AS</span> dead_pct,
+    ROUND(<span class="pl-c1">100</span>.<span class="pl-c1">0</span> <span class="pl-k">*</span> free_space <span class="pl-k">/</span> NULLIF(table_len, <span class="pl-c1">0</span>), <span class="pl-c1">2</span>) <span class="pl-k">AS</span> free_pct
+<span class="pl-k">FROM</span> pgstattuple(<span class="pl-s"><span class="pl-pds">'</span>employees<span class="pl-pds">'</span></span>);</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Detecting Index Bloat</h3><a id="user-content-detecting-index-bloat" class="anchor" aria-label="Permalink: Detecting Index Bloat" href="#detecting-index-bloat"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Index bloat using pgstatindex</span>
+<span class="pl-k">SELECT</span>
+    indexrelname,
+    pg_size_pretty(pg_relation_size(indexrelid)) <span class="pl-k">AS</span> index_size,
+    idx_scan <span class="pl-k">AS</span> scans,
+    idx_tup_read <span class="pl-k">AS</span> tuples_read
+<span class="pl-k">FROM</span> pg_stat_user_indexes
+<span class="pl-k">WHERE</span> relname <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">'</span>employees<span class="pl-pds">'</span></span>
+<span class="pl-k">ORDER BY</span> pg_relation_size(indexrelid) <span class="pl-k">DESC</span>;
+
+<span class="pl-c"><span class="pl-c">--</span> Detailed index bloat using pgstattuple</span>
+<span class="pl-k">SELECT</span> <span class="pl-k">*</span> <span class="pl-k">FROM</span> pgstatindex(<span class="pl-s"><span class="pl-pds">'</span>idx_emp_salary<span class="pl-pds">'</span></span>);</pre></div>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">7.8 Using External Tools: pg_repack</h2><a id="user-content-78-using-external-tools-pg_repack" class="anchor" aria-label="Permalink: 7.8 Using External Tools: pg_repack" href="#78-using-external-tools-pg_repack"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p><code>pg_repack</code> is a PostgreSQL extension that performs table and index reorganization <strong>without exclusive locks</strong> — unlike VACUUM FULL.</p>
+<div class="markdown-heading"><h3 class="heading-element">Installing pg_repack</h3><a id="user-content-installing-pg_repack" class="anchor" aria-label="Permalink: Installing pg_repack" href="#installing-pg_repack"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-shell"><pre><span class="pl-c"><span class="pl-c">#</span> RHEL/Rocky Linux</span>
+sudo dnf install pg_repack_17
+
+<span class="pl-c"><span class="pl-c">#</span> Debian/Ubuntu</span>
+sudo apt-get install postgresql-17-repack
+
+<span class="pl-c"><span class="pl-c">#</span> Create extension in database</span>
+psql -d mydb -c <span class="pl-s"><span class="pl-pds">"</span>CREATE EXTENSION pg_repack;<span class="pl-pds">"</span></span></pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Using pg_repack</h3><a id="user-content-using-pg_repack" class="anchor" aria-label="Permalink: Using pg_repack" href="#using-pg_repack"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-shell"><pre><span class="pl-c"><span class="pl-c">#</span> Repack a single table (no downtime!)</span>
+pg_repack -d production_db -t employees
+
+<span class="pl-c"><span class="pl-c">#</span> Repack with parallelism</span>
+pg_repack -d production_db -t employees -j 4
+
+<span class="pl-c"><span class="pl-c">#</span> Repack only indexes of a table</span>
+pg_repack -d production_db -t employees --only-indexes
+
+<span class="pl-c"><span class="pl-c">#</span> Repack a specific index</span>
+pg_repack -d production_db -i idx_emp_salary
+
+<span class="pl-c"><span class="pl-c">#</span> Repack entire database</span>
+pg_repack -d production_db
+
+<span class="pl-c"><span class="pl-c">#</span> Dry run</span>
+pg_repack -d production_db -t employees --dry-run
+
+<span class="pl-c"><span class="pl-c">#</span> Show progress</span>
+pg_repack -d production_db -t employees --echo</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">pg_repack vs VACUUM FULL</h3><a id="user-content-pg_repack-vs-vacuum-full" class="anchor" aria-label="Permalink: pg_repack vs VACUUM FULL" href="#pg_repack-vs-vacuum-full"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>VACUUM FULL</th>
+<th>pg_repack</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Locks</td>
+<td>AccessExclusiveLock (blocks everything)</td>
+<td>Minimal locks (concurrent access OK)</td>
+</tr>
+<tr>
+<td>Downtime</td>
+<td>✅ YES</td>
+<td>❌ NO</td>
+</tr>
+<tr>
+<td>Disk Space</td>
+<td>Needs 2× table size</td>
+<td>Needs 2× table size</td>
+</tr>
+<tr>
+<td>Speed</td>
+<td>Moderate</td>
+<td>Moderate</td>
+</tr>
+<tr>
+<td>Indexes</td>
+<td>Rebuilt</td>
+<td>Rebuilt</td>
+</tr>
+<tr>
+<td>Production Safety</td>
+<td><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji> Use during maintenance window</td>
+<td>✅ Safe in production</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">7.9 Maintenance Schedule Best Practices</h2><a id="user-content-79-maintenance-schedule-best-practices" class="anchor" aria-label="Permalink: 7.9 Maintenance Schedule Best Practices" href="#79-maintenance-schedule-best-practices"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 class="heading-element">Recommended Maintenance Schedule</h3><a id="user-content-recommended-maintenance-schedule" class="anchor" aria-label="Permalink: Recommended Maintenance Schedule" href="#recommended-maintenance-schedule"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Frequency</th>
+<th>Command</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Autovacuum</td>
+<td>Continuous (automatic)</td>
+<td>Configured in postgresql.conf</td>
+<td>Monitor, don't disable</td>
+</tr>
+<tr>
+<td>Manual VACUUM VERBOSE</td>
+<td>Weekly</td>
+<td><code>VACUUM VERBOSE tablename;</code></td>
+<td>For high-churn tables</td>
+</tr>
+<tr>
+<td>ANALYZE</td>
+<td>After bulk loads</td>
+<td><code>ANALYZE tablename;</code></td>
+<td>Update statistics</td>
+</tr>
+<tr>
+<td>REINDEX CONCURRENTLY</td>
+<td>Monthly</td>
+<td><code>REINDEX TABLE CONCURRENTLY tablename;</code></td>
+<td>For bloated indexes</td>
+</tr>
+<tr>
+<td>pg_repack</td>
+<td>As needed</td>
+<td><code>pg_repack -d dbname -t tablename</code></td>
+<td>When bloat &gt; 20%</td>
+</tr>
+<tr>
+<td>Check bloat</td>
+<td>Weekly</td>
+<td>Bloat query above</td>
+<td>Monitor table/index sizes</td>
+</tr>
+</tbody>
+</table>
+<div class="markdown-heading"><h3 class="heading-element">Automated Maintenance Script</h3><a id="user-content-automated-maintenance-script" class="anchor" aria-label="Permalink: Automated Maintenance Script" href="#automated-maintenance-script"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-shell"><pre><span class="pl-c"><span class="pl-c">#!</span>/bin/bash</span>
+<span class="pl-c"><span class="pl-c">#</span> Daily PostgreSQL Maintenance Script</span>
+<span class="pl-c"><span class="pl-c">#</span> Run via cron: 0 2 * * * /scripts/pg_maintenance.sh</span>
+
+<span class="pl-k">export</span> PGHOST=localhost
+<span class="pl-k">export</span> PGPORT=5432
+<span class="pl-k">export</span> PGUSER=postgres
+<span class="pl-k">export</span> PGDATABASE=production_db
+
+LOG_DIR=<span class="pl-s"><span class="pl-pds">"</span>/var/log/postgresql/maintenance<span class="pl-pds">"</span></span>
+LOG_FILE=<span class="pl-s"><span class="pl-pds">"</span><span class="pl-smi">$LOG_DIR</span>/maintenance_<span class="pl-s"><span class="pl-pds">$(</span>date +%Y%m%d<span class="pl-pds">)</span></span>.log<span class="pl-pds">"</span></span>
+mkdir -p <span class="pl-s"><span class="pl-pds">"</span><span class="pl-smi">$LOG_DIR</span><span class="pl-pds">"</span></span>
+
+<span class="pl-c1">echo</span> <span class="pl-s"><span class="pl-pds">"</span>=== PostgreSQL Maintenance Started: <span class="pl-s"><span class="pl-pds">$(</span>date<span class="pl-pds">)</span></span> ===<span class="pl-pds">"</span></span> <span class="pl-k">&gt;&gt;</span> <span class="pl-s"><span class="pl-pds">"</span><span class="pl-smi">$LOG_FILE</span><span class="pl-pds">"</span></span>
+
+<span class="pl-c"><span class="pl-c">#</span> 1. Check for bloated tables</span>
+<span class="pl-c1">echo</span> <span class="pl-s"><span class="pl-pds">"</span>--- Checking Table Bloat ---<span class="pl-pds">"</span></span> <span class="pl-k">&gt;&gt;</span> <span class="pl-s"><span class="pl-pds">"</span><span class="pl-smi">$LOG_FILE</span><span class="pl-pds">"</span></span>
+psql -c <span class="pl-s"><span class="pl-pds">"</span></span>
+<span class="pl-s">SELECT schemaname || '.' || relname AS table_name,</span>
+<span class="pl-s">       n_dead_tup, n_live_tup,</span>
+<span class="pl-s">       ROUND(100.0 * n_dead_tup / NULLIF(n_live_tup + n_dead_tup, 0), 2) AS dead_pct</span>
+<span class="pl-s">FROM pg_stat_user_tables</span>
+<span class="pl-s">WHERE n_dead_tup &gt; 10000</span>
+<span class="pl-s">ORDER BY n_dead_tup DESC;<span class="pl-pds">"</span></span> <span class="pl-k">&gt;&gt;</span> <span class="pl-s"><span class="pl-pds">"</span><span class="pl-smi">$LOG_FILE</span><span class="pl-pds">"</span></span> <span class="pl-k">2&gt;&amp;1</span>
+
+<span class="pl-c"><span class="pl-c">#</span> 2. VACUUM ANALYZE on high-churn tables</span>
+<span class="pl-c1">echo</span> <span class="pl-s"><span class="pl-pds">"</span>--- Running VACUUM ANALYZE ---<span class="pl-pds">"</span></span> <span class="pl-k">&gt;&gt;</span> <span class="pl-s"><span class="pl-pds">"</span><span class="pl-smi">$LOG_FILE</span><span class="pl-pds">"</span></span>
+psql -c <span class="pl-s"><span class="pl-pds">"</span>VACUUM (VERBOSE, ANALYZE) employees;<span class="pl-pds">"</span></span> <span class="pl-k">&gt;&gt;</span> <span class="pl-s"><span class="pl-pds">"</span><span class="pl-smi">$LOG_FILE</span><span class="pl-pds">"</span></span> <span class="pl-k">2&gt;&amp;1</span>
+psql -c <span class="pl-s"><span class="pl-pds">"</span>VACUUM (VERBOSE, ANALYZE) orders;<span class="pl-pds">"</span></span> <span class="pl-k">&gt;&gt;</span> <span class="pl-s"><span class="pl-pds">"</span><span class="pl-smi">$LOG_FILE</span><span class="pl-pds">"</span></span> <span class="pl-k">2&gt;&amp;1</span>
+
+<span class="pl-c"><span class="pl-c">#</span> 3. Check for unused indexes</span>
+<span class="pl-c1">echo</span> <span class="pl-s"><span class="pl-pds">"</span>--- Unused Indexes ---<span class="pl-pds">"</span></span> <span class="pl-k">&gt;&gt;</span> <span class="pl-s"><span class="pl-pds">"</span><span class="pl-smi">$LOG_FILE</span><span class="pl-pds">"</span></span>
+psql -c <span class="pl-s"><span class="pl-pds">"</span></span>
+<span class="pl-s">SELECT indexrelname, idx_scan, pg_size_pretty(pg_relation_size(indexrelid))</span>
+<span class="pl-s">FROM pg_stat_user_indexes</span>
+<span class="pl-s">WHERE idx_scan = 0 AND indexrelname NOT LIKE '%_pkey'</span>
+<span class="pl-s">ORDER BY pg_relation_size(indexrelid) DESC;<span class="pl-pds">"</span></span> <span class="pl-k">&gt;&gt;</span> <span class="pl-s"><span class="pl-pds">"</span><span class="pl-smi">$LOG_FILE</span><span class="pl-pds">"</span></span> <span class="pl-k">2&gt;&amp;1</span>
+
+<span class="pl-c1">echo</span> <span class="pl-s"><span class="pl-pds">"</span>=== Maintenance Completed: <span class="pl-s"><span class="pl-pds">$(</span>date<span class="pl-pds">)</span></span> ===<span class="pl-pds">"</span></span> <span class="pl-k">&gt;&gt;</span> <span class="pl-s"><span class="pl-pds">"</span><span class="pl-smi">$LOG_FILE</span><span class="pl-pds">"</span></span></pre></div>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">7.10 Chapter Summary</h2><a id="user-content-710-chapter-summary" class="anchor" aria-label="Permalink: 7.10 Chapter Summary" href="#710-chapter-summary"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Lock Level</th>
+<th>Reclaims Space to OS?</th>
+<th>Production Safe?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VACUUM</td>
+<td>ShareUpdateExclusive</td>
+<td>❌ No (reuse only)</td>
+<td>✅ Yes</td>
+</tr>
+<tr>
+<td>VACUUM FULL</td>
+<td>AccessExclusive</td>
+<td>✅ Yes</td>
+<td><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji> No (blocks all)</td>
+</tr>
+<tr>
+<td>ANALYZE</td>
+<td>ShareUpdateExclusive</td>
+<td>N/A</td>
+<td>✅ Yes</td>
+</tr>
+<tr>
+<td>REINDEX</td>
+<td>AccessExclusive</td>
+<td>✅ Yes</td>
+<td><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji> No (blocks writes)</td>
+</tr>
+<tr>
+<td>REINDEX CONCURRENTLY</td>
+<td>ShareUpdateExclusive</td>
+<td>✅ Yes</td>
+<td>✅ Yes</td>
+</tr>
+<tr>
+<td>pg_repack</td>
+<td>Minimal</td>
+<td>✅ Yes</td>
+<td>✅ Yes</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<p><em>Next Chapter: <a href="./Chapter-08-User-and-Role-Management.md">Chapter 8 — User and Role Management</a></em></p>
+
+                </div>
+                <div class="article__footer">
+                    <button class="article__nav-btn" id="prevChapter2" aria-label="Previous chapter">← Previous Chapter</button>
+                    <button class="article__nav-btn article__nav-btn--primary" id="nextChapter2" aria-label="Next chapter">Next Chapter →</button>
+                </div>
+            </article>
+        </main>
+
+        <!-- Right-side TOC -->
+        <aside class="toc" id="tocPanel">
+            <div class="toc__header">On This Page</div>
+            <ul class="toc__list" id="tocList"></ul>
+        </aside>
+    </div>
+
+    <!-- Back to top -->
+    <button class="back-to-top" id="backToTop" aria-label="Back to top">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>
+    </button>
+
+    <script src="../js/main.js"></script>
+</body>
+</html>

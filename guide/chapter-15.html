@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 15: PostgreSQL Administration | PostgreSQL DBA Guide</title>
+    <meta name="description" content="1. Backups: Verify pgBackRest/pg_dump completed successfully (pgbackrest info).">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐘</text></svg>">
+    
+    <link rel="canonical" href="https://your-domain.com/guide/chapter-15.html">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Chapter 15: PostgreSQL Administration | PostgreSQL DBA Guide">
+    <meta property="og:description" content="1. Backups: Verify pgBackRest/pg_dump completed successfully (pgbackrest info).">
+    <meta property="og:url" content="https://your-domain.com/guide/chapter-15.html">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Chapter 15: PostgreSQL Administration | PostgreSQL DBA Guide">
+    <meta name="twitter:description" content="1. Backups: Verify pgBackRest/pg_dump completed successfully (pgbackrest info).">
+    <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Chapter 15: PostgreSQL Administration | PostgreSQL DBA Guide",
+  "description": "1. Backups: Verify pgBackRest/pg_dump completed successfully (pgbackrest info).",
+  "url": "https://your-domain.com/guide/chapter-15.html",
+  "datePublished": "2024-01-01",
+  "author": {
+    "@type": "Person",
+    "name": "Samson J"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "PostgreSQL DBA Guide"
+  }
+}</script>
+</head>
+<body>
+    <!-- Top Header Bar -->
+    <header class="topbar" id="topbar">
+        <div class="topbar__left">
+            <button class="topbar__menu" id="sidebarToggle" aria-label="Toggle sidebar">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+            <a href="../index.html" class="topbar__brand" id="homeLink">
+                <span class="topbar__logo">🐘</span>
+                <span class="topbar__title">PostgreSQL DBA Guide</span>
+            </a>
+        </div>
+        <div class="topbar__search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="searchInput" placeholder="Search chapters..." autocomplete="off" aria-label="Search">
+            <kbd class="topbar__kbd">Ctrl+K</kbd>
+            <div class="search-results" id="searchResults"></div>
+        </div>
+        <div class="topbar__right">
+            <a href="https://github.com/oraclesysdba/PostgreSQL-DBA-Complete-Guide" class="topbar__link" target="_blank" rel="noopener" aria-label="GitHub">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+            </a>
+        </div>
+    </header>
+
+    <!-- Layout Container -->
+    <div class="layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <nav class="sidebar__nav" id="sidebarNav" aria-label="Chapter navigation">
+                <!-- Populated by JS -->
+            </nav>
+        </aside>
+
+        <!-- Sidebar Overlay (mobile) -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <!-- Main Content -->
+        <main class="content" id="content">
+            <!-- Welcome screen (shown initially) -->
+            <div class="welcome" id="welcomeScreen" style="display:none">
+                <div class="welcome__hero">
+                    <div class="welcome__icon">🐘</div>
+                    <h1 class="welcome__title">PostgreSQL DBA Complete Guide</h1>
+                    <p class="welcome__subtitle">A comprehensive 19-chapter reference for PostgreSQL database administrators. From fundamentals to production operations.</p>
+                    <p class="welcome__author">Author: <strong>Samson J</strong></p>
+                </div>
+                <div class="welcome__grid" id="welcomeGrid">
+                    <!-- Section cards populated by JS -->
+                </div>
+            </div>
+
+            <!-- Article view (shown when chapter selected) -->
+            <article class="article" id="articleView">
+                <div class="article__header">
+                    <div class="article__breadcrumb" id="breadcrumb"></div>
+                    <div class="article__nav-btns">
+                        <button class="article__nav-btn" id="prevChapter" aria-label="Previous chapter">← Previous</button>
+                        <button class="article__nav-btn" id="nextChapter" aria-label="Next chapter">Next →</button>
+                    </div>
+                </div>
+                <div class="article__body" id="articleBody">
+                    <div class="markdown-heading"><h1 class="heading-element">Chapter 15: PostgreSQL Administration</h1><a id="user-content-chapter-15-postgresql-administration" class="anchor" aria-label="Permalink: Chapter 15: PostgreSQL Administration" href="#chapter-15-postgresql-administration"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<hr>
+<p><strong>PostgreSQL DBA Complete Guide</strong>
+<em>Author: Samson J — <a href="https://www.linkedin.com/in/samson-j-997403234" rel="nofollow">LinkedIn Profile</a></em></p>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">15.1 Daily DBA Checklists</h2><a id="user-content-151-daily-dba-checklists" class="anchor" aria-label="Permalink: 15.1 Daily DBA Checklists" href="#151-daily-dba-checklists"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>A proactive DBA catches problems before they become outages.</p>
+<div class="markdown-heading"><h3 class="heading-element">Daily Checks</h3><a id="user-content-daily-checks" class="anchor" aria-label="Permalink: Daily Checks" href="#daily-checks"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ol>
+<li>
+<strong>Backups:</strong> Verify pgBackRest/pg_dump completed successfully (<code>pgbackrest info</code>).</li>
+<li>
+<strong>Replication:</strong> Check replication lag (<code>pg_stat_replication</code>).</li>
+<li>
+<strong>Logs:</strong> Review PostgreSQL logs for FATAL, PANIC, or unusual ERROR entries.</li>
+<li>
+<strong>OS Metrics:</strong> Check CPU, Memory, Disk Space (<code>df -h</code>, <code>top</code>, <code>free -m</code>).</li>
+<li>
+<strong>Connection Count:</strong> <code>SELECT count(*) FROM pg_stat_activity;</code>
+</li>
+</ol>
+<div class="markdown-heading"><h3 class="heading-element">Weekly Checks</h3><a id="user-content-weekly-checks" class="anchor" aria-label="Permalink: Weekly Checks" href="#weekly-checks"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ol>
+<li>
+<strong>Bloat Analysis:</strong> Run bloat estimation queries on tables and indexes.</li>
+<li>
+<strong>Vacuum/Analyze:</strong> Ensure Autovacuum is keeping up. Manually vacuum high-churn tables if needed.</li>
+<li>
+<strong>Unused Indexes:</strong> Identify and drop unused indexes to save disk space and write overhead.</li>
+<li>
+<strong>Security Audits:</strong> Review user roles and permissions (<code>\du</code>, <code>\dp</code>).</li>
+</ol>
+<div class="markdown-heading"><h3 class="heading-element">Monthly Checks</h3><a id="user-content-monthly-checks" class="anchor" aria-label="Permalink: Monthly Checks" href="#monthly-checks"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ol>
+<li>
+<strong>Database Upgrades:</strong> Check for newly released minor versions (security patches).</li>
+<li>
+<strong>Disaster Recovery Drill:</strong> Perform a test restore or PITR in a lower environment.</li>
+<li>
+<strong>Capacity Planning:</strong> Trend disk and CPU growth over the last 30 days.</li>
+</ol>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">15.2 Managing Connections (Connection Pooling)</h2><a id="user-content-152-managing-connections-connection-pooling" class="anchor" aria-label="Permalink: 15.2 Managing Connections (Connection Pooling)" href="#152-managing-connections-connection-pooling"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>PostgreSQL spawns a heavyweight OS process for <strong>every</strong> connection. Hundreds or thousands of idle connections will exhaust server memory and cause high CPU context switching.</p>
+<blockquote>
+<p><strong>💡 Oracle DBA Tip:</strong> PostgreSQL does <em>not</em> have a built-in Shared Server/MTS or Threaded architecture by default. <strong>You must use an external connection pooler like PgBouncer.</strong></p>
+</blockquote>
+<div class="markdown-heading"><h3 class="heading-element">PgBouncer</h3><a id="user-content-pgbouncer" class="anchor" aria-label="Permalink: PgBouncer" href="#pgbouncer"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>PgBouncer sits between the application and PostgreSQL. The application connects to PgBouncer, which multiplexes thousands of incoming connections onto a small pool of actual PostgreSQL connections.</p>
+<div class="markdown-heading"><h4 class="heading-element">PgBouncer Pooling Modes</h4><a id="user-content-pgbouncer-pooling-modes" class="anchor" aria-label="Permalink: PgBouncer Pooling Modes" href="#pgbouncer-pooling-modes"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ol>
+<li>
+<strong>Session Pooling (Default):</strong> A server connection is held for the duration of the client connection. Good for long-lived apps.</li>
+<li>
+<strong>Transaction Pooling (Recommended):</strong> A server connection is checked out <em>only</em> for the duration of a single transaction <code>BEGIN ... COMMIT</code>. Maximum scalability.</li>
+<li>
+<strong>Statement Pooling:</strong> The most aggressive mode. Server connection is returned after each query. Rarely used because it breaks multi-statement transactions.</li>
+</ol>
+<div class="markdown-heading"><h4 class="heading-element">Basic PgBouncer Configuration (<code>pgbouncer.ini</code>)</h4><a id="user-content-basic-pgbouncer-configuration-pgbouncerini" class="anchor" aria-label="Permalink: Basic PgBouncer Configuration (pgbouncer.ini)" href="#basic-pgbouncer-configuration-pgbouncerini"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-ini"><pre><span class="pl-en">[databases]</span>
+<span class="pl-k">production_db</span> = <span class="pl-k">host</span>=127.0.0.1 <span class="pl-k">port</span>=5432 <span class="pl-k">dbname</span>=production_db
+
+<span class="pl-en">[pgbouncer]</span>
+<span class="pl-k">listen_port</span> = 6432
+<span class="pl-k">listen_addr</span> = *
+<span class="pl-k">auth_type</span> = scram-sha-256
+<span class="pl-k">auth_file</span> = /etc/pgbouncer/userlist.txt
+<span class="pl-k">pool_mode</span> = transaction
+<span class="pl-k">max_client_conn</span> = 10000        <span class="pl-c"><span class="pl-c">#</span> App can open 10K connections</span>
+<span class="pl-k">default_pool_size</span> = 100        <span class="pl-c"><span class="pl-c">#</span> But only 100 hit PostgreSQL</span></pre></div>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">15.3 Table and Index Size Management</h2><a id="user-content-153-table-and-index-size-management" class="anchor" aria-label="Permalink: 15.3 Table and Index Size Management" href="#153-table-and-index-size-management"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Monitoring disk space is crucial. Always measure size <em>including</em> indexes and Toast tables.</p>
+<div class="markdown-heading"><h3 class="heading-element">Useful Size Queries</h3><a id="user-content-useful-size-queries" class="anchor" aria-label="Permalink: Useful Size Queries" href="#useful-size-queries"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> Total Database Size</span>
+<span class="pl-k">SELECT</span> pg_size_pretty(pg_database_size(<span class="pl-s"><span class="pl-pds">'</span>production_db<span class="pl-pds">'</span></span>));
+
+<span class="pl-c"><span class="pl-c">--</span> Top 10 Largest Tables (Including Indexes/Toast)</span>
+<span class="pl-k">SELECT</span> 
+    schemaname <span class="pl-k">||</span> <span class="pl-s"><span class="pl-pds">'</span>.<span class="pl-pds">'</span></span> <span class="pl-k">||</span> relname <span class="pl-k">AS</span> table_name,
+    pg_size_pretty(pg_total_relation_size(relid)) <span class="pl-k">AS</span> total_size,
+    pg_size_pretty(pg_relation_size(relid)) <span class="pl-k">AS</span> table_size,
+    pg_size_pretty(pg_indexes_size(relid)) <span class="pl-k">AS</span> index_size
+<span class="pl-k">FROM</span> pg_stat_user_tables
+<span class="pl-k">ORDER BY</span> pg_total_relation_size(relid) <span class="pl-k">DESC</span>
+<span class="pl-k">LIMIT</span> <span class="pl-c1">10</span>;
+
+<span class="pl-c"><span class="pl-c">--</span> Size of a specific index</span>
+<span class="pl-k">SELECT</span> pg_size_pretty(pg_relation_size(<span class="pl-s"><span class="pl-pds">'</span>idx_employee_salary<span class="pl-pds">'</span></span>));</pre></div>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">15.4 Monitoring System Catalogs</h2><a id="user-content-154-monitoring-system-catalogs" class="anchor" aria-label="Permalink: 15.4 Monitoring System Catalogs" href="#154-monitoring-system-catalogs"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>PostgreSQL stores all metadata in the <strong>System Catalogs</strong> (<code>pg_catalog</code> schema).</p>
+<div class="markdown-heading"><h3 class="heading-element">The Big Four Statistics Views</h3><a id="user-content-the-big-four-statistics-views" class="anchor" aria-label="Permalink: The Big Four Statistics Views" href="#the-big-four-statistics-views"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ol>
+<li>
+<strong><code>pg_stat_activity</code></strong>: Shows current connections, their state, and what query they are running right now. (The most used view).</li>
+<li>
+<strong><code>pg_stat_database</code></strong>: Aggregate stats per database (commits, rollbacks, cache hit ratio, deadlocks).</li>
+<li>
+<strong><code>pg_stat_user_tables</code></strong>: Stats per table (seq scans, index scans, live tuples, dead tuples).</li>
+<li>
+<strong><code>pg_stat_user_indexes</code></strong>: Stats per index (number of times the index was used).</li>
+</ol>
+<div class="markdown-heading"><h3 class="heading-element">Finding Unused Indexes</h3><a id="user-content-finding-unused-indexes" class="anchor" aria-label="Permalink: Finding Unused Indexes" href="#finding-unused-indexes"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Indexes require disk space and slow down INSERT/UPDATE/DELETE. If an index has 0 scans, drop it.</p>
+<div class="highlight highlight-source-sql"><pre><span class="pl-k">SELECT</span>
+    schemaname <span class="pl-k">||</span> <span class="pl-s"><span class="pl-pds">'</span>.<span class="pl-pds">'</span></span> <span class="pl-k">||</span> relname <span class="pl-k">AS</span> table_name,
+    indexrelname <span class="pl-k">AS</span> index_name,
+    pg_size_pretty(pg_relation_size(indexrelid)) <span class="pl-k">AS</span> index_size,
+    idx_scan <span class="pl-k">AS</span> index_scans
+<span class="pl-k">FROM</span> pg_stat_user_indexes
+<span class="pl-k">WHERE</span> idx_scan <span class="pl-k">=</span> <span class="pl-c1">0</span>
+  <span class="pl-k">AND</span> indexrelname NOT <span class="pl-k">LIKE</span> <span class="pl-s"><span class="pl-pds">'</span>%_pkey<span class="pl-pds">'</span></span>     <span class="pl-c"><span class="pl-c">--</span> Don't drop Primary Keys!</span>
+  <span class="pl-k">AND</span> indexrelname NOT <span class="pl-k">LIKE</span> <span class="pl-s"><span class="pl-pds">'</span>%_uniq<span class="pl-pds">'</span></span>     <span class="pl-c"><span class="pl-c">--</span> Don't drop Unique constraints</span>
+<span class="pl-k">ORDER BY</span> pg_relation_size(indexrelid) <span class="pl-k">DESC</span>;</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Checking Cache Hit Ratio</h3><a id="user-content-checking-cache-hit-ratio" class="anchor" aria-label="Permalink: Checking Cache Hit Ratio" href="#checking-cache-hit-ratio"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>A healthy PostgreSQL database should serve &gt; 95% of reads from RAM (shared buffers), not disk.</p>
+<div class="highlight highlight-source-sql"><pre><span class="pl-k">SELECT</span> 
+    datname, 
+    blks_hit, 
+    blks_read,
+    ROUND(blks_hit::<span class="pl-k">numeric</span> <span class="pl-k">/</span> (blks_hit <span class="pl-k">+</span> blks_read) <span class="pl-k">*</span> <span class="pl-c1">100</span>, <span class="pl-c1">2</span>) <span class="pl-k">AS</span> cache_hit_ratio
+<span class="pl-k">FROM</span> pg_stat_database
+<span class="pl-k">WHERE</span> (blks_hit <span class="pl-k">+</span> blks_read) <span class="pl-k">&gt;</span> <span class="pl-c1">0</span>;</pre></div>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">15.5 Handling Locks and Blocking</h2><a id="user-content-155-handling-locks-and-blocking" class="anchor" aria-label="Permalink: 15.5 Handling Locks and Blocking" href="#155-handling-locks-and-blocking"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>When an application hangs, it is usually because one transaction is holding a lock and blocking another.</p>
+<div class="markdown-heading"><h3 class="heading-element">Finding Blocking Queries</h3><a id="user-content-finding-blocking-queries" class="anchor" aria-label="Permalink: Finding Blocking Queries" href="#finding-blocking-queries"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>This query finds exactly who is blocking whom, and what SQL they are running.</p>
+<div class="highlight highlight-source-sql"><pre><span class="pl-k">SELECT</span> 
+    <span class="pl-c1">blocked_locks</span>.<span class="pl-c1">pid</span>     <span class="pl-k">AS</span> blocked_pid,
+    <span class="pl-c1">blocked_activity</span>.<span class="pl-c1">usename</span>  <span class="pl-k">AS</span> blocked_user,
+    <span class="pl-c1">blocking_locks</span>.<span class="pl-c1">pid</span>     <span class="pl-k">AS</span> blocking_pid,
+    <span class="pl-c1">blocking_activity</span>.<span class="pl-c1">usename</span> <span class="pl-k">AS</span> blocking_user,
+    <span class="pl-c1">blocked_activity</span>.<span class="pl-c1">query</span>    <span class="pl-k">AS</span> blocked_statement,
+    <span class="pl-c1">blocking_activity</span>.<span class="pl-c1">query</span>   <span class="pl-k">AS</span> current_statement_in_blocking_process
+<span class="pl-k">FROM</span>  <span class="pl-c1">pg_catalog</span>.<span class="pl-c1">pg_locks</span>         blocked_locks
+<span class="pl-k">JOIN</span> <span class="pl-c1">pg_catalog</span>.<span class="pl-c1">pg_stat_activity</span> blocked_activity  <span class="pl-k">ON</span> <span class="pl-c1">blocked_activity</span>.<span class="pl-c1">pid</span> <span class="pl-k">=</span> <span class="pl-c1">blocked_locks</span>.<span class="pl-c1">pid</span>
+<span class="pl-k">JOIN</span> <span class="pl-c1">pg_catalog</span>.<span class="pl-c1">pg_locks</span>         blocking_locks 
+    <span class="pl-k">ON</span> <span class="pl-c1">blocking_locks</span>.<span class="pl-c1">locktype</span> <span class="pl-k">=</span> <span class="pl-c1">blocked_locks</span>.<span class="pl-c1">locktype</span>
+    <span class="pl-k">AND</span> <span class="pl-c1">blocking_locks</span>.<span class="pl-c1">database</span> IS NOT DISTINCT <span class="pl-k">FROM</span> <span class="pl-c1">blocked_locks</span>.<span class="pl-c1">database</span>
+    <span class="pl-k">AND</span> <span class="pl-c1">blocking_locks</span>.<span class="pl-c1">relation</span> IS NOT DISTINCT <span class="pl-k">FROM</span> <span class="pl-c1">blocked_locks</span>.<span class="pl-c1">relation</span>
+    <span class="pl-k">AND</span> <span class="pl-c1">blocking_locks</span>.<span class="pl-c1">page</span> IS NOT DISTINCT <span class="pl-k">FROM</span> <span class="pl-c1">blocked_locks</span>.<span class="pl-c1">page</span>
+    <span class="pl-k">AND</span> <span class="pl-c1">blocking_locks</span>.<span class="pl-c1">tuple</span> IS NOT DISTINCT <span class="pl-k">FROM</span> <span class="pl-c1">blocked_locks</span>.<span class="pl-c1">tuple</span>
+    <span class="pl-k">AND</span> <span class="pl-c1">blocking_locks</span>.<span class="pl-c1">virtualxid</span> IS NOT DISTINCT <span class="pl-k">FROM</span> <span class="pl-c1">blocked_locks</span>.<span class="pl-c1">virtualxid</span>
+    <span class="pl-k">AND</span> <span class="pl-c1">blocking_locks</span>.<span class="pl-c1">transactionid</span> IS NOT DISTINCT <span class="pl-k">FROM</span> <span class="pl-c1">blocked_locks</span>.<span class="pl-c1">transactionid</span>
+    <span class="pl-k">AND</span> <span class="pl-c1">blocking_locks</span>.<span class="pl-c1">classid</span> IS NOT DISTINCT <span class="pl-k">FROM</span> <span class="pl-c1">blocked_locks</span>.<span class="pl-c1">classid</span>
+    <span class="pl-k">AND</span> <span class="pl-c1">blocking_locks</span>.<span class="pl-c1">objid</span> IS NOT DISTINCT <span class="pl-k">FROM</span> <span class="pl-c1">blocked_locks</span>.<span class="pl-c1">objid</span>
+    <span class="pl-k">AND</span> <span class="pl-c1">blocking_locks</span>.<span class="pl-c1">objsubid</span> IS NOT DISTINCT <span class="pl-k">FROM</span> <span class="pl-c1">blocked_locks</span>.<span class="pl-c1">objsubid</span>
+    <span class="pl-k">AND</span> <span class="pl-c1">blocking_locks</span>.<span class="pl-c1">pid</span> <span class="pl-k">!=</span> <span class="pl-c1">blocked_locks</span>.<span class="pl-c1">pid</span>
+<span class="pl-k">JOIN</span> <span class="pl-c1">pg_catalog</span>.<span class="pl-c1">pg_stat_activity</span> blocking_activity <span class="pl-k">ON</span> <span class="pl-c1">blocking_activity</span>.<span class="pl-c1">pid</span> <span class="pl-k">=</span> <span class="pl-c1">blocking_locks</span>.<span class="pl-c1">pid</span>
+<span class="pl-k">WHERE</span> NOT <span class="pl-c1">blocked_locks</span>.<span class="pl-c1">granted</span>;</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Killing Queries and Connections</h3><a id="user-content-killing-queries-and-connections" class="anchor" aria-label="Permalink: Killing Queries and Connections" href="#killing-queries-and-connections"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>If a query is causing a massive issue (e.g., blocking updates for minutes), you must terminate it.</p>
+<div class="highlight highlight-source-sql"><pre><span class="pl-c"><span class="pl-c">--</span> 1. Cancel the query gracefully (Sends SIGINT to the process)</span>
+<span class="pl-c"><span class="pl-c">--</span> The connection remains open, transaction rolls back.</span>
+<span class="pl-k">SELECT</span> pg_cancel_backend(<span class="pl-c1">12345</span>);  <span class="pl-c"><span class="pl-c">--</span> Where 12345 is the PID from pg_stat_activity</span>
+
+<span class="pl-c"><span class="pl-c">--</span> 2. Terminate the connection brutally (Sends SIGTERM)</span>
+<span class="pl-c"><span class="pl-c">--</span> The connection is killed completely.</span>
+<span class="pl-k">SELECT</span> pg_terminate_backend(<span class="pl-c1">12345</span>);
+
+<span class="pl-c"><span class="pl-c">--</span> Kill ALL connections to a specific database (e.g., before dropping it)</span>
+<span class="pl-k">SELECT</span> pg_terminate_backend(pid) 
+<span class="pl-k">FROM</span> pg_stat_activity 
+<span class="pl-k">WHERE</span> datname <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">'</span>production_db<span class="pl-pds">'</span></span> <span class="pl-k">AND</span> pid <span class="pl-k">&lt;&gt;</span> pg_backend_pid();</pre></div>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">15.6 Log File Management</h2><a id="user-content-156-log-file-management" class="anchor" aria-label="Permalink: 15.6 Log File Management" href="#156-log-file-management"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>By default, PostgreSQL logs to <code>stderr</code> or <code>syslog</code>.</p>
+<div class="highlight highlight-source-ini"><pre><span class="pl-c"><span class="pl-c">#</span> postgresql.conf</span>
+<span class="pl-k">logging_collector</span> = on
+<span class="pl-k">log_directory</span> = <span class="pl-s"><span class="pl-pds">'</span>log<span class="pl-pds">'</span></span>                 <span class="pl-c"><span class="pl-c">#</span> Within $PGDATA</span>
+<span class="pl-k">log_filename</span> = <span class="pl-s"><span class="pl-pds">'</span>postgresql-%a.log<span class="pl-pds">'</span></span>    <span class="pl-c"><span class="pl-c">#</span> Overwrites same file each week (e.g., Mon, Tue)</span>
+<span class="pl-k">log_truncate_on_rotation</span> = on
+<span class="pl-k">log_rotation_age</span> = 1d
+<span class="pl-k">log_rotation_size</span> = 0                 <span class="pl-c"><span class="pl-c">#</span> Rotate by time, not size</span>
+
+<span class="pl-k">log_min_duration_statement</span> = 1000     <span class="pl-c"><span class="pl-c">#</span> Log queries taking &gt; 1 second (1000ms)</span>
+<span class="pl-k">log_connections</span> = on                  <span class="pl-c"><span class="pl-c">#</span> Log successful logins</span>
+<span class="pl-k">log_disconnections</span> = on
+<span class="pl-k">log_lock_waits</span> = on                   <span class="pl-c"><span class="pl-c">#</span> Log if a lock wait lasts &gt; deadlock_timeout</span></pre></div>
+<div class="markdown-heading"><h2 class="heading-element">15.7 Chapter Summary</h2><a id="user-content-157-chapter-summary" class="anchor" aria-label="Permalink: 15.7 Chapter Summary" href="#157-chapter-summary"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>Administration Task</th>
+<th>Metric/View/Tool</th>
+<th>Threshold/Target</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Connection Management</td>
+<td>PgBouncer</td>
+<td>
+<code>max_connections</code> &lt; 500, Use transaction pooling</td>
+</tr>
+<tr>
+<td>Cache Hit Ratio</td>
+<td><code>pg_stat_database</code></td>
+<td>&gt; 95%</td>
+</tr>
+<tr>
+<td>Current Queries</td>
+<td><code>pg_stat_activity</code></td>
+<td>Monitor long-running <code>state='active'</code>
+</td>
+</tr>
+<tr>
+<td>Blockers</td>
+<td>
+<code>pg_locks</code> join <code>pg_stat_activity</code>
+</td>
+<td>Kill pid blocking critical systems</td>
+</tr>
+<tr>
+<td>Unused Indexes</td>
+<td><code>idx_scan = 0</code></td>
+<td>Drop unused (excluding PKs)</td>
+</tr>
+<tr>
+<td>Kill Query</td>
+<td><code>pg_cancel_backend(pid)</code></td>
+<td>Use <code>pg_terminate_backend</code> as last resort</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<p><em>Next Chapter: <a href="./Chapter-16-Migration.md">Chapter 16 — Migration</a></em></p>
+
+                </div>
+                <div class="article__footer">
+                    <button class="article__nav-btn" id="prevChapter2" aria-label="Previous chapter">← Previous Chapter</button>
+                    <button class="article__nav-btn article__nav-btn--primary" id="nextChapter2" aria-label="Next chapter">Next Chapter →</button>
+                </div>
+            </article>
+        </main>
+
+        <!-- Right-side TOC -->
+        <aside class="toc" id="tocPanel">
+            <div class="toc__header">On This Page</div>
+            <ul class="toc__list" id="tocList"></ul>
+        </aside>
+    </div>
+
+    <!-- Back to top -->
+    <button class="back-to-top" id="backToTop" aria-label="Back to top">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>
+    </button>
+
+    <script src="../js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 13: Database Upgrade | PostgreSQL DBA Guide</title>
+    <meta name="description" content="PostgreSQL releases a major version every year (usually in September/October).">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐘</text></svg>">
+    
+    <link rel="canonical" href="https://your-domain.com/guide/chapter-13.html">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Chapter 13: Database Upgrade | PostgreSQL DBA Guide">
+    <meta property="og:description" content="PostgreSQL releases a major version every year (usually in September/October).">
+    <meta property="og:url" content="https://your-domain.com/guide/chapter-13.html">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Chapter 13: Database Upgrade | PostgreSQL DBA Guide">
+    <meta name="twitter:description" content="PostgreSQL releases a major version every year (usually in September/October).">
+    <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Chapter 13: Database Upgrade | PostgreSQL DBA Guide",
+  "description": "PostgreSQL releases a major version every year (usually in September/October).",
+  "url": "https://your-domain.com/guide/chapter-13.html",
+  "datePublished": "2024-01-01",
+  "author": {
+    "@type": "Person",
+    "name": "Samson J"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "PostgreSQL DBA Guide"
+  }
+}</script>
+</head>
+<body>
+    <!-- Top Header Bar -->
+    <header class="topbar" id="topbar">
+        <div class="topbar__left">
+            <button class="topbar__menu" id="sidebarToggle" aria-label="Toggle sidebar">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+            <a href="../index.html" class="topbar__brand" id="homeLink">
+                <span class="topbar__logo">🐘</span>
+                <span class="topbar__title">PostgreSQL DBA Guide</span>
+            </a>
+        </div>
+        <div class="topbar__search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="searchInput" placeholder="Search chapters..." autocomplete="off" aria-label="Search">
+            <kbd class="topbar__kbd">Ctrl+K</kbd>
+            <div class="search-results" id="searchResults"></div>
+        </div>
+        <div class="topbar__right">
+            <a href="https://github.com/oraclesysdba/PostgreSQL-DBA-Complete-Guide" class="topbar__link" target="_blank" rel="noopener" aria-label="GitHub">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+            </a>
+        </div>
+    </header>
+
+    <!-- Layout Container -->
+    <div class="layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <nav class="sidebar__nav" id="sidebarNav" aria-label="Chapter navigation">
+                <!-- Populated by JS -->
+            </nav>
+        </aside>
+
+        <!-- Sidebar Overlay (mobile) -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <!-- Main Content -->
+        <main class="content" id="content">
+            <!-- Welcome screen (shown initially) -->
+            <div class="welcome" id="welcomeScreen" style="display:none">
+                <div class="welcome__hero">
+                    <div class="welcome__icon">🐘</div>
+                    <h1 class="welcome__title">PostgreSQL DBA Complete Guide</h1>
+                    <p class="welcome__subtitle">A comprehensive 19-chapter reference for PostgreSQL database administrators. From fundamentals to production operations.</p>
+                    <p class="welcome__author">Author: <strong>Samson J</strong></p>
+                </div>
+                <div class="welcome__grid" id="welcomeGrid">
+                    <!-- Section cards populated by JS -->
+                </div>
+            </div>
+
+            <!-- Article view (shown when chapter selected) -->
+            <article class="article" id="articleView">
+                <div class="article__header">
+                    <div class="article__breadcrumb" id="breadcrumb"></div>
+                    <div class="article__nav-btns">
+                        <button class="article__nav-btn" id="prevChapter" aria-label="Previous chapter">← Previous</button>
+                        <button class="article__nav-btn" id="nextChapter" aria-label="Next chapter">Next →</button>
+                    </div>
+                </div>
+                <div class="article__body" id="articleBody">
+                    <div class="markdown-heading"><h1 class="heading-element">Chapter 13: Database Upgrade</h1><a id="user-content-chapter-13-database-upgrade" class="anchor" aria-label="Permalink: Chapter 13: Database Upgrade" href="#chapter-13-database-upgrade"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<hr>
+<p><strong>PostgreSQL DBA Complete Guide</strong>
+<em>Author: Samson J — <a href="https://www.linkedin.com/in/samson-j-997403234" rel="nofollow">LinkedIn Profile</a></em></p>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">13.1 PostgreSQL Versioning and Upgrades</h2><a id="user-content-131-postgresql-versioning-and-upgrades" class="anchor" aria-label="Permalink: 13.1 PostgreSQL Versioning and Upgrades" href="#131-postgresql-versioning-and-upgrades"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>PostgreSQL releases a <strong>major version</strong> every year (usually in September/October).</p>
+<ul>
+<li>Major versions (e.g., 14, 15, 16, 17) introduce new features and change the internal data format.</li>
+<li>Minor versions (e.g., 17.1, 17.2, 17.3) contain only bug fixes and security patches.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Upgrade Type</th>
+<th>Requires Downtime?</th>
+<th>Method</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+<strong>Minor</strong> (17.1 → 17.2)</td>
+<td>Very short (Restart only)</td>
+<td>Update binaries, restart service</td>
+</tr>
+<tr>
+<td>
+<strong>Major</strong> (16 → 17)</td>
+<td>Yes (Depends on method)</td>
+<td>pg_dump/restore, pg_upgrade, Logical Replication</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>💡 Oracle DBA Tip:</strong> A major PostgreSQL upgrade changes the physical layout of data files on disk. You cannot simply point PostgreSQL 17 binaries at a PostgreSQL 16 data directory. It will refuse to start.</p>
+</blockquote>
+<div class="markdown-heading"><h2 class="heading-element">13.2 Minor Version Upgrades</h2><a id="user-content-132-minor-version-upgrades" class="anchor" aria-label="Permalink: 13.2 Minor Version Upgrades" href="#132-minor-version-upgrades"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Minor upgrades are simple and highly recommended. They do not change the data format.</p>
+<div class="highlight highlight-source-shell"><pre><span class="pl-c"><span class="pl-c">#</span> Example on RHEL/Rocky Linux (Upgrading 17.1 to 17.2)</span>
+
+<span class="pl-c"><span class="pl-c">#</span> 1. Check current version</span>
+psql -c <span class="pl-s"><span class="pl-pds">"</span>SELECT version();<span class="pl-pds">"</span></span>
+
+<span class="pl-c"><span class="pl-c">#</span> 2. Update the OS packages</span>
+sudo dnf update postgresql17-server postgresql17
+
+<span class="pl-c"><span class="pl-c">#</span> 3. Restart the service</span>
+sudo systemctl restart postgresql-17
+
+<span class="pl-c"><span class="pl-c">#</span> 4. Verify new version</span>
+psql -c <span class="pl-s"><span class="pl-pds">"</span>SELECT version();<span class="pl-pds">"</span></span></pre></div>
+<div class="markdown-heading"><h2 class="heading-element">13.3 Major Version Upgrades: Approaches</h2><a id="user-content-133-major-version-upgrades-approaches" class="anchor" aria-label="Permalink: 13.3 Major Version Upgrades: Approaches" href="#133-major-version-upgrades-approaches"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>There are three main ways to perform a major version upgrade:</p>
+<ol>
+<li>
+<p><strong>Dump and Restore (<code>pg_dumpall</code>)</strong></p>
+<ul>
+<li>
+<strong>Pros:</strong> Cleanest method. Rebuilds all tables and indexes perfectly without bloat.</li>
+<li>
+<strong>Cons:</strong> Very slow for large databases (requires massive downtime).</li>
+</ul>
+</li>
+<li>
+<p><strong>In-place Upgrade (<code>pg_upgrade</code>)</strong></p>
+<ul>
+<li>
+<strong>Pros:</strong> Fast (if using hard links, it takes seconds regardless of database size).</li>
+<li>
+<strong>Cons:</strong> Keeps existing bloat. Requires careful preparation.</li>
+</ul>
+</li>
+<li>
+<p><strong>Logical Replication</strong></p>
+<ul>
+<li>
+<strong>Pros:</strong> Near-zero downtime. Fallback is easy.</li>
+<li>
+<strong>Cons:</strong> Complex to set up. Requires primary keys on all replicated tables. Doesn't replicate DDL automatically during migration.</li>
+</ul>
+</li>
+</ol>
+<hr>
+<div class="markdown-heading"><h2 class="heading-element">13.4 Using pg_upgrade (The Standard Approach)</h2><a id="user-content-134-using-pg_upgrade-the-standard-approach" class="anchor" aria-label="Permalink: 13.4 Using pg_upgrade (The Standard Approach)" href="#134-using-pg_upgrade-the-standard-approach"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p><code>pg_upgrade</code> upgrades the cluster in-place by updating the system catalogs. Instead of copying data files, it can create "hard links" to the old files, making the upgrade almost instantaneous.</p>
+<div class="markdown-heading"><h3 class="heading-element">Prerequisites</h3><a id="user-content-prerequisites" class="anchor" aria-label="Permalink: Prerequisites" href="#prerequisites"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ol>
+<li>Both the old and new PostgreSQL binaries must be installed.</li>
+<li>An empty data directory for the new version must be initialized (<code>initdb</code>).</li>
+<li>The old cluster must be shut down cleanly.</li>
+</ol>
+<div class="markdown-heading"><h3 class="heading-element">Step-by-Step pg_upgrade Example (PG 16 → PG 17)</h3><a id="user-content-step-by-step-pg_upgrade-example-pg-16--pg-17" class="anchor" aria-label="Permalink: Step-by-Step pg_upgrade Example (PG 16 → PG 17)" href="#step-by-step-pg_upgrade-example-pg-16--pg-17"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-shell"><pre><span class="pl-c"><span class="pl-c">#</span> 1. Install PG 17 Binaries</span>
+sudo dnf install postgresql17-server postgresql17-contrib
+
+<span class="pl-c"><span class="pl-c">#</span> 2. Initialize the PG 17 Data Directory</span>
+sudo /usr/pgsql-17/bin/postgresql-17-setup initdb
+<span class="pl-c"><span class="pl-c">#</span> (Or manually: /usr/pgsql-17/bin/initdb -D /var/lib/pgsql/17/data)</span>
+
+<span class="pl-c"><span class="pl-c">#</span> 3. Stop both clusters (if the new one is running)</span>
+sudo systemctl stop postgresql-16
+sudo systemctl stop postgresql-17
+
+<span class="pl-c"><span class="pl-c">#</span> 4. Switch to postgres user</span>
+sudo su - postgres
+
+<span class="pl-c"><span class="pl-c">#</span> 5. Run pg_upgrade in CHECK mode (Dry Run)</span>
+<span class="pl-c"><span class="pl-c">#</span> This is crucial! It verifies compatibility (extensions, data types, etc.)</span>
+/usr/pgsql-17/bin/pg_upgrade \
+  -b /usr/pgsql-16/bin/ \
+  -B /usr/pgsql-17/bin/ \
+  -d /var/lib/pgsql/16/data/ \
+  -D /var/lib/pgsql/17/data/ \
+  --check
+
+<span class="pl-c"><span class="pl-c">#</span> If changes are needed (e.g., dropping incompatible extensions), the check will fail</span>
+<span class="pl-c"><span class="pl-c">#</span> Fix the issues, restart PG 16, fix them, shut down PG 16, and check again.</span>
+
+<span class="pl-c"><span class="pl-c">#</span> 6. Run the actual upgrade WITH HARD LINKS (--link or -k)</span>
+<span class="pl-c"><span class="pl-c">#</span> Without --link, it copies every file (takes hours). </span>
+<span class="pl-c"><span class="pl-c">#</span> With --link, it finishes in seconds but modifies the old cluster's files (no easy fallback).</span>
+/usr/pgsql-17/bin/pg_upgrade \
+  -b /usr/pgsql-16/bin/ \
+  -B /usr/pgsql-17/bin/ \
+  -d /var/lib/pgsql/16/data/ \
+  -D /var/lib/pgsql/17/data/ \
+  --link
+
+<span class="pl-c"><span class="pl-c">#</span> 7. Start the new cluster</span>
+<span class="pl-c1">exit</span> <span class="pl-c"><span class="pl-c">#</span> back to root</span>
+sudo systemctl start postgresql-17
+sudo systemctl <span class="pl-c1">enable</span> postgresql-17
+
+<span class="pl-c"><span class="pl-c">#</span> 8. Post-Upgrade Steps (CRITICAL)</span>
+<span class="pl-c"><span class="pl-c">#</span> Run the newly generated analyze script to update planner statistics</span>
+sudo su - postgres
+/usr/pgsql-17/bin/vacuumdb --all --analyze-in-stages
+
+<span class="pl-c"><span class="pl-c">#</span> 9. Clean up (Once you are 100% sure the upgrade succeeded)</span>
+<span class="pl-c"><span class="pl-c">#</span> ./delete_old_cluster.sh</span></pre></div>
+<div class="markdown-heading"><h2 class="heading-element">13.5 Using Logical Replication (Zero-Downtime)</h2><a id="user-content-135-using-logical-replication-zero-downtime" class="anchor" aria-label="Permalink: 13.5 Using Logical Replication (Zero-Downtime)" href="#135-using-logical-replication-zero-downtime"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>For massive systems requiring minimal downtime, logical replication is the modern approach.</p>
+<div class="markdown-heading"><h3 class="heading-element">Architecture</h3><a id="user-content-architecture" class="anchor" aria-label="Permalink: Architecture" href="#architecture"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<pre><code>┌─────────────────┐       Logical       ┌─────────────────┐
+│  OLD SERVER     │    Replication      │  NEW SERVER     │
+│  (PG 16)        │ ──────────────────► │  (PG 17)        │
+│  Port 5432      │                     │  Port 5433      │
+└─────────────────┘                     └─────────────────┘
+</code></pre>
+<div class="markdown-heading"><h3 class="heading-element">Process Overview</h3><a id="user-content-process-overview" class="anchor" aria-label="Permalink: Process Overview" href="#process-overview"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ol>
+<li>Install PG 17 on new hardware (or new port).</li>
+<li>Use <code>pg_dump --schema-only</code> to copy all schemas, roles, and object definitions from PG 16 to PG 17.</li>
+<li>On PG 16 (Publisher):
+<div class="highlight highlight-source-sql"><pre>CREATE PUBLICATION upgrade_pub FOR ALL TABLES;</pre></div>
+</li>
+<li>On PG 17 (Subscriber):
+<div class="highlight highlight-source-sql"><pre>CREATE SUBSCRIPTION upgrade_sub 
+CONNECTION <span class="pl-s"><span class="pl-pds">'</span>host=old_server port=5432 user=repl_user dbname=prod<span class="pl-pds">'</span></span> 
+PUBLICATION upgrade_pub;</pre></div>
+</li>
+<li>
+<strong>Initial Sync:</strong> PG 17 begins copying all existing data from PG 16 while PG 16 is still serving production traffic.</li>
+<li>
+<strong>Streaming:</strong> Once initial copy finishes, PG 17 streams real-time changes.</li>
+<li>
+<strong>Cutover (The only downtime):</strong>
+<ul>
+<li>Stop application writes to PG 16.</li>
+<li>Wait for PG 17 subscription to catch up (<code>pg_stat_subscription</code>).</li>
+<li>Repoint application connection strings to PG 17.</li>
+<li>Drop subscription on PG 17.</li>
+<li>Restart application.</li>
+</ul>
+</li>
+</ol>
+<div class="markdown-heading"><h2 class="heading-element">13.6 Handling Extensions During Upgrades</h2><a id="user-content-136-handling-extensions-during-upgrades" class="anchor" aria-label="Permalink: 13.6 Handling Extensions During Upgrades" href="#136-handling-extensions-during-upgrades"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>PostgreSQL extensions must be carefully managed during major upgrades.</p>
+<div class="markdown-heading"><h3 class="heading-element">Before Upgrading</h3><a id="user-content-before-upgrading" class="anchor" aria-label="Permalink: Before Upgrading" href="#before-upgrading"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>You must update extensions to their latest versions supported by the <em>old</em> cluster before migrating.</p>
+<div class="highlight highlight-source-sql"><pre>ALTER EXTENSION postgis <span class="pl-k">UPDATE</span>;</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Extension Binaries</h3><a id="user-content-extension-binaries" class="anchor" aria-label="Permalink: Extension Binaries" href="#extension-binaries"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>If you use third-party extensions (like PostGIS), their OS binaries must be installed for <em>both</em> versions paths.</p>
+<div class="highlight highlight-source-shell"><pre><span class="pl-c"><span class="pl-c">#</span> During the pg_upgrade check:</span>
+sudo dnf install postgis35_16 postgis35_17</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">Updating Extensions Post-Upgrade</h3><a id="user-content-updating-extensions-post-upgrade" class="anchor" aria-label="Permalink: Updating Extensions Post-Upgrade" href="#updating-extensions-post-upgrade"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>After <code>pg_upgrade</code>, system catalogs are updated, but you must manually update the extension entries in the new cluster:</p>
+<div class="highlight highlight-source-sql"><pre>ALTER EXTENSION postgis <span class="pl-k">UPDATE</span>;</pre></div>
+<div class="markdown-heading"><h2 class="heading-element">13.7 Verifying the Upgrade</h2><a id="user-content-137-verifying-the-upgrade" class="anchor" aria-label="Permalink: 13.7 Verifying the Upgrade" href="#137-verifying-the-upgrade"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ol>
+<li>Verify the version:
+<div class="highlight highlight-source-sql"><pre><span class="pl-k">SELECT</span> version();</pre></div>
+</li>
+<li>Check database sizes (they should be nearly identical):
+<div class="highlight highlight-source-sql"><pre><span class="pl-k">SELECT</span> pg_size_pretty(pg_database_size(<span class="pl-s"><span class="pl-pds">'</span>production_db<span class="pl-pds">'</span></span>));</pre></div>
+</li>
+<li>Check application logs for deprecated syntax errors. (e.g., PG 15 removed <code>PUBLIC</code> creation rights on the <code>public</code> schema; PG 16 tightened SSL configs).</li>
+<li>Run application test suites.</li>
+</ol>
+<div class="markdown-heading"><h2 class="heading-element">13.8 Chapter Summary</h2><a id="user-content-138-chapter-summary" class="anchor" aria-label="Permalink: 13.8 Chapter Summary" href="#138-chapter-summary"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>Upgrade Method</th>
+<th>Downtime</th>
+<th>Best For</th>
+<th>Fallback Option</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+<code>pg_dump</code>/<code>restore</code>
+</td>
+<td>High</td>
+<td>Small DBs, changing architectures</td>
+<td>Very easy (old DB untouched)</td>
+</tr>
+<tr>
+<td>
+<code>pg_upgrade</code> (copy mode)</td>
+<td>Medium</td>
+<td>Medium DBs, cautious approach</td>
+<td>Easy (old DB untouched)</td>
+</tr>
+<tr>
+<td><code>pg_upgrade --link</code></td>
+<td>Low (Seconds)</td>
+<td>Large DBs in maintenance windows</td>
+<td>Difficult (requires ZFS/LVM snapshots or full restore)</td>
+</tr>
+<tr>
+<td>Logical Replication</td>
+<td>Near-Zero</td>
+<td>Huge DBs, critical production apps</td>
+<td>Easy (failback via reverse logical replication)</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<p><em>Next Chapter: <a href="./Chapter-14-Partitioning.md">Chapter 14 — Partitioning</a></em></p>
+
+                </div>
+                <div class="article__footer">
+                    <button class="article__nav-btn" id="prevChapter2" aria-label="Previous chapter">← Previous Chapter</button>
+                    <button class="article__nav-btn article__nav-btn--primary" id="nextChapter2" aria-label="Next chapter">Next Chapter →</button>
+                </div>
+            </article>
+        </main>
+
+        <!-- Right-side TOC -->
+        <aside class="toc" id="tocPanel">
+            <div class="toc__header">On This Page</div>
+            <ul class="toc__list" id="tocList"></ul>
+        </aside>
+    </div>
+
+    <!-- Back to top -->
+    <button class="back-to-top" id="backToTop" aria-label="Back to top">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>
+    </button>
+
+    <script src="../js/main.js"></script>
+</body>
+</html>
